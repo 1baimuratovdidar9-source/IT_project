@@ -67,6 +67,11 @@
   box-sizing: border-box;
 }
 
+html {
+  /* Paint the whole canvas, so an embedded preview or a short page has no dark gap at the bottom. */
+  background-color: var(--bg);
+}
+
 html,
 body,
 #root {
@@ -79,13 +84,22 @@ body {
   font-size: 15px;
   line-height: 1.5;
   color: var(--text);
-  background:
-    radial-gradient(1100px 560px at 88% -10%, var(--glow-a), transparent 60%),
-    radial-gradient(900px 520px at -5% 105%, var(--glow-b), transparent 60%),
-    var(--bg);
-  background-attachment: fixed;
+  background: var(--bg);
   -webkit-font-smoothing: antialiased;
   text-rendering: optimizeLegibility;
+}
+
+/* Soft glow layer. A fixed pseudo-element paints like `background-attachment: fixed`
+   but does not leave unpainted areas in iframes and on mobile browsers. */
+body::before {
+  content: '';
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  background:
+    radial-gradient(1100px 560px at 88% -10%, var(--glow-a), transparent 60%),
+    radial-gradient(900px 520px at -5% 105%, var(--glow-b), transparent 60%);
 }
 
 h1,

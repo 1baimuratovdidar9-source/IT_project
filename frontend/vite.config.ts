@@ -1,11 +1,16 @@
 import { defineConfig } from 'vite'
 import react from '@vitejs/plugin-react'
 
-// Allowed preview hosts come from the environment of this process, not from a tracked file.
-const allowedHosts = (process.env.AXIOM_ALLOWED_HOSTS || '')
-  .split(',')
-  .map((h) => h.trim())
-  .filter(Boolean)
+// The preview host changes between sessions, so allow the preview domains by default.
+// AXIOM_ALLOWED_HOSTS adds extra hosts if needed.
+const allowedHosts = [
+  '.agent37.app',
+  '.freebuff.site',
+  ...(process.env.AXIOM_ALLOWED_HOSTS || '')
+    .split(',')
+    .map((h) => h.trim())
+    .filter(Boolean),
+]
 
 export default defineConfig({
   plugins: [react()],

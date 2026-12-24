@@ -1,7 +1,7 @@
-import type { CSSProperties, ReactNode } from 'react'
+import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from 'react'
 import { Link } from 'react-router-dom'
-import { useI18n } from './i18n'
-import type { ActionCode, Status } from './types'
+import { LANGS, useI18n } from './i18n'
+import type { ActionCode, Lang, Status } from './types'
 
 const ICONS: Record<string, ReactNode> = {
   home: <path d="M3 10.5 12 3l9 7.5V21a1 1 0 0 1-1 1h-5v-7H9v7H4a1 1 0 0 1-1-1z" />,
@@ -87,6 +87,13 @@ const ICONS: Record<string, ReactNode> = {
   shield: <path d="M12 22s8-3.5 8-10V5l-8-3-8 3v7c0 6.5 8 10 8 10z" />,
   link: <path d="M10 13a5 5 0 0 0 7.5.5l3-3a5 5 0 0 0-7-7l-1.7 1.7M14 11a5 5 0 0 0-7.5-.5l-3 3a5 5 0 0 0 7 7l1.7-1.7" />,
   download: <path d="M12 3v12M7 10l5 5 5-5M4 21h16" />,
+  globe: (
+    <>
+      <circle cx="12" cy="12" r="9" />
+      <path d="M3 12h18M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18" />
+    </>
+  ),
+  chevronDown: <path d="m6 9 6 6 6-6" />,
 }
 
 export function Icon({
@@ -118,6 +125,75 @@ export function Icon({
     >
       {ICONS[name] || null}
     </svg>
+  )
+}
+
+export function LangMenu({
+  onChange,
+  align = 'right',
+}: {
+  onChange?: (code: Lang) => void
+  align?: 'left' | 'right'
+}) {
+  const { lang, setLang } = useI18n()
+  const [open, setOpen] = useState(false)
+  const rootRef = useRef<HTMLDivElement>(null)
+  const current = LANGS.find((item) => item.code === lang) || LANGS[0]
+
+  useEffect(() => {
+    if (!open) return
+    const onPointer = (e: MouseEvent) => {
+      if (rootRef.current && !rootRef.current.contains(e.target as Node)) setOpen(false)
+    }
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') setOpen(false)
+    }
+    document.addEventListener('mousedown', onPointer)
+    document.addEventListener('keydown', onKey)
+    return () => {
+      document.removeEventListener('mousedown', onPointer)
+      document.removeEventListener('keydown', onKey)
+    }
+  }, [open])
+
+  const pick = (code: Lang) => {
+    setLang(code)
+    setOpen(false)
+    onChange?.(code)
+  }
+
+  return (
+    <div className={`lang-menu${align === 'left' ? ' align-left' : ''}`} ref={rootRef}>
+      <button
+        type="button"
+        className="lang-menu-btn"
+        aria-haspopup="listbox"
+        aria-expanded={open}
+        aria-label="Language"
+        onClick={() => setOpen((v) => !v)}
+      >
+        <Icon name="globe" size={16} />
+        <span>{current.label}</span>
+        <Icon name="chevronDown" size={14} />
+      </button>
+      {open && (
+        <div className="lang-menu-list" role="listbox" aria-label="Language">
+          {LANGS.map((item) => (
+            <button
+              key={item.code}
+              type="button"
+              role="option"
+              aria-selected={lang === item.code}
+              className={`lang-menu-item${lang === item.code ? ' active' : ''}`}
+              onClick={() => pick(item.code)}
+            >
+              <span>{item.label}</span>
+              {lang === item.code && <Icon name="check" size={15} />}
+            </button>
+          ))}
+        </div>
+      )}
+    </div>
   )
 }
 

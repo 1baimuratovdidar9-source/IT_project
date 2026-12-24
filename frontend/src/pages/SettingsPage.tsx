@@ -2,13 +2,13 @@ import { useEffect, useState, type FormEvent } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { api, downloadJson } from '../api'
 import { useAuth } from '../auth'
-import { LANGS, useI18n } from '../i18n'
-import { ErrorBox, Icon, PageHead, apiErrorText } from '../ui'
+import { useI18n } from '../i18n'
+import { ErrorBox, Icon, LangMenu, PageHead, apiErrorText } from '../ui'
 import type { Lang, User } from '../types'
 
 export default function SettingsPage() {
   const { user, setUser, theme, setTheme, logout } = useAuth()
-  const { t, lang, setLang } = useI18n()
+  const { t, setLang } = useI18n()
   const navigate = useNavigate()
 
   const [name, setName] = useState(user?.name || '')
@@ -209,34 +209,7 @@ export default function SettingsPage() {
               </div>
             </div>
             <div className="field mt-12">
-              <span>{t('setUiLanguage')}</span>
-              <div className="seg" role="group" aria-label={t('setUiLanguage')}>
-                {LANGS.map((item) => (
-                  <button
-                    key={item.code}
-                    type="button"
-                    className={`seg-btn${lang === item.code ? ' active' : ''}`}
-                    onClick={() => void changeUiLanguage(item.code)}
-                  >
-                    {item.label}
-                  </button>
-                ))}
-              </div>
-            </div>
-            <div className="field mt-12">
-              <span>{t('setContentLanguage')}</span>
-              <div className="seg" role="group" aria-label={t('setContentLanguage')}>
-                {LANGS.map((item) => (
-                  <button
-                    key={item.code}
-                    type="button"
-                    className={`seg-btn${user.content_language === item.code ? ' active' : ''}`}
-                    onClick={() => void patchPreferences({ content_language: item.code })}
-                  >
-                    {item.label}
-                  </button>
-                ))}
-              </div>
+              <LangMenu align="left" onChange={(code) => void changeUiLanguage(code)} />
             </div>
             <p className="thinking mt-12">{t('setLanguageNote')}</p>
           </section>

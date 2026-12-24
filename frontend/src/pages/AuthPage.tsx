@@ -1,12 +1,12 @@
 import { useState, type FormEvent } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { useAuth } from '../auth'
-import { LANGS, useI18n } from '../i18n'
-import { BrandMark, ErrorBox, Icon, apiErrorText } from '../ui'
+import { useI18n } from '../i18n'
+import { BrandMark, ErrorBox, Icon, LangMenu, apiErrorText } from '../ui'
 
 export default function AuthPage() {
   const { login, register } = useAuth()
-  const { t, lang, setLang } = useI18n()
+  const { t } = useI18n()
   const navigate = useNavigate()
   const [mode, setMode] = useState<'login' | 'register'>('login')
   const [form, setForm] = useState({ name: '', email: '', password: '' })
@@ -104,17 +104,8 @@ export default function AuthPage() {
 
       <section className="auth-form-wrap">
         <div className="auth-card">
-          <div className="auth-lang" role="group" aria-label="Language">
-            {LANGS.map((item) => (
-              <button
-                key={item.code}
-                type="button"
-                className={`seg-btn${lang === item.code ? ' active' : ''}`}
-                onClick={() => setLang(item.code)}
-              >
-                {item.label}
-              </button>
-            ))}
+          <div className="auth-lang">
+            <LangMenu />
           </div>
 
           <div className="tabs" role="tablist">
