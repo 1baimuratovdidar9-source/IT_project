@@ -1,16 +1,22 @@
 # Python
-backend/.venv/
+.venv/
 __pycache__/
 *.pyc
-backend/axiom.db
-backend/axiom.db-*
+*.pyo
+.pytest_cache/
+*.egg-info/
+axiom*.db
+axiom*.db-*
+*.sqlite3
 
 # Node
-frontend/node_modules/
-frontend/dist/
-frontend/.vite/
+node_modules/
+dist/
+.vite/
 *.log
 
-# Local test artifacts
+# Local artifacts
 shots/
 shot-*.png
+.coverage
+htmlcov/

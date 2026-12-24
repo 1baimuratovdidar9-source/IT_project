@@ -1,0 +1,621 @@
+"""Knowledge structure: tree with learner states, CRUD for own content, relations, recalculate."""
+from __future__ import annotations
+
+from fastapi import APIRouter, Depends, HTTPException, status
+from sqlalchemy import func, select
+from sqlalchemy.orm import Session
+
+from ..core.database import get_db
+from ..core.timeutil import as_utc, iso, utcnow
+from ..deps import get_current_user
+from ..domain.mastery import MODEL_VERSION, recompute_all_user
+from ..models import (
+    Attempt,
+    Concept,
+    KnowledgeRelation,
+    LearnerSkillState,
+    Question,
+    QuestionSkill,
+    ReviewItem,
+    Skill,
+    SkillGroup,
+    Subject,
+    Topic,
+    User,
+)
+from ..schemas import (
+    ConceptCreate,
+    NamedUpdate,
+    SkillCreate,
+    SkillGroupCreate,
+    SkillUpdate,
+    SubjectCreate,
+    SubjectUpdate,
+    TopicCreate,
+)
+from ..services.question_access import require_accessible_skill, serialize_question
+from ..services.views import state_view
+
+router = APIRouter(prefix="/knowledge", tags=["knowledge"])
+
+
+# --- ownership helpers ---------------------------------------------------------------------
+
+
+def _subject_of_skill(db: Session, skill_id: int) -> Subject | None:
+    row = db.execute(
+        select(Subject)
+        .join(Topic, Topic.subject_id == Subject.id)
+        .join(Concept, Concept.topic_id == Topic.id)
+        .join(SkillGroup, SkillGroup.concept_id == Concept.id)
+        .join(Skill, Skill.skill_group_id == SkillGroup.id)
+        .where(Skill.id == skill_id)
+    ).first()
+    return row[0] if row else None
+
+
+def _subject_of_group(db: Session, group_id: int) -> Subject | None:
+    row = db.execute(
+        select(Subject)
+        .join(Topic, Topic.subject_id == Subject.id)
+        .join(Concept, Concept.topic_id == Topic.id)
+        .join(SkillGroup, SkillGroup.concept_id == Concept.id)
+        .where(SkillGroup.id == group_id)
+    ).first()
+    return row[0] if row else None
+
+
+def _subject_of_concept(db: Session, concept_id: int) -> Subject | None:
+    row = db.execute(
+        select(Subject)
+        .join(Topic, Topic.subject_id == Subject.id)
+        .join(Concept, Concept.topic_id == Topic.id)
+        .where(Concept.id == concept_id)
+    ).first()
+    return row[0] if row else None
+
+
+def _subject_of_topic(db: Session, topic_id: int) -> Subject | None:
+    row = db.execute(
+        select(Subject)
+        .join(Topic, Topic.subject_id == Subject.id)
+        .where(Topic.id == topic_id)
+    ).first()
+    return row[0] if row else None
+
+
+def _require_owned(subject: Subject | None, user: User) -> Subject:
+    if subject is None:
+        raise HTTPException(status_code=404, detail="not_found")
+    if subject.is_builtin or subject.owner_id != user.id:
+        raise HTTPException(status_code=403, detail="built_in_content_is_read_only")
+    return subject
+
+
+def _next_position(db: Session, model, parent_field, parent_id: int) -> int:
+    value = db.execute(
+        select(func.max(model.position)).where(parent_field == parent_id)
+    ).scalar_one()
+    return (value or 0) + 1 if value is not None else 0
+
+
+def _skill_ids_in_subject(db: Session, subject_id: int) -> list[int]:
+    return [
+        row[0]
+        for row in db.execute(
+            select(Skill.id)
+            .join(SkillGroup, SkillGroup.id == Skill.skill_group_id)
+            .join(Concept, Concept.id == SkillGroup.concept_id)
+            .join(Topic, Topic.id == Concept.topic_id)
+            .where(Topic.subject_id == subject_id)
+        ).all()
+    ]
+
+
+def _skill_ids_in_topic(db: Session, topic_id: int) -> list[int]:
+    return [
+        row[0]
+        for row in db.execute(
+            select(Skill.id)
+            .join(SkillGroup, SkillGroup.id == Skill.skill_group_id)
+            .join(Concept, Concept.id == SkillGroup.concept_id)
+            .where(Concept.topic_id == topic_id)
+        ).all()
+    ]
+
+
+def _skill_ids_in_concept(db: Session, concept_id: int) -> list[int]:
+    return [
+        row[0]
+        for row in db.execute(
+            select(Skill.id)
+            .join(SkillGroup, SkillGroup.id == Skill.skill_group_id)
+            .where(SkillGroup.concept_id == concept_id)
+        ).all()
+    ]
+
+
+def _skill_ids_in_group(db: Session, group_id: int) -> list[int]:
+    return [
+        row[0]
+        for row in db.execute(select(Skill.id).where(Skill.skill_group_id == group_id)).all()
+    ]
+
+
+def _ensure_no_questions(db: Session, skill_ids: list[int]) -> None:
+    if not skill_ids:
+        return
+    count = db.execute(
+        select(func.count(func.distinct(QuestionSkill.question_id))).where(
+            QuestionSkill.skill_id.in_(skill_ids)
+        )
+    ).scalar_one()
+    if count:
+        raise HTTPException(status_code=409, detail="structure_has_questions")
+
+
+# --- tree ----------------------------------------------------------------------------------
+
+
+def _question_counts(db: Session, user_id: int) -> tuple[dict[int, int], dict[int, int]]:
+    verified = dict(
+        db.execute(
+            select(QuestionSkill.skill_id, func.count(func.distinct(Question.id)))
+            .join(Question, Question.id == QuestionSkill.question_id)
+            .where(Question.status == "verified")
+            .group_by(QuestionSkill.skill_id)
+        ).all()
+    )
+    own = dict(
+        db.execute(
+            select(QuestionSkill.skill_id, func.count(func.distinct(Question.id)))
+            .join(Question, Question.id == QuestionSkill.question_id)
+            .where(Question.owner_id == user_id, Question.status == "user_submitted")
+            .group_by(QuestionSkill.skill_id)
+        ).all()
+    )
+    return verified, own
+
+
+@router.get("/tree")
+def tree(current: User = Depends(get_current_user), db: Session = Depends(get_db)):
+    now = utcnow()
+    verified_counts, own_counts = _question_counts(db, current.id)
+    states = {
+        st.skill_id: st
+        for st in db.execute(
+            select(LearnerSkillState).where(LearnerSkillState.user_id == current.id)
+        ).scalars()
+    }
+
+    subject_rows = list(
+        db.execute(
+            select(Subject)
+            .where((Subject.is_builtin.is_(True)) | (Subject.owner_id == current.id))
+            .order_by(Subject.is_builtin.desc(), Subject.position, Subject.id)
+        ).scalars()
+    )
+    subjects_out = []
+    for subject in subject_rows:
+        topics_out = []
+        for topic in db.execute(
+            select(Topic).where(Topic.subject_id == subject.id).order_by(Topic.position, Topic.id)
+        ).scalars():
+            concepts_out = []
+            for concept in db.execute(
+                select(Concept).where(Concept.topic_id == topic.id).order_by(Concept.position, Concept.id)
+            ).scalars():
+                groups_out = []
+                for group in db.execute(
+                    select(SkillGroup)
+                    .where(SkillGroup.concept_id == concept.id)
+                    .order_by(SkillGroup.position, SkillGroup.id)
+                ).scalars():
+                    skills_out = []
+                    for skill in db.execute(
+                        select(Skill)
+                        .where(Skill.skill_group_id == group.id)
+                        .order_by(Skill.position, Skill.id)
+                    ).scalars():
+                        skills_out.append(
+                            {
+                                "id": skill.id,
+                                "title": skill.title,
+                                "description": skill.description,
+                                "parent_skill_id": skill.parent_skill_id,
+                                "verified_questions": int(verified_counts.get(skill.id, 0)),
+                                "own_questions": int(own_counts.get(skill.id, 0)),
+                                "state": state_view(skill.id, states.get(skill.id), now),
+                            }
+                        )
+                    groups_out.append({"id": group.id, "title": group.title, "skills": skills_out})
+                concepts_out.append(
+                    {
+                        "id": concept.id,
+                        "title": concept.title,
+                        "description": concept.description,
+                        "skill_groups": groups_out,
+                    }
+                )
+            topics_out.append(
+                {
+                    "id": topic.id,
+                    "title": topic.title,
+                    "description": topic.description,
+                    "concepts": concepts_out,
+                }
+            )
+        subjects_out.append(
+            {
+                "id": subject.id,
+                "title": subject.title,
+                "description": subject.description,
+                "language": subject.language,
+                "is_builtin": subject.is_builtin,
+                "editable": (not subject.is_builtin) and subject.owner_id == current.id,
+                "topics": topics_out,
+            }
+        )
+
+    return {"subjects": subjects_out, "model_version": MODEL_VERSION, "generated_at": iso(now)}
+
+
+@router.get("/relations")
+def relations(current: User = Depends(get_current_user), db: Session = Depends(get_db)):
+    rows = db.execute(
+        select(KnowledgeRelation, Skill.title, Skill.id)
+        .join(Skill, Skill.id == KnowledgeRelation.skill_id)
+        .where(KnowledgeRelation.is_confirmed.is_(True))
+    ).all()
+    titles = {row[2]: row[1] for row in rows}
+    related_ids = [r.related_skill_id for r, *_ in rows]
+    if related_ids:
+        for skill_id, title in db.execute(select(Skill.id, Skill.title).where(Skill.id.in_(related_ids))).all():
+            titles[skill_id] = title
+    return {
+        "relations": [
+            {
+                "id": relation.id,
+                "skill_id": relation.skill_id,
+                "skill_title": titles.get(relation.skill_id, ""),
+                "related_skill_id": relation.related_skill_id,
+                "related_skill_title": titles.get(relation.related_skill_id, ""),
+                "type": relation.relation_type,
+            }
+            for relation, _title, _id in rows
+        ]
+    }
+
+
+@router.get("/skills/{skill_id}")
+def skill_detail(skill_id: int, current: User = Depends(get_current_user), db: Session = Depends(get_db)):
+    skill, group, concept, topic, subject = require_accessible_skill(db, skill_id, current)
+    now = utcnow()
+    state = db.execute(
+        select(LearnerSkillState).where(
+            LearnerSkillState.user_id == current.id, LearnerSkillState.skill_id == skill_id
+        )
+    ).scalar_one_or_none()
+    review = db.execute(
+        select(ReviewItem).where(ReviewItem.user_id == current.id, ReviewItem.skill_id == skill_id)
+    ).scalar_one_or_none()
+    verified_count, own_count = _question_counts(db, current.id)
+
+    relation_rows = db.execute(
+        select(KnowledgeRelation).where(
+            KnowledgeRelation.skill_id == skill_id, KnowledgeRelation.is_confirmed.is_(True)
+        )
+    ).scalars().all()
+    prerequisites = []
+    for rel in relation_rows:
+        target = db.get(Skill, rel.related_skill_id)
+        if target is not None:
+            prerequisites.append({"skill_id": target.id, "title": target.title, "type": rel.relation_type})
+
+    questions = list(
+        db.execute(
+            select(Question)
+            .join(QuestionSkill, QuestionSkill.question_id == Question.id)
+            .where(QuestionSkill.skill_id == skill_id, (Question.status == "verified") | (Question.owner_id == current.id))
+            .distinct()
+            .order_by(Question.difficulty, Question.id)
+        ).scalars()
+    )
+
+    review_view = None
+    if review is not None:
+        due_at = as_utc(review.due_at)
+        review_view = {
+            "stage": review.stage,
+            "interval_days": review.interval_days,
+            "due_at": iso(due_at),
+            "is_due": due_at <= now,
+            "overdue_days": int(max(0, (now - due_at).total_seconds() // 86400)),
+            "last_reviewed_at": iso(review.last_reviewed_at),
+        }
+
+    return {
+        "skill": {
+            "id": skill.id,
+            "title": skill.title,
+            "description": skill.description,
+            "parent_skill_id": skill.parent_skill_id,
+        },
+        "path": {
+            "subject": {"id": subject.id, "title": subject.title, "is_builtin": subject.is_builtin},
+            "topic": {"id": topic.id, "title": topic.title},
+            "concept": {"id": concept.id, "title": concept.title},
+            "skill_group": {"id": group.id, "title": group.title},
+        },
+        "state": state_view(skill.id, state, now),
+        "review": review_view,
+        "prerequisites": prerequisites,
+        "verified_questions": int(verified_count.get(skill.id, 0)),
+        "own_questions": int(own_count.get(skill.id, 0)),
+        "questions": [serialize_question(q, db, include_answer=q.owner_id == current.id) for q in questions],
+        "model_version": MODEL_VERSION,
+    }
+
+
+@router.post("/recalculate")
+def recalculate(current: User = Depends(get_current_user), db: Session = Depends(get_db)):
+    count = recompute_all_user(db, current.id)
+    db.commit()
+    return {"model_version": MODEL_VERSION, "skills_recalculated": count}
+
+
+# --- CRUD for own structure -----------------------------------------------------------------
+
+
+@router.post("/subjects", status_code=status.HTTP_201_CREATED)
+def create_subject(body: SubjectCreate, current: User = Depends(get_current_user), db: Session = Depends(get_db)):
+    position = db.execute(
+        select(func.max(Subject.position)).where(Subject.owner_id == current.id)
+    ).scalar_one()
+    subject = Subject(
+        owner_id=current.id,
+        slug=None,
+        title=body.title.strip(),
+        description=body.description or "",
+        language=body.language,
+        is_builtin=False,
+        position=(position or 0) + 1 if position is not None else 0,
+    )
+    db.add(subject)
+    db.commit()
+    db.refresh(subject)
+    return {"id": subject.id, "title": subject.title, "description": subject.description, "language": subject.language}
+
+
+@router.patch("/subjects/{subject_id}")
+def update_subject(
+    subject_id: int, body: SubjectUpdate, current: User = Depends(get_current_user), db: Session = Depends(get_db)
+):
+    subject = _require_owned(db.get(Subject, subject_id), current)
+    data = body.model_dump(exclude_unset=True, exclude_none=True)
+    for field, value in data.items():
+        setattr(subject, field, value.strip() if isinstance(value, str) else value)
+    db.commit()
+    return {"id": subject.id, "title": subject.title, "description": subject.description, "language": subject.language}
+
+
+@router.delete("/subjects/{subject_id}", status_code=status.HTTP_204_NO_CONTENT)
+def delete_subject(subject_id: int, current: User = Depends(get_current_user), db: Session = Depends(get_db)):
+    subject = _require_owned(db.get(Subject, subject_id), current)
+    _ensure_no_questions(db, _skill_ids_in_subject(db, subject.id))
+    db.delete(subject)
+    db.commit()
+    return None
+
+
+@router.post("/topics", status_code=status.HTTP_201_CREATED)
+def create_topic(body: TopicCreate, current: User = Depends(get_current_user), db: Session = Depends(get_db)):
+    subject = _require_owned(db.get(Subject, body.subject_id), current)
+    position = db.execute(select(func.max(Topic.position)).where(Topic.subject_id == subject.id)).scalar_one()
+    topic = Topic(
+        subject_id=subject.id,
+        title=body.title.strip(),
+        description=body.description or "",
+        position=(position + 1) if position is not None else 0,
+    )
+    db.add(topic)
+    db.commit()
+    db.refresh(topic)
+    return {"id": topic.id, "subject_id": topic.subject_id, "title": topic.title, "description": topic.description}
+
+
+@router.patch("/topics/{topic_id}")
+def update_topic(
+    topic_id: int, body: NamedUpdate, current: User = Depends(get_current_user), db: Session = Depends(get_db)
+):
+    topic = db.get(Topic, topic_id)
+    if topic is None:
+        raise HTTPException(status_code=404, detail="not_found")
+    _require_owned(_subject_of_topic(db, topic.id), current)
+    for field, value in body.model_dump(exclude_unset=True, exclude_none=True).items():
+        setattr(topic, field, value.strip() if isinstance(value, str) else value)
+    db.commit()
+    return {"id": topic.id, "subject_id": topic.subject_id, "title": topic.title, "description": topic.description}
+
+
+@router.delete("/topics/{topic_id}", status_code=status.HTTP_204_NO_CONTENT)
+def delete_topic(topic_id: int, current: User = Depends(get_current_user), db: Session = Depends(get_db)):
+    topic = db.get(Topic, topic_id)
+    if topic is None:
+        raise HTTPException(status_code=404, detail="not_found")
+    _require_owned(_subject_of_topic(db, topic.id), current)
+    _ensure_no_questions(db, _skill_ids_in_topic(db, topic.id))
+    db.delete(topic)
+    db.commit()
+    return None
+
+
+@router.post("/concepts", status_code=status.HTTP_201_CREATED)
+def create_concept(body: ConceptCreate, current: User = Depends(get_current_user), db: Session = Depends(get_db)):
+    topic = db.get(Topic, body.topic_id)
+    if topic is None:
+        raise HTTPException(status_code=404, detail="not_found")
+    _require_owned(_subject_of_topic(db, topic.id), current)
+    position = db.execute(select(func.max(Concept.position)).where(Concept.topic_id == topic.id)).scalar_one()
+    concept = Concept(
+        topic_id=topic.id,
+        title=body.title.strip(),
+        description=body.description or "",
+        position=(position + 1) if position is not None else 0,
+    )
+    db.add(concept)
+    db.commit()
+    db.refresh(concept)
+    return {"id": concept.id, "topic_id": concept.topic_id, "title": concept.title, "description": concept.description}
+
+
+@router.patch("/concepts/{concept_id}")
+def update_concept(
+    concept_id: int, body: NamedUpdate, current: User = Depends(get_current_user), db: Session = Depends(get_db)
+):
+    concept = db.get(Concept, concept_id)
+    if concept is None:
+        raise HTTPException(status_code=404, detail="not_found")
+    _require_owned(_subject_of_concept(db, concept.id), current)
+    for field, value in body.model_dump(exclude_unset=True, exclude_none=True).items():
+        setattr(concept, field, value.strip() if isinstance(value, str) else value)
+    db.commit()
+    return {"id": concept.id, "topic_id": concept.topic_id, "title": concept.title, "description": concept.description}
+
+
+@router.delete("/concepts/{concept_id}", status_code=status.HTTP_204_NO_CONTENT)
+def delete_concept(concept_id: int, current: User = Depends(get_current_user), db: Session = Depends(get_db)):
+    concept = db.get(Concept, concept_id)
+    if concept is None:
+        raise HTTPException(status_code=404, detail="not_found")
+    _require_owned(_subject_of_concept(db, concept.id), current)
+    _ensure_no_questions(db, _skill_ids_in_concept(db, concept.id))
+    db.delete(concept)
+    db.commit()
+    return None
+
+
+@router.post("/skill-groups", status_code=status.HTTP_201_CREATED)
+def create_group(body: SkillGroupCreate, current: User = Depends(get_current_user), db: Session = Depends(get_db)):
+    concept = db.get(Concept, body.concept_id)
+    if concept is None:
+        raise HTTPException(status_code=404, detail="not_found")
+    _require_owned(_subject_of_concept(db, concept.id), current)
+    position = db.execute(
+        select(func.max(SkillGroup.position)).where(SkillGroup.concept_id == concept.id)
+    ).scalar_one()
+    group = SkillGroup(
+        concept_id=concept.id,
+        title=body.title.strip(),
+        position=(position + 1) if position is not None else 0,
+    )
+    db.add(group)
+    db.commit()
+    db.refresh(group)
+    return {"id": group.id, "concept_id": group.concept_id, "title": group.title}
+
+
+@router.patch("/skill-groups/{group_id}")
+def update_group(
+    group_id: int, body: NamedUpdate, current: User = Depends(get_current_user), db: Session = Depends(get_db)
+):
+    group = db.get(SkillGroup, group_id)
+    if group is None:
+        raise HTTPException(status_code=404, detail="not_found")
+    _require_owned(_subject_of_group(db, group.id), current)
+    for field, value in body.model_dump(exclude_unset=True, exclude_none=True).items():
+        if field == "title":
+            group.title = value.strip()
+    db.commit()
+    return {"id": group.id, "concept_id": group.concept_id, "title": group.title}
+
+
+@router.delete("/skill-groups/{group_id}", status_code=status.HTTP_204_NO_CONTENT)
+def delete_group(group_id: int, current: User = Depends(get_current_user), db: Session = Depends(get_db)):
+    group = db.get(SkillGroup, group_id)
+    if group is None:
+        raise HTTPException(status_code=404, detail="not_found")
+    _require_owned(_subject_of_group(db, group.id), current)
+    _ensure_no_questions(db, _skill_ids_in_group(db, group.id))
+    db.delete(group)
+    db.commit()
+    return None
+
+
+@router.post("/skills", status_code=status.HTTP_201_CREATED)
+def create_skill(body: SkillCreate, current: User = Depends(get_current_user), db: Session = Depends(get_db)):
+    group = db.get(SkillGroup, body.skill_group_id)
+    if group is None:
+        raise HTTPException(status_code=404, detail="not_found")
+    _require_owned(_subject_of_group(db, group.id), current)
+    if body.parent_skill_id is not None:
+        parent = db.get(Skill, body.parent_skill_id)
+        if parent is None:
+            raise HTTPException(status_code=404, detail="parent_skill_not_found")
+        _require_owned(_subject_of_skill(db, parent.id), current)
+    position = db.execute(select(func.max(Skill.position)).where(Skill.skill_group_id == group.id)).scalar_one()
+    skill = Skill(
+        skill_group_id=group.id,
+        title=body.title.strip(),
+        description=body.description or "",
+        parent_skill_id=body.parent_skill_id,
+        position=(position + 1) if position is not None else 0,
+    )
+    db.add(skill)
+    db.commit()
+    db.refresh(skill)
+    return {
+        "id": skill.id,
+        "skill_group_id": skill.skill_group_id,
+        "title": skill.title,
+        "description": skill.description,
+        "parent_skill_id": skill.parent_skill_id,
+    }
+
+
+@router.patch("/skills/{skill_id}")
+def update_skill(
+    skill_id: int, body: SkillUpdate, current: User = Depends(get_current_user), db: Session = Depends(get_db)
+):
+    skill = db.get(Skill, skill_id)
+    if skill is None:
+        raise HTTPException(status_code=404, detail="not_found")
+    _require_owned(_subject_of_skill(db, skill.id), current)
+    data = body.model_dump(exclude_unset=True)
+    if "parent_skill_id" in data:
+        parent_id = data["parent_skill_id"]
+        if parent_id is not None:
+            if parent_id == skill.id:
+                raise HTTPException(status_code=422, detail="skill_cannot_be_own_parent")
+            parent = db.get(Skill, parent_id)
+            if parent is None:
+                raise HTTPException(status_code=404, detail="parent_skill_not_found")
+            _require_owned(_subject_of_skill(db, parent.id), current)
+        skill.parent_skill_id = parent_id
+    if data.get("title"):
+        skill.title = data["title"].strip()
+    if data.get("description") is not None:
+        skill.description = data["description"]
+    db.commit()
+    return {
+        "id": skill.id,
+        "skill_group_id": skill.skill_group_id,
+        "title": skill.title,
+        "description": skill.description,
+        "parent_skill_id": skill.parent_skill_id,
+    }
+
+
+@router.delete("/skills/{skill_id}", status_code=status.HTTP_204_NO_CONTENT)
+def delete_skill(skill_id: int, current: User = Depends(get_current_user), db: Session = Depends(get_db)):
+    skill = db.get(Skill, skill_id)
+    if skill is None:
+        raise HTTPException(status_code=404, detail="not_found")
+    _require_owned(_subject_of_skill(db, skill.id), current)
+    _ensure_no_questions(db, [skill.id])
+    child = db.execute(select(Skill.id).where(Skill.parent_skill_id == skill.id)).first()
+    if child is not None:
+        raise HTTPException(status_code=409, detail="skill_has_subskills")
+    db.delete(skill)
+    db.commit()
+    return None

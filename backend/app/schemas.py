@@ -1,0 +1,148 @@
+"""Pydantic request models for the API."""
+from __future__ import annotations
+
+from datetime import date
+from typing import Literal
+
+from pydantic import BaseModel, Field
+
+Lang = Literal["ru", "en", "kk"]
+Theme = Literal["light", "dark"]
+Confidence = Literal["low", "medium", "high"]
+
+
+class RegisterIn(BaseModel):
+    email: str = Field(min_length=3, max_length=255)
+    password: str = Field(min_length=8, max_length=128)
+    name: str = Field(min_length=1, max_length=120)
+
+
+class LoginIn(BaseModel):
+    email: str
+    password: str
+
+
+class PreferencesIn(BaseModel):
+    ui_language: Lang | None = None
+    content_language: Lang | None = None
+    theme: Theme | None = None
+    consent_aggregate: bool | None = None
+
+
+class ProfileIn(BaseModel):
+    name: str = Field(min_length=1, max_length=120)
+
+
+class PasswordChangeIn(BaseModel):
+    current_password: str
+    new_password: str = Field(min_length=8, max_length=128)
+
+
+class DeleteAccountIn(BaseModel):
+    password: str
+
+
+class SubjectCreate(BaseModel):
+    title: str = Field(min_length=1, max_length=200)
+    description: str = Field(default="", max_length=2000)
+    language: Lang = "ru"
+
+
+class SubjectUpdate(BaseModel):
+    title: str | None = Field(default=None, min_length=1, max_length=200)
+    description: str | None = Field(default=None, max_length=2000)
+    language: Lang | None = None
+
+
+class TopicCreate(BaseModel):
+    subject_id: int
+    title: str = Field(min_length=1, max_length=200)
+    description: str = Field(default="", max_length=2000)
+
+
+class ConceptCreate(BaseModel):
+    topic_id: int
+    title: str = Field(min_length=1, max_length=200)
+    description: str = Field(default="", max_length=2000)
+
+
+class SkillGroupCreate(BaseModel):
+    concept_id: int
+    title: str = Field(min_length=1, max_length=200)
+
+
+class SkillCreate(BaseModel):
+    skill_group_id: int
+    title: str = Field(min_length=1, max_length=200)
+    description: str = Field(default="", max_length=2000)
+    parent_skill_id: int | None = None
+
+
+class NamedUpdate(BaseModel):
+    title: str | None = Field(default=None, min_length=1, max_length=200)
+    description: str | None = Field(default=None, max_length=2000)
+
+
+class SkillUpdate(BaseModel):
+    title: str | None = Field(default=None, min_length=1, max_length=200)
+    description: str | None = Field(default=None, max_length=2000)
+    parent_skill_id: int | None = None
+
+
+class OptionIn(BaseModel):
+    id: str = Field(min_length=1, max_length=40)
+    text: str = Field(min_length=1, max_length=500)
+
+
+class SkillMappingIn(BaseModel):
+    skill_id: int
+    weight: float = Field(default=1.0, gt=0, le=1)
+    is_primary: bool = False
+
+
+class QuestionCreate(BaseModel):
+    prompt: str = Field(min_length=1, max_length=4000)
+    type: str = Field(min_length=1, max_length=30)
+    options: list[OptionIn] | None = None
+    answer_spec: dict = Field(default_factory=dict)
+    explanation: str = Field(default="", max_length=4000)
+    difficulty: int = 2
+    language: Lang = "ru"
+    skills: list[SkillMappingIn]
+
+
+class QuestionUpdate(BaseModel):
+    prompt: str | None = Field(default=None, min_length=1, max_length=4000)
+    options: list[OptionIn] | None = None
+    answer_spec: dict | None = None
+    explanation: str | None = Field(default=None, max_length=4000)
+    difficulty: int | None = None
+    language: Lang | None = None
+    skills: list[SkillMappingIn] | None = None
+
+
+class AttemptIn(BaseModel):
+    answer: str = Field(default="", max_length=2000)
+    hints_used: bool = False
+    solution_seen: bool = False
+    confidence: Confidence | None = None
+    time_spent_seconds: int | None = Field(default=None, ge=0, le=86400)
+
+
+class FeedbackIn(BaseModel):
+    skill_id: int
+    action: str = Field(min_length=1, max_length=20)
+    decision: Literal["accepted", "skipped"]
+
+
+class GoalCreate(BaseModel):
+    title: str = Field(min_length=1, max_length=200)
+    subject_id: int | None = None
+    target_date: date | None = None
+
+
+class GoalUpdate(BaseModel):
+    title: str | None = Field(default=None, min_length=1, max_length=200)
+    subject_id: int | None = None
+    target_date: date | None = None
+    status: Literal["active", "archived"] | None = None
