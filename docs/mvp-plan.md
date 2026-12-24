@@ -1,4 +1,4 @@
-# Axiom MVP — план работ
+# Astra MVP — план работ
 
 Согласован 2026-12-24. Рамки и правила MVP: [mvp-scope.md](mvp-scope.md).
 

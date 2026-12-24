@@ -1,6 +1,6 @@
-# Axiom MVP — согласованные рамки
+# Astra MVP — согласованные рамки
 
-Дата: 2026-12-24. Основа: `Axiom_Project_Handoff(1).md`. Этот файл фиксирует решения, которые
+Дата: 2026-12-24. Основа: `Astra_Project_Handoff(1).md`. Этот файл фиксирует решения, которые
 приняты для первой версии MVP. Прототип v1 лежит в `prototype/` и остаётся демо.
 
 ## Что входит в MVP
@@ -84,7 +84,7 @@ PDF/DOCX, ИИ-функции, интеграции, Telegram, граф связ
 ## Технические решения
 
 - Backend: Python, FastAPI, Pydantic, SQLAlchemy 2, Alembic. Модульный монолит, логика в `app/domain/`.
-- База: SQLite для разработки, PostgreSQL для продукта (адрес в `AXIOM_DATABASE_URL`).
+- База: SQLite для разработки, PostgreSQL для продукта (адрес в `ASTRA_DATABASE_URL`).
 - Frontend: React, TypeScript, Vite. Дизайн-система перенесена из прототипа (CSS), без Tailwind.
 - Тесты: pytest + httpx TestClient. Автопроверка: GitHub Actions.
 - Секреты и токены: пароль — PBKDF2-SHA256 с солью, токен сессии — случайная строка, в базе

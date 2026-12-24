@@ -21,12 +21,13 @@ from ..models import (
     Skill,
     SkillGroup,
     Subject,
+    TheoryCard,
     Topic,
     User,
 )
 
-DEMO_EMAIL = "demo@axiom.app"
-DEMO_PASSWORD = "axiom123"
+DEMO_EMAIL = "demo@astra.app"
+DEMO_PASSWORD = "astra123"
 DEMO_NAME = "Алия"
 
 
@@ -58,10 +59,26 @@ def seed_content(db: Session, content_path: Path | None = None) -> bool:
             slug=topic_data["slug"],
             title=topic_data["title"],
             description=topic_data.get("description", ""),
+            grade=topic_data.get("grade"),
             position=t_pos,
         )
         db.add(topic)
         db.flush()
+        theory = topic_data.get("theory")
+        if theory:
+            db.add(
+                TheoryCard(
+                    owner_id=None,
+                    topic_id=topic.id,
+                    skill_id=None,
+                    title=theory.get("title") or topic.title,
+                    body=theory.get("body", ""),
+                    formulas=theory.get("formulas") or [],
+                    examples=theory.get("examples") or [],
+                    diagrams=theory.get("diagrams") or [],
+                    position=0,
+                )
+            )
         for c_pos, concept_data in enumerate(topic_data.get("concepts", [])):
             concept = Concept(
                 topic_id=topic.id,
@@ -228,7 +245,52 @@ def seed_demo_user(db: Session) -> bool:
     return True
 
 
+def sync_builtin_theory(db: Session, content_path: Path | None = None) -> int:
+    """Update built-in theory cards from math.json so content edits reach existing DBs."""
+    path = content_path or settings.content_path
+    data = json.loads(Path(path).read_text(encoding="utf-8"))
+    updated = 0
+    for topic_data in data["topics"]:
+        theory = topic_data.get("theory")
+        if not theory:
+            continue
+        topic = db.execute(
+            select(Topic)
+            .join(Subject, Subject.id == Topic.subject_id)
+            .where(Subject.is_builtin.is_(True), Topic.slug == topic_data["slug"])
+        ).scalar_one_or_none()
+        if topic is None:
+            continue
+        card = db.execute(
+            select(TheoryCard).where(
+                TheoryCard.topic_id == topic.id,
+                TheoryCard.skill_id.is_(None),
+                TheoryCard.owner_id.is_(None),
+            )
+        ).scalars().first()
+        if card is None:
+            continue
+        values = {
+            "title": theory.get("title") or topic.title,
+            "body": theory.get("body", ""),
+            "formulas": theory.get("formulas") or [],
+            "examples": theory.get("examples") or [],
+            "diagrams": theory.get("diagrams") or [],
+        }
+        changed = False
+        for field, value in values.items():
+            if getattr(card, field) != value:
+                setattr(card, field, value)
+                changed = True
+        if changed:
+            updated += 1
+    if updated:
+        db.commit()
+    return updated
+
+
 def init_seed(db: Session) -> None:
     seed_content(db)
+    sync_builtin_theory(db)
     if settings.seed_demo:
         seed_demo_user(db)

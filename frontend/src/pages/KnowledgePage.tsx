@@ -8,6 +8,7 @@ import {
   Loader,
   PageHead,
   STATUS_COLORS,
+  StatusBar,
   apiErrorText,
   fmtDate,
   fmtDecimal,
@@ -103,6 +104,7 @@ export default function KnowledgePage() {
   const [modalError, setModalError] = useState('')
   const [modalBusy, setModalBusy] = useState(false)
   const [recalcBusy, setRecalcBusy] = useState(false)
+  const [openTopics, setOpenTopics] = useState<Set<number>>(() => new Set())
 
   const loadDetail = useCallback(
     async (skillId: number) => {
@@ -160,6 +162,26 @@ export default function KnowledgePage() {
   }, [tree])
 
   const totalSkills = Object.values(summary).reduce((s, n) => s + n, 0)
+
+  const toggleTopic = (topicId: number) => {
+    setOpenTopics((prev) => {
+      const next = new Set(prev)
+      if (next.has(topicId)) next.delete(topicId)
+      else next.add(topicId)
+      return next
+    })
+  }
+
+  const topicStats = (topic: TreeSubject['topics'][number]) => {
+    const skills = topic.concepts.flatMap((concept) => concept.skill_groups.flatMap((group) => group.skills))
+    const solved = skills.reduce((sum, skill) => sum + skill.state.attempts_count, 0)
+    const rated = skills.filter((skill) => skill.state.mastery !== null)
+    const avg =
+      rated.length > 0
+        ? rated.reduce((sum, skill) => sum + (skill.state.mastery as number), 0) / rated.length
+        : null
+    return { solved, avg, count: skills.length }
+  }
 
   const openModal = (state: ModalState) => {
     setModalError('')
@@ -293,7 +315,8 @@ export default function KnowledgePage() {
         <div className="skill-title">{skill.title}</div>
         <div className="skill-sub">
           {t('kmVerifiedQ', { n: skill.verified_questions })}
-          {editable ? ` · ${t('kmMineQ', { n: skill.own_questions })}` : ''}
+          {editable ? ` · ${t('kmMineQ', { n: skill.own_questions })}` : ''} ·{' '}
+          {t('kmSolvedN', { n: skill.state.attempts_count })}
         </div>
       </div>
       <div className="skill-side">
@@ -343,17 +366,30 @@ export default function KnowledgePage() {
         </div>
       )}
 
-      <div className="chip-list mt-12">
-        {STATUS_ORDER.map((status) => (
-          <span className="chip km-chip" key={status}>
-            <span className="type-dot" style={{ background: STATUS_COLORS[status] }} />
-            {statusLabel(status, t as never)} <b>{summary[status]}</b>
-          </span>
-        ))}
-        <span className="chip km-chip ghost">
-          {t('anColSkills')}: <b>{totalSkills}</b>
-        </span>
-      </div>
+      <section className="card pad mt-12">
+        <div className="rec-row-head">
+          <span className="rec-title">{t('anStatuses')}</span>
+          <span className="rec-meta">{t('anColSkills')}: {totalSkills}</span>
+        </div>
+        <div className="mt-12">
+          <StatusBar
+            segments={STATUS_ORDER.map((status) => ({
+              key: status,
+              value: summary[status],
+              label: statusLabel(status, t as never),
+              color: STATUS_COLORS[status],
+            }))}
+          />
+        </div>
+        <div className="chip-list mt-12">
+          {STATUS_ORDER.map((status) => (
+            <span className="chip km-chip" key={status}>
+              <span className="type-dot" style={{ background: STATUS_COLORS[status] }} />
+              {statusLabel(status, t as never)} <b>{summary[status]}</b>
+            </span>
+          ))}
+        </div>
+      </section>
 
       {selectedId !== null && (
         <section className="card pad mt-16">
@@ -362,9 +398,15 @@ export default function KnowledgePage() {
             <div className="stack">
               <div className="card-head">
                 <div>
-                  <div className="eyebrow">
-                    {detail.path.subject.title} · {detail.path.topic.title} · {detail.path.concept.title}
-                  </div>
+                  <nav className="crumbs eyebrow" aria-label={t('kmTitle')}>
+                    <span>{detail.path.subject.title}</span>
+                    <Icon name="chevronRight" size={12} />
+                    <span>{detail.path.topic.title}</span>
+                    <Icon name="chevronRight" size={12} />
+                    <span>{detail.path.concept.title}</span>
+                    <Icon name="chevronRight" size={12} />
+                    <span>{detail.path.skill_group.title}</span>
+                  </nav>
                   <h2 className="card-title">{detail.skill.title}</h2>
                   <div className="card-sub">{detail.skill.description || detail.path.skill_group.title}</div>
                 </div>
@@ -430,21 +472,35 @@ export default function KnowledgePage() {
               </div>
 
               <div>
-                <div className="rec-meta">{t('kmPrereq')}</div>
                 {detail.prerequisites.length === 0 ? (
-                  <div className="thinking mt-12">{t('kmNoPrereq')}</div>
+                  <>
+                    <div className="rec-meta">{t('kmPrereq')}</div>
+                    <div className="thinking mt-12">{t('kmNoPrereq')}</div>
+                  </>
                 ) : (
-                  <div className="chip-list mt-12">
-                    {detail.prerequisites.map((rel) => (
-                      <button
-                        key={`${rel.skill_id}-${rel.type}`}
-                        type="button"
-                        className="chip km-chip"
-                        onClick={() => openSkill(rel.skill_id)}
-                      >
-                        {rel.title}
-                      </button>
-                    ))}
+                  <div className="rel-map">
+                    <div className="rel-col">
+                      <div className="rec-meta">{t('kmPrereq')}</div>
+                      {detail.prerequisites.map((rel) => (
+                        <button
+                          key={`${rel.skill_id}-${rel.type}`}
+                          type="button"
+                          className="rel-node rel-prereq"
+                          onClick={() => openSkill(rel.skill_id)}
+                        >
+                          <Icon name="link" size={14} />
+                          {rel.title}
+                        </button>
+                      ))}
+                    </div>
+                    <div className="rel-connector" aria-hidden="true">
+                      <span />
+                      <Icon name="arrowRight" size={16} />
+                    </div>
+                    <div className="rel-col rel-col-current">
+                      <div className="rec-meta">{t('kmRelMap')}</div>
+                      <div className="rel-node rel-current">{detail.skill.title}</div>
+                    </div>
                   </div>
                 )}
               </div>
@@ -498,13 +554,31 @@ export default function KnowledgePage() {
             {subject.topics.length === 0 && <div className="mini-empty mt-12">{t('kmNoSkills')}</div>}
 
             <div className="stack mt-12">
-              {subject.topics.map((topic) => (
+              {subject.topics.map((topic) => {
+                const isOpen = openTopics.has(topic.id)
+                const stats = topicStats(topic)
+                return (
                 <div className="tree-topic" key={topic.id}>
                   <div className="tree-topic-head">
-                    <div>
-                      <div className="tree-topic-title">{topic.title}</div>
-                      {topic.description && <div className="tree-topic-desc">{topic.description}</div>}
-                    </div>
+                    <button
+                      type="button"
+                      className="tree-topic-toggle"
+                      aria-expanded={isOpen}
+                      onClick={() => toggleTopic(topic.id)}
+                    >
+                      <span className="tree-topic-toggle-main">
+                        <span className="tree-topic-title">{topic.title}</span>
+                        {topic.description && <span className="tree-topic-desc">{topic.description}</span>}
+                        <span className="skill-sub km-topic-stats">
+                          <span>{t('kmSolvedN', { n: stats.solved })}</span>
+                          <span>{stats.avg === null ? t('kmAvgNoData') : t('kmAvgProgress', { pct: fmtPercent(stats.avg) })}</span>
+                          <span>{t('topicSkillCount', { n: stats.count })}</span>
+                        </span>
+                      </span>
+                      <span className="tree-topic-toggle-icon">
+                        <Icon name={isOpen ? 'chevronDown' : 'chevronRight'} size={16} />
+                      </span>
+                    </button>
                     {subject.editable && (
                       <div className="node-actions" style={{ marginLeft: 'auto' }}>
                         <button type="button" className="btn soft sm" onClick={() => addConcept(topic.id)}>
@@ -521,7 +595,7 @@ export default function KnowledgePage() {
                     )}
                   </div>
 
-                  {topic.concepts.map((concept) => (
+                  {isOpen && topic.concepts.map((concept) => (
                     <div className="tree-concept" key={concept.id}>
                       <div className="tree-topic-head">
                         <span className="tree-concept-title">{concept.title}</span>
@@ -566,7 +640,8 @@ export default function KnowledgePage() {
                     </div>
                   ))}
                 </div>
-              ))}
+                )
+              })}
             </div>
           </section>
         ))}

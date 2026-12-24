@@ -11,10 +11,10 @@ FROM python:3.12-slim
 WORKDIR /app
 ENV PYTHONDONTWRITEBYTECODE=1 \
     PYTHONUNBUFFERED=1 \
-    AXIOM_DATABASE_URL=sqlite:////data/axiom.db \
-    AXIOM_AUTO_CREATE=0 \
-    AXIOM_SEED_ON_START=1 \
-    AXIOM_SEED_DEMO=1
+    ASTRA_DATABASE_URL=sqlite:////data/astra.db \
+    ASTRA_AUTO_CREATE=0 \
+    ASTRA_SEED_ON_START=1 \
+    ASTRA_SEED_DEMO=1
 COPY backend/requirements.txt backend/requirements.txt
 RUN pip install --no-cache-dir -r backend/requirements.txt
 COPY backend/ backend/

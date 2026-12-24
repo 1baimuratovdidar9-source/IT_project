@@ -14,7 +14,7 @@ router = APIRouter(prefix="/analytics", tags=["analytics"])
 
 @router.get("/overview")
 def analytics_overview(
-    days: int = Query(default=14, ge=1, le=90),
+    days: int = Query(default=28, ge=1, le=90),
     current: User = Depends(get_current_user),
     db: Session = Depends(get_db),
 ):

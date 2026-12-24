@@ -23,38 +23,77 @@ export function Sparkline({ data, height = 44, color = 'var(--accent)' }: { data
   )
 }
 
-export function ActivityChart({ daily, locale }: { daily: { date: string; attempts: number; correct: number }[]; locale: string }) {
-  const W = 660
-  const H = 250
-  const L = 34
-  const R = 42
+export function ActivityChart({
+  daily,
+  locale,
+  labels,
+}: {
+  daily: { date: string; attempts: number; correct: number }[]
+  locale: string
+  labels?: { attempts: string; accuracy: string; today: string }
+}) {
+  const W = 720
+  const H = 264
+  const L = 40
+  const R = 46
   const T = 18
-  const B = 34
+  const B = 42
   const innerW = W - L - R
   const innerH = H - T - B
-  const n = daily.length || 1
-  const maxAtt = Math.max(4, ...daily.map((d) => d.attempts))
+  const n = Math.max(1, daily.length)
+  const rawMax = Math.max(1, ...daily.map((d) => d.attempts))
+  const maxAtt = rawMax <= 4 ? 4 : Math.ceil(rawMax / 2) * 2
   const step = innerW / n
-  const barW = Math.min(20, step * 0.44)
+  const barW = Math.max(4, Math.min(14, step * 0.52))
   const x = (i: number) => L + step * i + step / 2
   const yAtt = (v: number) => T + innerH - (v / maxAtt) * innerH
   const yAcc = (v: number) => T + innerH - v * innerH
+  const baseY = T + innerH
   const accuracyOf = (d: { attempts: number; correct: number }) => (d.attempts > 0 ? d.correct / d.attempts : null)
   const pts = daily
     .map((d, i) => {
       const a = accuracyOf(d)
-      return a == null ? null : ([x(i), yAcc(a)] as [number, number])
+      return a == null ? null : ([x(i), yAcc(a), i] as [number, number, number])
     })
-    .filter((p): p is [number, number] => p !== null)
+    .filter((p): p is [number, number, number] => p !== null)
   const linePath = pts.map((p, i) => `${i ? 'L' : 'M'}${p[0].toFixed(1)} ${p[1].toFixed(1)}`).join(' ')
+  const areaPath =
+    pts.length > 1
+      ? `${linePath} L${pts[pts.length - 1][0].toFixed(1)} ${baseY} L${pts[0][0].toFixed(1)} ${baseY} Z`
+      : ''
   const ticks = [0, 0.5, 1]
   const dayLabel = (iso: string) => new Date(`${iso}T00:00:00`).toLocaleDateString(locale, { day: 'numeric', month: 'short' })
+  const fullLabel = (iso: string) => new Date(`${iso}T00:00:00`).toLocaleDateString(locale, { weekday: 'short', day: 'numeric', month: 'short' })
+  const todayIdx = daily.length - 1
 
   return (
     <svg className="combo" viewBox={`0 0 ${W} ${H}`} role="img" aria-label="Activity and accuracy by day">
+      <defs>
+        <linearGradient id="act-bar" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0%" stopColor="var(--blue)" stopOpacity="0.85" />
+          <stop offset="100%" stopColor="var(--blue)" stopOpacity="0.35" />
+        </linearGradient>
+        <linearGradient id="act-bar-today" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0%" stopColor="var(--accent)" stopOpacity="0.95" />
+          <stop offset="100%" stopColor="var(--accent)" stopOpacity="0.45" />
+        </linearGradient>
+        <linearGradient id="act-area" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0%" stopColor="var(--green)" stopOpacity="0.18" />
+          <stop offset="100%" stopColor="var(--green)" stopOpacity="0" />
+        </linearGradient>
+      </defs>
+
       {ticks.map((tick) => (
         <g key={tick}>
-          <line x1={L} x2={W - R} y1={T + innerH * (1 - tick)} y2={T + innerH * (1 - tick)} stroke="var(--grid-line)" strokeWidth="1" />
+          <line
+            x1={L}
+            x2={W - R}
+            y1={T + innerH * (1 - tick)}
+            y2={T + innerH * (1 - tick)}
+            stroke="var(--grid-line)"
+            strokeWidth="1"
+            strokeDasharray={tick === 0 ? undefined : '3 5'}
+          />
           <text x={L - 8} y={T + innerH * (1 - tick) + 4} textAnchor="end" className="chart-tick">
             {Math.round(maxAtt * tick)}
           </text>
@@ -63,28 +102,72 @@ export function ActivityChart({ daily, locale }: { daily: { date: string; attemp
           </text>
         </g>
       ))}
+
       {daily.map((d, i) =>
-        d.attempts > 0 ? (
+        i === todayIdx && n > 1 ? (
           <rect
-            key={d.date}
-            x={x(i) - barW / 2}
-            y={yAtt(d.attempts)}
-            width={barW}
-            height={Math.max(2, innerH - (yAtt(d.attempts) - T))}
-            rx="4"
-            fill="var(--blue)"
-            opacity="0.32"
+            key={`today-${d.date}`}
+            x={L + step * i + 1}
+            y={T - 4}
+            width={Math.max(1, step - 2)}
+            height={innerH + 4}
+            rx="6"
+            fill="var(--accent)"
+            opacity="0.07"
           />
         ) : null,
       )}
-      {pts.length > 1 && <path d={linePath} fill="none" stroke="var(--accent)" strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round" />}
-      {pts.map((p, i) => (
-        <circle key={i} cx={p[0]} cy={p[1]} r="3.6" fill="var(--panel)" stroke="var(--accent)" strokeWidth="2.2" />
+
+      {areaPath && <path d={areaPath} fill="url(#act-area)" />}
+
+      {daily.map((d, i) => {
+        const acc = accuracyOf(d)
+        const tip = `${fullLabel(d.date)} · ${labels?.attempts ?? 'attempts'}: ${d.attempts}${
+          acc != null ? ` · ${labels?.accuracy ?? 'accuracy'}: ${Math.round(acc * 100)}%` : ''
+        }`
+        return (
+          <g key={d.date}>
+            <title>{tip}</title>
+            <rect x={L + step * i} y={T} width={step} height={innerH} fill="transparent" />
+            {d.attempts > 0 ? (
+              <rect
+                x={x(i) - barW / 2}
+                y={yAtt(d.attempts)}
+                width={barW}
+                height={Math.max(3, baseY - yAtt(d.attempts))}
+                rx={Math.min(5, barW / 2)}
+                fill={i === todayIdx && n > 1 ? 'url(#act-bar-today)' : 'url(#act-bar)'}
+              />
+            ) : null}
+          </g>
+        )
+      })}
+
+      {pts.length > 1 && (
+        <path d={linePath} fill="none" stroke="var(--green)" strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round" />
+      )}
+      {pts.map((p) => (
+        <circle
+          key={p[2]}
+          cx={p[0]}
+          cy={p[1]}
+          r={p[2] === todayIdx && n > 1 ? 4.4 : 3.4}
+          fill="var(--panel)"
+          stroke="var(--green)"
+          strokeWidth="2.2"
+        />
       ))}
+
       {daily.map((d, i) =>
-        i % 2 === 0 ? (
-          <text key={d.date} x={x(i)} y={H - 10} textAnchor="middle" className="chart-tick">
-            {dayLabel(d.date)}
+        i % 4 === 0 || i === todayIdx ? (
+          <text
+            key={`lbl-${d.date}`}
+            x={x(i)}
+            y={H - 12}
+            textAnchor={i === todayIdx && n > 1 ? 'end' : 'middle'}
+            className={`chart-tick${i === todayIdx && n > 1 ? ' chart-tick-today' : ''}`}
+          >
+            {i === todayIdx && n > 1 ? dayLabel(d.date) : dayLabel(d.date)}
           </text>
         ) : null,
       )}

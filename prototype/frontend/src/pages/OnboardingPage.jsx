@@ -134,7 +134,7 @@ export default function OnboardingPage() {
         <div className="auth-logo">
           <BrandMark size={36} />
           <div>
-            <div className="brand-name">Axiom</div>
+            <div className="brand-name">Astra</div>
             <div className="brand-sub">Adaptive Intelligence for Learning</div>
           </div>
         </div>

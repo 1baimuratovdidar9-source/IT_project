@@ -6,7 +6,8 @@ import { useI18n } from '../i18n'
 import { EmptyState, ErrorBox, Icon, Loader, PageHead, STATUS_COLORS, apiErrorText, fmtPercent, statusLabel } from '../ui'
 import Practice from './Practice'
 import QuestionForm, { type SkillOption } from './QuestionForm'
-import type { Question, TreeResponse, TreeSkill } from '../types'
+import TheoryView from './Theory'
+import type { Question, TreeResponse, TreeSkill, TreeTopic } from '../types'
 
 interface QueueResponse {
   skill: { id: number; title: string }
@@ -27,6 +28,8 @@ export default function LearnPage() {
   const [searchParams, setSearchParams] = useSearchParams()
   const skillParam = searchParams.get('skill')
   const questionParam = searchParams.get('question')
+  const theoryParam = searchParams.get('theory')
+  const theorySkillParam = searchParams.get('theorySkill')
   const sourceParam: 'verified' | 'mine' = searchParams.get('source') === 'mine' ? 'mine' : 'verified'
 
   const [tree, setTree] = useState<TreeResponse | null>(null)
@@ -35,6 +38,8 @@ export default function LearnPage() {
   const [mineError, setMineError] = useState('')
   const [savedNote, setSavedNote] = useState('')
   const [formOpen, setFormOpen] = useState(false)
+  const [openTopics, setOpenTopics] = useState<Set<number>>(() => new Set())
+  const [skillSearch, setSkillSearch] = useState('')
 
   const [queueData, setQueueData] = useState<QueueData | null>(null)
   const [queueLoading, setQueueLoading] = useState(false)
@@ -115,6 +120,75 @@ export default function LearnPage() {
     return list
   }, [tree])
 
+  const toggleTopic = (topicId: number) => {
+    setOpenTopics((prev) => {
+      const next = new Set(prev)
+      if (next.has(topicId)) next.delete(topicId)
+      else next.add(topicId)
+      return next
+    })
+  }
+
+  const countSkills = (topic: TreeTopic) =>
+    topic.concepts.reduce((sum, concept) => sum + concept.skill_groups.reduce((s, group) => s + group.skills.length, 0), 0)
+
+  const skillTreeStats = useMemo(() => {
+    let skills = 0
+    let solved = 0
+    if (tree) {
+      for (const subject of tree.subjects) {
+        for (const topic of subject.topics) {
+          for (const concept of topic.concepts) {
+            for (const group of concept.skill_groups) {
+              for (const skill of group.skills) {
+                skills += 1
+                solved += skill.state.attempts_count
+              }
+            }
+          }
+        }
+      }
+    }
+    return { skills, solved }
+  }, [tree])
+
+  const searchLower = skillSearch.trim().toLowerCase()
+  const searchActive = searchLower.length > 0
+  const skillMatches = (skill: TreeSkill, topic: TreeTopic) =>
+    !searchActive || topic.title.toLowerCase().includes(searchLower) || skill.title.toLowerCase().includes(searchLower)
+  const topicVisible = (topic: TreeTopic) =>
+    !searchActive ||
+    topic.title.toLowerCase().includes(searchLower) ||
+    topic.description.toLowerCase().includes(searchLower) ||
+    topic.concepts.some((concept) =>
+      concept.skill_groups.some((group) => group.skills.some((skill) => skill.title.toLowerCase().includes(searchLower))),
+    )
+  const visibleConcepts = (topic: TreeTopic) =>
+    !searchActive
+      ? topic.concepts
+      : topic.concepts
+          .map((concept) => ({
+            ...concept,
+            skill_groups: concept.skill_groups
+              .map((group) => ({ ...group, skills: group.skills.filter((skill) => skillMatches(skill, topic)) }))
+              .filter((group) => group.skills.length > 0),
+          }))
+          .filter((concept) => concept.skill_groups.length > 0)
+  const foundSkills = useMemo(() => {
+    if (!tree || !searchActive) return 0
+    let count = 0
+    for (const subject of tree.subjects) {
+      for (const topic of subject.topics) {
+        if (!topicVisible(topic)) continue
+        for (const concept of visibleConcepts(topic)) {
+          for (const group of concept.skill_groups) count += group.skills.length
+        }
+      }
+    }
+    return count
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [tree, searchLower])
+
   const startSkill = (skillId: number, source: 'verified' | 'mine' = 'verified') => {
     const next: Record<string, string> = { skill: String(skillId) }
     if (source === 'mine') next.source = 'mine'
@@ -136,6 +210,16 @@ export default function LearnPage() {
     } catch (err) {
       setMineError(apiErrorText(err, t as never))
     }
+  }
+
+  if (theoryParam) {
+    return (
+      <TheoryView
+        topicId={Number(theoryParam)}
+        skillId={theorySkillParam ? Number(theorySkillParam) : null}
+        onBack={() => setSearchParams({})}
+      />
+    )
   }
 
   if (!tree) {
@@ -203,10 +287,36 @@ export default function LearnPage() {
               <h2 className="card-title">{t('selectSkillTitle')}</h2>
               <div className="card-sub">{t('selectSkillSub')}</div>
             </div>
+            <div className="chip-list">
+              <span className="chip sm">{t('topicSkillCount', { n: skillTreeStats.skills })}</span>
+              <span className="chip sm">{t('attemptsN', { n: skillTreeStats.solved })}</span>
+            </div>
+          </div>
+
+          <div className="search-row mt-12">
+            <div className="search-box">
+              <Icon name="search" size={16} />
+              <input
+                className="search-input"
+                value={skillSearch}
+                onChange={(e) => setSkillSearch(e.target.value)}
+                placeholder={t('learnSearchPlaceholder')}
+                aria-label={t('learnSearchPlaceholder')}
+              />
+              {skillSearch && (
+                <button type="button" className="icon-btn" onClick={() => setSkillSearch('')} aria-label={t('close')}>
+                  <Icon name="x" size={15} />
+                </button>
+              )}
+            </div>
+            {searchActive && <span className="chip sm">{t('learnFoundN', { n: foundSkills })}</span>}
           </div>
 
           {tree.subjects.every((s) => s.topics.length === 0) && (
             <EmptyState title={t('kmNoSkills')} text={t('kmBuiltinNote')} />
+          )}
+          {searchActive && foundSkills === 0 && (
+            <EmptyState icon="search" title={t('learnSearchEmpty')} />
           )}
 
           {tree.subjects.map((subject) => (
@@ -217,13 +327,42 @@ export default function LearnPage() {
                 {subject.description && <div className="card-sub">{subject.description}</div>}
               </div>
 
-              {subject.topics.map((topic) => (
+              {subject.topics.map((topic) => {
+                if (!topicVisible(topic)) return null
+                const concepts = visibleConcepts(topic)
+                if (searchActive && concepts.length === 0) return null
+                const isOpen = searchActive ? true : openTopics.has(topic.id)
+                return (
                 <div className="tree-topic" key={topic.id}>
-                  <div>
-                    <div className="tree-topic-title">{topic.title}</div>
-                    {topic.description && <div className="tree-topic-desc">{topic.description}</div>}
+                  <div className="tree-topic-head">
+                    <button
+                      type="button"
+                      className="tree-topic-toggle"
+                      aria-expanded={isOpen}
+                      onClick={() => toggleTopic(topic.id)}
+                    >
+                      <span className="tree-topic-toggle-main">
+                        <span className="tree-topic-title">
+                          {topic.title}
+                          {topic.grade !== null && <span className="chip sm grade-chip">{t('gradeN', { n: topic.grade })}</span>}
+                        </span>
+                        {topic.description && <span className="tree-topic-desc">{topic.description}</span>}
+                        <span className="skill-sub">{t('topicSkillCount', { n: countSkills(topic) })}</span>
+                      </span>
+                      <span className="tree-topic-toggle-icon">
+                        <Icon name={isOpen ? 'chevronDown' : 'chevronRight'} size={16} />
+                      </span>
+                    </button>
+                    <button
+                      type="button"
+                      className="btn soft sm"
+                      onClick={() => setSearchParams({ theory: String(topic.id) })}
+                    >
+                      <Icon name="book" size={14} />
+                      {t('theory')}
+                    </button>
                   </div>
-                  {topic.concepts.map((concept) => (
+                  {isOpen && concepts.map((concept) => (
                     <div className="tree-concept" key={concept.id}>
                       <div className="tree-concept-title">{concept.title}</div>
                       {concept.skill_groups.map((group) => (
@@ -247,6 +386,14 @@ export default function LearnPage() {
                                 )}
                                 <button
                                   type="button"
+                                  className="btn soft sm"
+                                  onClick={() => setSearchParams({ theory: String(topic.id), theorySkill: String(skill.id) })}
+                                >
+                                  <Icon name="book" size={14} />
+                                  {t('theory')}
+                                </button>
+                                <button
+                                  type="button"
                                   className="btn primary sm"
                                   disabled={skill.verified_questions === 0}
                                   onClick={() => startSkill(skill.id)}
@@ -267,7 +414,8 @@ export default function LearnPage() {
                     </div>
                   ))}
                 </div>
-              ))}
+                )
+              })}
             </div>
           ))}
         </section>

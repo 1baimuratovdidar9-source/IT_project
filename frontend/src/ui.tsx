@@ -94,6 +94,14 @@ const ICONS: Record<string, ReactNode> = {
     </>
   ),
   chevronDown: <path d="m6 9 6 6 6-6" />,
+  search: (
+    <>
+      <circle cx="11" cy="11" r="7" />
+      <path d="m20 20-3.5-3.5" />
+    </>
+  ),
+  flame: <path d="M12 22c4 0 7-2.7 7-6.6 0-2.8-1.7-4.7-3.6-6.3C14 7.8 13 6.2 13 3c-3 1.6-5 4.5-5 7.5 0 1.5.5 2.7 1.3 3.7-.8-.2-1.6-.7-2.2-1.4C6.4 14 6 15.8 6 17.2 6 20.1 8.6 22 12 22z" />,
+  book: <path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20M4 19.5V5a2 2 0 0 1 2-2h13a1 1 0 0 1 1 1v13H6.5A2.5 2.5 0 0 0 4 19.5z" />,
 }
 
 export function Icon({
@@ -315,6 +323,32 @@ export function ArrowLink({ to, children }: { to: string; children: ReactNode })
       {children}
       <Icon name="arrowRight" size={15} />
     </Link>
+  )
+}
+
+export function StatusBar({
+  segments,
+}: {
+  segments: { key: string; value: number; label: string; color: string }[]
+}) {
+  const total = segments.reduce((sum, segment) => sum + segment.value, 0)
+  if (total === 0) return null
+  return (
+    <div
+      className="status-bar"
+      role="img"
+      aria-label={segments.map((segment) => `${segment.label}: ${segment.value}`).join(', ')}
+    >
+      {segments
+        .filter((segment) => segment.value > 0)
+        .map((segment) => (
+          <span
+            key={segment.key}
+            style={{ width: `${(segment.value / total) * 100}%`, background: segment.color }}
+            title={`${segment.label}: ${segment.value}`}
+          />
+        ))}
+    </div>
   )
 }
 

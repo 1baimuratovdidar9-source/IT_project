@@ -47,7 +47,7 @@ export default function AuthPage() {
     setError('')
     setBusy('demo')
     try {
-      await login('demo@axiom.app', 'axiom123')
+      await login('demo@astra.app', 'astra123')
       navigate('/', { replace: true })
     } catch (err) {
       setError(apiErrorText(err, t as never))
@@ -71,7 +71,7 @@ export default function AuthPage() {
         <div className="auth-logo">
           <BrandMark size={40} />
           <div>
-            <div className="brand-name">Axiom</div>
+            <div className="brand-name">Astra</div>
             <div className="brand-sub">Learning Intelligence</div>
           </div>
         </div>

@@ -1,4 +1,4 @@
-"""Database models for Axiom MVP.
+"""Database models for Astra MVP.
 
 The structure hierarchy is Subject -> Topic -> Concept -> SkillGroup -> Skill.
 Knowledge relations live in a separate table. Learner state is derived from attempts.
@@ -77,6 +77,7 @@ class Topic(Base):
     slug: Mapped[str | None] = mapped_column(String(80), unique=True, nullable=True)
     title: Mapped[str] = mapped_column(String(200))
     description: Mapped[str] = mapped_column(Text, default="")
+    grade: Mapped[int | None] = mapped_column(Integer, nullable=True)
     position: Mapped[int] = mapped_column(Integer, default=0)
 
     subject: Mapped[Subject] = relationship(back_populates="topics")
@@ -152,6 +153,37 @@ class KnowledgeRelation(Base):
     relation_type: Mapped[str] = mapped_column(String(30))
     is_confirmed: Mapped[bool] = mapped_column(Boolean, default=True)
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utcnow)
+
+
+class TheoryCard(Base):
+    """Theory card for a topic (skill_id is null) or for one skill.
+
+    Built-in cards have owner_id=None and are read-only. Cards of own subjects belong
+    to their author and can be edited.
+    """
+
+    __tablename__ = "theory_cards"
+
+    id: Mapped[int] = mapped_column(primary_key=True)
+    owner_id: Mapped[int | None] = mapped_column(
+        ForeignKey("users.id", ondelete="CASCADE"), nullable=True, index=True
+    )
+    topic_id: Mapped[int | None] = mapped_column(
+        ForeignKey("topics.id", ondelete="CASCADE"), nullable=True, index=True
+    )
+    skill_id: Mapped[int | None] = mapped_column(
+        ForeignKey("skills.id", ondelete="CASCADE"), nullable=True, index=True
+    )
+    title: Mapped[str] = mapped_column(String(200))
+    body: Mapped[str] = mapped_column(Text, default="")
+    formulas: Mapped[list] = mapped_column(JSON, default=list)
+    examples: Mapped[list] = mapped_column(JSON, default=list)
+    diagrams: Mapped[list] = mapped_column(JSON, default=list)
+    position: Mapped[int] = mapped_column(Integer, default=0)
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utcnow)
+    updated_at: Mapped[datetime] = mapped_column(
+        DateTime(timezone=True), default=utcnow, onupdate=utcnow
+    )
 
 
 class Question(Base):

@@ -11,7 +11,7 @@ export const LANGS: { code: Lang; label: string }[] = [
   { code: 'kk', label: 'Қазақша' },
 ]
 const LOCALES: Record<Lang, string> = { ru: 'ru-RU', en: 'en-US', kk: 'kk-KZ' }
-const STORAGE_KEY = 'axiom_ui_lang'
+const STORAGE_KEY = 'astra_ui_lang'
 
 interface I18nValue {
   lang: Lang

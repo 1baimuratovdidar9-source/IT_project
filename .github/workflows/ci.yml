@@ -23,8 +23,8 @@ jobs:
       - name: Check migrations apply to a fresh database
         run: alembic upgrade head
         env:
-          AXIOM_DATABASE_URL: sqlite:///./ci_check.db
-          AXIOM_AUTO_CREATE: "0"
+          ASTRA_DATABASE_URL: sqlite:///./ci_check.db
+          ASTRA_AUTO_CREATE: "0"
 
   frontend:
     runs-on: ubuntu-latest

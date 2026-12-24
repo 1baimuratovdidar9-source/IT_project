@@ -27,11 +27,14 @@ function Shell() {
 
   return (
     <div className="app">
+      <a className="skip-link" href="#main-content">
+        {t('skipToContent')}
+      </a>
       <aside className="sidebar">
         <div className="brand">
           <BrandMark size={38} />
           <div>
-            <div className="brand-name">Axiom</div>
+            <div className="brand-name">Astra</div>
             <div className="brand-sub">Learning Intelligence</div>
           </div>
         </div>
@@ -75,7 +78,7 @@ function Shell() {
         </div>
       </aside>
 
-      <main className="main">
+      <main className="main" id="main-content" tabIndex={-1}>
         <div className="content">
           <Outlet />
         </div>

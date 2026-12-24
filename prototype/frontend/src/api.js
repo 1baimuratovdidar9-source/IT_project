@@ -1,4 +1,4 @@
-const TOKEN_KEY = 'axiom_token'
+const TOKEN_KEY = 'astra_token'
 
 export const getToken = () => localStorage.getItem(TOKEN_KEY)
 export const setToken = (token) => {

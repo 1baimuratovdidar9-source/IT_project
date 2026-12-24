@@ -31,9 +31,9 @@ async def lifespan(_app: FastAPI):
 
 
 def create_app() -> FastAPI:
-    app = FastAPI(title="Axiom MVP API", version="0.1.0", lifespan=lifespan)
+    app = FastAPI(title="Astra MVP API", version="0.1.0", lifespan=lifespan)
 
-    origins = os.getenv("AXIOM_CORS_ORIGINS", "*")
+    origins = os.getenv("ASTRA_CORS_ORIGINS", "*")
     allow_origins = [o.strip() for o in origins.split(",") if o.strip()] or ["*"]
     app.add_middleware(
         CORSMiddleware,

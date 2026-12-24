@@ -192,12 +192,32 @@ def overview(db: Session, user: User, days: int = 14, now: datetime | None = Non
         for rec in build_recommendations(db, user, limit=5, now=now)
     ]
 
+    # Current streak: consecutive active days ending today (or yesterday).
+    streak_cursor = today if today in active_days else today - timedelta(days=1)
+    active_streak = 0
+    while streak_cursor in active_days:
+        active_streak += 1
+        streak_cursor -= timedelta(days=1)
+
+    # Fixed 120-day history for the active-day strip. The count gives the colour shade.
+    attempt_counts: dict = defaultdict(int)
+    for attempt, *_ in attempt_rows:
+        attempt_counts[as_utc(attempt.created_at).date()] += 1
+    active_history = []
+    for offset in range(120):
+        day = today - timedelta(days=119 - offset)
+        active_history.append(
+            {"date": day.isoformat(), "active": day in active_days, "attempts": attempt_counts.get(day, 0)}
+        )
+
     return {
         "observed": {
             "attempts_total": total,
             "correct_total": correct,
             "accuracy": round(correct / total, 4) if total else None,
             "active_days": len(active_days),
+            "active_streak": active_streak,
+            "active_history": active_history,
             "last_attempt_at": iso(as_utc(attempt_rows[0][0].created_at)) if attempt_rows else None,
         },
         "estimated": {

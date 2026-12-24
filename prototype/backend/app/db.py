@@ -1,4 +1,4 @@
-"""SQLite storage for Axiom. Every user answer is stored as a separate event."""
+"""SQLite storage for Astra. Every user answer is stored as a separate event."""
 import hashlib
 import os
 import secrets
@@ -6,7 +6,7 @@ import sqlite3
 from datetime import datetime, timezone
 
 BASE_DIR = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-DB_PATH = os.environ.get("AXIOM_DB", os.path.join(BASE_DIR, "axiom.db"))
+DB_PATH = os.environ.get("ASTRA_DB", os.path.join(BASE_DIR, "astra.db"))
 
 SCHEMA = """
 CREATE TABLE IF NOT EXISTS users (

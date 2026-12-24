@@ -1,4 +1,4 @@
-"""Axiom engines: knowledge estimation, error intelligence, adaptive selection and analytics."""
+"""Astra engines: knowledge estimation, error intelligence, adaptive selection and analytics."""
 import json
 import math
 import random

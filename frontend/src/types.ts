@@ -57,6 +57,7 @@ export interface TreeTopic {
   id: number
   title: string
   description: string
+  grade: number | null
   concepts: TreeConcept[]
 }
 
@@ -241,6 +242,8 @@ export interface AnalyticsOverview {
     correct_total: number
     accuracy: number | null
     active_days: number
+    active_streak: number
+    active_history: { date: string; active: boolean; attempts: number }[]
     last_attempt_at: string | null
   }
   estimated: {

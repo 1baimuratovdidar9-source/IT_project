@@ -10,6 +10,7 @@ import {
   Loader,
   PageHead,
   STATUS_COLORS,
+  StatusBar,
   apiErrorText,
   fmtDateTime,
   fmtPercent,
@@ -43,6 +44,13 @@ export default function AnalyticsPage() {
 
   const { observed, estimated } = data
   const coveragePct = Math.round(estimated.evidence_coverage * 100)
+  const activeHistory = observed.active_history ?? []
+  const activeStreak = observed.active_streak ?? 0
+  const activity = data.activity ?? []
+  const actTotal = activity.reduce((sum, day) => sum + day.attempts, 0)
+  const actCorrect = activity.reduce((sum, day) => sum + day.correct, 0)
+  const actActiveDays = activity.filter((day) => day.attempts > 0).length
+  const actAccuracy = actTotal ? Math.round((actCorrect / actTotal) * 100) : null
 
   return (
     <div className="page">
@@ -69,12 +77,42 @@ export default function AnalyticsPage() {
               <span className="fact-value">{observed.accuracy === null ? '—' : `${Math.round(observed.accuracy * 100)}%`}</span>
               <span className="fact-sub">{t('statAccuracyCap')}</span>
             </div>
-            <div className="fact">
-              <span className="fact-label">{t('anActiveDays')}</span>
-              <span className="fact-value">{observed.active_days}</span>
-              <span className="fact-sub">
-                {observed.last_attempt_at ? fmtDateTime(observed.last_attempt_at, locale) : t('noData')}
+          </div>
+          <div className="day-strip-wrap mt-16">
+            <div className="rec-row-head">
+              <span className="rec-title">
+                {t('anActiveDays')}{' '}
+                <span className="muted">· {t('anLastDays', { n: activeHistory.length })}</span>
               </span>
+              <span className="chip-list">
+                <span className="chip sm">{t('anActiveTotal', { n: observed.active_days })}</span>
+                <span className="chip sm">{t('anStreakN', { n: activeStreak })}</span>
+              </span>
+            </div>
+            <div className="day-strip mt-12" aria-label={t('anStreakTitle')}>
+              {activeHistory.map((day) => {
+                const attempts = day.attempts ?? (day.active ? 1 : 0)
+                const level = Math.min(4, attempts)
+                const dateLabel = new Date(`${day.date}T00:00:00`).toLocaleDateString(locale, { day: 'numeric', month: 'short' })
+                return (
+                  <span
+                    key={day.date}
+                    className={`day-sq lvl-${level}`}
+                    title={`${dateLabel} · ${t('anDayAttempts', { n: attempts })}`}
+                  />
+                )
+              })}
+            </div>
+            <div className="day-legend mt-12">
+              <span className="muted">{t('anLegendLess')}</span>
+              {[0, 1, 2, 3, 4].map((level) => (
+                <span key={level} className={`day-sq lvl-${level}`} aria-hidden="true" />
+              ))}
+              <span className="muted">{t('anLegendMore')}</span>
+            </div>
+            <div className="thinking mt-12">{t('anStreakHint')}</div>
+            <div className="thinking mt-12">
+              {observed.last_attempt_at ? fmtDateTime(observed.last_attempt_at, locale) : t('noData')}
             </div>
           </div>
         </section>
@@ -97,7 +135,17 @@ export default function AnalyticsPage() {
               <span style={{ width: `${coveragePct}%`, background: 'var(--accent)' }} />
             </div>
           </div>
-          <div className="chip-list mt-16">
+          <div className="mt-16">
+            <StatusBar
+              segments={STATUS_ORDER.map((status) => ({
+                key: status,
+                value: estimated.status_counts[status] || 0,
+                label: statusLabel(status, t as never),
+                color: STATUS_COLORS[status],
+              }))}
+            />
+          </div>
+          <div className="chip-list mt-12">
             {STATUS_ORDER.map((status) => (
               <span className="chip km-chip" key={status}>
                 <span className="type-dot" style={{ background: STATUS_COLORS[status] }} />
@@ -116,9 +164,38 @@ export default function AnalyticsPage() {
             <h2 className="card-title">{t('anActivity')}</h2>
             <div className="card-sub">{t('anActivitySub')}</div>
           </div>
+          <div className="chart-legend">
+            <span className="chart-legend-item">
+              <span className="chart-legend-swatch bar" />
+              {t('anLegendAttempts')}
+            </span>
+            <span className="chart-legend-item">
+              <span className="chart-legend-swatch line" />
+              {t('anLegendAccuracy')}
+            </span>
+            <span className="chip sm">{t('anLegendToday')}</span>
+          </div>
+        </div>
+        <div className="act-stats mt-12">
+          <div className="act-stat">
+            <span className="act-stat-value">{actTotal}</span>
+            <span className="act-stat-label">{t('anActAttempts')}</span>
+          </div>
+          <div className="act-stat">
+            <span className="act-stat-value">{actActiveDays}</span>
+            <span className="act-stat-label">{t('anActActive')}</span>
+          </div>
+          <div className="act-stat">
+            <span className="act-stat-value">{actAccuracy === null ? '—' : `${actAccuracy}%`}</span>
+            <span className="act-stat-label">{t('anActAccuracy')}</span>
+          </div>
         </div>
         <div className="table-wrap mt-12">
-          <ActivityChart daily={data.activity} locale={locale} />
+          <ActivityChart
+            daily={activity}
+            locale={locale}
+            labels={{ attempts: t('anLegendAttempts'), accuracy: t('anLegendAccuracy'), today: t('anLegendToday') }}
+          />
         </div>
       </section>
 

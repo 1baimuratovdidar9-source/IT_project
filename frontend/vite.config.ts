@@ -2,11 +2,11 @@ import { defineConfig } from 'vite'
 import react from '@vitejs/plugin-react'
 
 // The preview host changes between sessions, so allow the preview domains by default.
-// AXIOM_ALLOWED_HOSTS adds extra hosts if needed.
+// ASTRA_ALLOWED_HOSTS adds extra hosts if needed.
 const allowedHosts = [
   '.agent37.app',
   '.freebuff.site',
-  ...(process.env.AXIOM_ALLOWED_HOSTS || '')
+  ...(process.env.ASTRA_ALLOWED_HOSTS || '')
     .split(',')
     .map((h) => h.trim())
     .filter(Boolean),

@@ -2,13 +2,13 @@ import { useEffect, useState, type FormEvent } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { api, downloadJson } from '../api'
 import { useAuth } from '../auth'
-import { useI18n } from '../i18n'
-import { ErrorBox, Icon, LangMenu, PageHead, apiErrorText } from '../ui'
+import { LANGS, useI18n } from '../i18n'
+import { ErrorBox, Icon, PageHead, apiErrorText } from '../ui'
 import type { Lang, User } from '../types'
 
 export default function SettingsPage() {
   const { user, setUser, theme, setTheme, logout } = useAuth()
-  const { t, setLang } = useI18n()
+  const { t, lang, setLang } = useI18n()
   const navigate = useNavigate()
 
   const [name, setName] = useState(user?.name || '')
@@ -103,7 +103,7 @@ export default function SettingsPage() {
     setDataError('')
     try {
       const data = await api<unknown>('/me/export')
-      downloadJson('axiom-data.json', data)
+      downloadJson('astra-data.json', data)
     } catch (err) {
       setDataError(apiErrorText(err, t as never))
     }
@@ -208,8 +208,19 @@ export default function SettingsPage() {
                 <div className="card-sub">{t('setLanguageSub')}</div>
               </div>
             </div>
-            <div className="field mt-12">
-              <LangMenu align="left" onChange={(code) => void changeUiLanguage(code)} />
+            <div className="lang-cards mt-12" role="group" aria-label={t('setUiLanguage')}>
+              {LANGS.map((item) => (
+                <button
+                  key={item.code}
+                  type="button"
+                  className={`lang-card${lang === item.code ? ' active' : ''}`}
+                  aria-pressed={lang === item.code}
+                  onClick={() => void changeUiLanguage(item.code)}
+                >
+                  <span>{item.label}</span>
+                  {lang === item.code && <Icon name="check" size={15} />}
+                </button>
+              ))}
             </div>
             <p className="thinking mt-12">{t('setLanguageNote')}</p>
           </section>

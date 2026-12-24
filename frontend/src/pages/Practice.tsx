@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react'
+import { useRef, useState } from 'react'
 import { api } from '../api'
 import { useI18n } from '../i18n'
 import { ErrorBox, Icon, fmtDecimal, fmtPercent, statusLabel, apiErrorText, STATUS_COLORS } from '../ui'
@@ -13,18 +13,13 @@ interface Props {
   restartBusy?: boolean
 }
 
-type Confidence = 'low' | 'medium' | 'high' | ''
-
 export default function Practice({ queue, skillTitle, source, onExit, onRestart, restartBusy }: Props) {
   const { t } = useI18n()
   const [index, setIndex] = useState(0)
-  const [selected, setSelected] = useState('')
-  const [text, setText] = useState('')
-  const [confidence, setConfidence] = useState<Confidence>('')
-  const [solutionSeen, setSolutionSeen] = useState(false)
-  const [solutionText, setSolutionText] = useState<string | null>(null)
-  const [result, setResult] = useState<AttemptResult | null>(null)
-  const [question, setQuestion] = useState<Question | null>(queue[0] ?? null)
+  const [answers, setAnswers] = useState<Record<number, string>>({})
+  const [results, setResults] = useState<Record<number, AttemptResult>>({})
+  const [solutions, setSolutions] = useState<Record<number, string>>({})
+  const [solutionOpen, setSolutionOpen] = useState<Record<number, boolean>>({})
   const [submitting, setSubmitting] = useState(false)
   const [error, setError] = useState('')
   const [finished, setFinished] = useState(queue.length === 0)
@@ -33,20 +28,7 @@ export default function Practice({ queue, skillTitle, source, onExit, onRestart,
     correct: 0,
     updates: {},
   })
-  const startedAt = useRef<number>(Date.now())
-
-  useEffect(() => {
-    const current = queue[index] ?? null
-    setQuestion(current)
-    setSelected('')
-    setText('')
-    setConfidence('')
-    setSolutionSeen(false)
-    setSolutionText(null)
-    setResult(null)
-    setError('')
-    startedAt.current = Date.now()
-  }, [index, queue])
+  const startedAt = useRef<Record<number, number>>({})
 
   if (queue.length === 0) {
     return (
@@ -64,10 +46,100 @@ export default function Practice({ queue, skillTitle, source, onExit, onRestart,
     )
   }
 
+  const goTo = (target: number) => {
+    if (target < 0 || target >= queue.length) return
+    setError('')
+    setIndex(target)
+    if (!startedAt.current[target]) startedAt.current[target] = Date.now()
+  }
+
+  const toggleSolution = async (target: number, questionId: number) => {
+    setError('')
+    if (solutionOpen[target]) {
+      setSolutionOpen((prev) => ({ ...prev, [target]: false }))
+      return
+    }
+    if (solutions[target] === undefined) {
+      try {
+        const res = await api<{ explanation: string }>(`/questions/${questionId}/solution`)
+        setSolutions((prev) => ({ ...prev, [target]: res.explanation || '—' }))
+      } catch (err) {
+        setError(apiErrorText(err, t as never))
+        return
+      }
+    }
+    setSolutionOpen((prev) => ({ ...prev, [target]: true }))
+  }
+
   if (finished) {
     const updates = Object.values(summary.updates)
     return (
       <div className="stack">
+        <section className="card pad">
+          <div className="card-head">
+            <div>
+              <h2 className="card-title">{t('reviewTitle')}</h2>
+              <div className="card-sub">{t('reviewSub')}</div>
+            </div>
+          </div>
+          {error && <ErrorBox>{error}</ErrorBox>}
+          <div className="review-list mt-12">
+            {queue.map((item, i) => {
+              const res = results[i]
+              const rawAnswer = answers[i]
+              const answerText = rawAnswer
+                ? item.type === 'single_choice'
+                  ? item.options.find((opt) => opt.id === rawAnswer)?.text || rawAnswer
+                  : rawAnswer
+                : ''
+              const solution = solutions[i]
+              return (
+                <div className="review-item" key={item.id}>
+                  <div className="review-head">
+                    <span className="review-num">{i + 1}</span>
+                    <span className="review-prompt">{item.prompt}</span>
+                    <span
+                      className="chip sm"
+                      style={{ color: res ? (res.validation.is_correct ? 'var(--green)' : 'var(--red)') : undefined }}
+                    >
+                      <Icon name={res ? (res.validation.is_correct ? 'check' : 'x') : 'info'} size={13} />
+                      {res ? (res.validation.is_correct ? t('resultCorrect') : t('resultIncorrect')) : t('noAnswer')}
+                    </span>
+                  </div>
+                  <div className="review-answers">
+                    <div>
+                      <span className="muted">{t('answerLabel')}: </span>
+                      <b>{answerText || t('noAnswer')}</b>
+                    </div>
+                    {res && (
+                      <div>
+                        <span className="muted">{t('correctAnswerLabel')}: </span>
+                        <b>{res.correct_answer}</b>
+                      </div>
+                    )}
+                  </div>
+                  {(!res || !res.validation.is_correct) && (
+                    <button
+                      type="button"
+                      className="btn soft sm"
+                      onClick={() => void toggleSolution(i, item.id)}
+                    >
+                      <Icon name="eye" size={15} />
+                      {solutionOpen[i] ? t('close') : t('solutionBtn')}
+                    </button>
+                  )}
+                  {solutionOpen[i] && solution !== undefined && (
+                    <>
+                      <div className="solution-box">{solution}</div>
+                      <div className="thinking mt-12">{t('solutionShownNote')}</div>
+                    </>
+                  )}
+                </div>
+              )
+            })}
+          </div>
+        </section>
+
         <div className="result-card">
           <div className="result-title">
             <Icon name="check" size={20} />
@@ -115,28 +187,39 @@ export default function Practice({ queue, skillTitle, source, onExit, onRestart,
     )
   }
 
+  const question = queue[index]
   if (!question) return null
+
+  const result = results[index]
+  const isLast = index + 1 >= queue.length
+  const selected = question.type === 'single_choice' ? answers[index] || '' : ''
+  const text = question.type === 'single_choice' ? '' : answers[index] || ''
+
+  const setAnswer = (value: string) => {
+    setAnswers((prev) => ({ ...prev, [index]: value }))
+  }
 
   const submit = async () => {
     setError('')
-    const answer = question.type === 'single_choice' ? selected : text.trim()
+    if (result) return
+    const answer = (question.type === 'single_choice' ? selected : text).trim()
     if (!answer) {
       setError(t('err_invalid_answer_format'))
       return
     }
     setSubmitting(true)
     try {
+      const started = startedAt.current[index] ?? Date.now()
       const res = await api<AttemptResult>(`/questions/${question.id}/attempts`, {
         method: 'POST',
         body: {
           answer,
           hints_used: false,
-          solution_seen: solutionSeen,
-          confidence: confidence || null,
-          time_spent_seconds: Math.max(0, Math.round((Date.now() - startedAt.current) / 1000)),
+          solution_seen: false,
+          time_spent_seconds: Math.max(0, Math.round((Date.now() - started) / 1000)),
         },
       })
-      setResult(res)
+      setResults((prev) => ({ ...prev, [index]: res }))
       setSummary((prev) => {
         const nextUpdates = { ...prev.updates }
         for (const update of res.skill_updates) nextUpdates[update.skill_id] = update
@@ -151,22 +234,6 @@ export default function Practice({ queue, skillTitle, source, onExit, onRestart,
     } finally {
       setSubmitting(false)
     }
-  }
-
-  const revealSolution = async () => {
-    setError('')
-    try {
-      const res = await api<{ explanation: string }>(`/questions/${question.id}/solution`)
-      setSolutionText(res.explanation || '—')
-      setSolutionSeen(true)
-    } catch (err) {
-      setError(apiErrorText(err, t as never))
-    }
-  }
-
-  const next = () => {
-    if (index + 1 < queue.length) setIndex((i) => i + 1)
-    else setFinished(true)
   }
 
   return (
@@ -190,6 +257,24 @@ export default function Practice({ queue, skillTitle, source, onExit, onRestart,
         </div>
       </div>
 
+      <div className="q-nav" aria-label={t('practiceTitle', { skill: skillTitle })}>
+        {queue.map((item, i) => {
+          const res = results[i]
+          const stateClass = res ? (res.validation.is_correct ? ' correct' : ' wrong') : ''
+          return (
+            <button
+              key={item.id}
+              type="button"
+              className={`q-nav-btn${i === index ? ' current' : ''}${stateClass}`}
+              onClick={() => goTo(i)}
+              aria-label={`${i + 1}`}
+            >
+              {i + 1}
+            </button>
+          )
+        })}
+      </div>
+
       <section className="card pad">
         <div className="prompt-box">{question.prompt}</div>
 
@@ -201,7 +286,7 @@ export default function Practice({ queue, skillTitle, source, onExit, onRestart,
                 type="button"
                 className={`opt-btn${selected === opt.id ? ' selected' : ''}`}
                 disabled={!!result}
-                onClick={() => setSelected(opt.id)}
+                onClick={() => setAnswer(opt.id)}
               >
                 {opt.text}
               </button>
@@ -212,7 +297,7 @@ export default function Practice({ queue, skillTitle, source, onExit, onRestart,
             <input
               className="input"
               value={text}
-              onChange={(e) => setText(e.target.value)}
+              onChange={(e) => setAnswer(e.target.value)}
               disabled={!!result}
               placeholder={
                 String(question.answer_spec?.mode) === 'text' ? t('answerPlaceholderText') : t('answerPlaceholderNumber')
@@ -225,61 +310,33 @@ export default function Practice({ queue, skillTitle, source, onExit, onRestart,
           </div>
         )}
 
+        {error && (
+          <div className="mt-12">
+            <ErrorBox>{error}</ErrorBox>
+          </div>
+        )}
+
         {!result && (
-          <>
-            <div className="mt-16">
-              <div className="rec-meta">{t('confidence')}</div>
-              <div className="seg mt-12" role="group" aria-label={t('confidence')}>
-                {(
-                  [
-                    ['low', 'confidenceLow'],
-                    ['medium', 'confidenceMedium'],
-                    ['high', 'confidenceHigh'],
-                  ] as const
-                ).map(([value, key]) => (
-                  <button
-                    key={value}
-                    type="button"
-                    className={`seg-btn${confidence === value ? ' active' : ''}`}
-                    onClick={() => setConfidence(confidence === value ? '' : value)}
-                  >
-                    {t(key)}
-                  </button>
-                ))}
-              </div>
-              <div className="thinking mt-12">{t('confidenceNote')}</div>
-            </div>
-
-            {solutionText === null ? (
-              <div className="mt-16">
-                <button type="button" className="btn soft sm" onClick={() => void revealSolution()}>
-                  <Icon name="eye" size={15} />
-                  {t('solutionBtn')}
-                </button>
-              </div>
-            ) : (
-              <div className="mt-16">
-                <div className="why-panel">
-                  <b>{t('solutionTitle')}</b>
-                  <div className="solution-box">{solutionText}</div>
-                  <div className="thinking">{t('solutionShownNote')}</div>
-                </div>
-              </div>
-            )}
-
-            {error && (
-              <div className="mt-12">
-                <ErrorBox>{error}</ErrorBox>
-              </div>
-            )}
-
-            <div className="rec-actions mt-16">
-              <button type="button" className="btn primary" onClick={() => void submit()} disabled={submitting}>
-                <Icon name="check" size={16} />
-                {t('submit')}
+          <div className="rec-actions mt-16">
+            <button type="button" className="btn primary" onClick={() => void submit()} disabled={submitting}>
+              <Icon name="check" size={16} />
+              {t('submit')}
+            </button>
+            {index > 0 && (
+              <button type="button" className="btn soft" onClick={() => goTo(index - 1)}>
+                <Icon name="arrowLeft" size={16} />
+                {t('previousQuestion')}
               </button>
-            </div>
-          </>
+            )}
+            <button
+              type="button"
+              className="btn soft"
+              onClick={() => (isLast ? setFinished(true) : goTo(index + 1))}
+            >
+              {isLast ? t('finishTest') : t('nextQuestion')}
+              <Icon name="arrowRight" size={16} />
+            </button>
+          </div>
         )}
 
         {result && (
@@ -295,10 +352,21 @@ export default function Practice({ queue, skillTitle, source, onExit, onRestart,
                   <b>{result.correct_answer}</b>
                 </div>
               )}
-              {result.explanation && (
-                <div>
-                  <div className="rec-meta">{t('explanationLabel')}</div>
-                  <div className="solution-box mt-12">{result.explanation}</div>
+              <div>
+                <button
+                  type="button"
+                  className="btn soft sm"
+                  onClick={() => void toggleSolution(index, question.id)}
+                >
+                  <Icon name="eye" size={15} />
+                  {solutionOpen[index] ? t('close') : t('solutionBtn')}
+                </button>
+              </div>
+              {solutionOpen[index] && solutions[index] !== undefined && (
+                <div className="why-panel">
+                  <b>{t('solutionTitle')}</b>
+                  <div className="solution-box">{solutions[index]}</div>
+                  <div className="thinking">{t('solutionShownNote')}</div>
                 </div>
               )}
             </div>
@@ -330,8 +398,18 @@ export default function Practice({ queue, skillTitle, source, onExit, onRestart,
             </div>
 
             <div className="rec-actions">
-              <button type="button" className="btn primary" onClick={next}>
-                {index + 1 < queue.length ? t('nextQuestion') : t('finishPractice')}
+              {index > 0 && (
+                <button type="button" className="btn soft" onClick={() => goTo(index - 1)}>
+                  <Icon name="arrowLeft" size={16} />
+                  {t('previousQuestion')}
+                </button>
+              )}
+              <button
+                type="button"
+                className="btn primary"
+                onClick={() => (isLast ? setFinished(true) : goTo(index + 1))}
+              >
+                {isLast ? t('finishTest') : t('nextQuestion')}
                 <Icon name="arrowRight" size={16} />
               </button>
             </div>

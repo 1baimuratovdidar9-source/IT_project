@@ -3,7 +3,7 @@ import { api, getToken, setToken } from './api'
 import { useI18n } from './i18n'
 import type { Theme, User } from './types'
 
-const THEME_KEY = 'axiom_mvp_theme'
+const THEME_KEY = 'astra_mvp_theme'
 
 interface AuthValue {
   user: User | null

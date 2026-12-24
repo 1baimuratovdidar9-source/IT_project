@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useState, type FormEvent } from 'react'
-import { Link, useNavigate } from 'react-router-dom'
+import { useNavigate } from 'react-router-dom'
 import { api } from '../api'
 import { useI18n } from '../i18n'
 import RecommendationCard from '../rec'
@@ -115,6 +115,30 @@ export default function PlannerPage() {
 
       {error && <ErrorBox>{error}</ErrorBox>}
 
+      <div className="planner-summary">
+        <div className="card pad planner-stat">
+          <span className="planner-stat-ico amber">
+            <Icon name="refresh" size={18} />
+          </span>
+          <span className="planner-stat-val">{plan.reviews.length}</span>
+          <span className="planner-stat-lbl">{t('plReviews')}</span>
+        </div>
+        <div className="card pad planner-stat">
+          <span className="planner-stat-ico accent">
+            <Icon name="sparkles" size={18} />
+          </span>
+          <span className="planner-stat-val">{plan.recommendations.length}</span>
+          <span className="planner-stat-lbl">{t('plRecs')}</span>
+        </div>
+        <div className="card pad planner-stat">
+          <span className="planner-stat-ico green">
+            <Icon name="target" size={18} />
+          </span>
+          <span className="planner-stat-val">{plan.goals.length}</span>
+          <span className="planner-stat-lbl">{t('plGoals')}</span>
+        </div>
+      </div>
+
       <div className="two-col">
         <div className="stack">
           <section className="card pad">
@@ -199,12 +223,20 @@ export default function PlannerPage() {
             ) : (
               <div className="stack mt-12">
                 {plan.goals.map((goal) => (
-                  <div className="own-question-row" key={goal.id}>
+                  <div className="own-question-row goal-row" key={goal.id}>
                     <div className="own-main">
                       <div className="own-prompt">{goal.title}</div>
-                      <div className="skill-sub">
-                        {goal.subject_title || t('plGoalNoSubject')}
-                        {goal.target_date ? ` · ${fmtDate(goal.target_date, locale)}` : ''}
+                      <div className="chip-list goal-chips">
+                        <span className="chip sm">
+                          <Icon name="knowledge" size={13} />
+                          {goal.subject_title || t('plGoalNoSubject')}
+                        </span>
+                        {goal.target_date && (
+                          <span className="chip sm">
+                            <Icon name="clock" size={13} />
+                            {fmtDate(goal.target_date, locale)}
+                          </span>
+                        )}
                       </div>
                     </div>
                     <div className="node-actions">
@@ -265,19 +297,6 @@ export default function PlannerPage() {
             </form>
           </section>
 
-          <section className="card pad">
-            <div className="card-head">
-              <div>
-                <h2 className="card-title">{t('recentTitle')}</h2>
-                <div className="card-sub">{t('recentSub')}</div>
-              </div>
-              <Link to="/analytics" className="text-link">
-                {t('analytics')}
-                <Icon name="arrowRight" size={15} />
-              </Link>
-            </div>
-            <div className="thinking mt-12">{t('estimatesNote')}</div>
-          </section>
         </div>
       </div>
     </div>

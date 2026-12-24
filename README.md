@@ -1,4 +1,4 @@
-# Axiom — MVP
+# Astra — MVP
 
 Адаптивная учебная платформа с моделью знаний. Первый предмет — математика.
 MVP построен на новой структуре «Предмет → Тема → Понятие → Группа навыков → Навык».
@@ -10,8 +10,11 @@ MVP построен на новой структуре «Предмет → Т�
 ## Что уже работает
 
 - Аккаунты: регистрация, вход, выход, смена пароля, экспорт данных в JSON, удаление аккаунта.
-- Структура знаний: 13 тем, 34 навыка, 84 проверенных задания по математике; свои предметы,
-  темы, понятия, группы навыков и навыки можно создавать и менять.
+- Структура знаний: 22 темы, 67 навыков, 156 проверенных заданий по математике (5–8 классы);
+  свои предметы, темы, понятия, группы навыков и навыки можно создавать и менять.
+- Теория (версия 1.2): карточки теории у каждой темы — объяснение, формулы, примеры с шагами
+  и схемы (SVG). Кнопка «Теория» есть у темы и у навыка. Встроенная теория только для чтения,
+  теорию своих тем можно добавлять, менять и удалять.
 - Два типа заданий: выбор одного варианта и короткий ответ (число или текст). Проверка ответа
   детерминированная, без ИИ. Свои задания сохраняются как непроверенные и видны только автору.
 - История попыток: ответ, время, признак подсказки, просмотр решения, уверенность ученика.
@@ -29,7 +32,7 @@ MVP построен на новой структуре «Предмет → Т�
 
 - Backend: Python 3.12, FastAPI, Pydantic, SQLAlchemy 2, Alembic. Модульный монолит, логика
   в `backend/app/domain/`.
-- База: SQLite для разработки, PostgreSQL для продукта (адрес в `AXIOM_DATABASE_URL`).
+- База: SQLite для разработки, PostgreSQL для продукта (адрес в `ASTRA_DATABASE_URL`).
 - Frontend: React 19, TypeScript, Vite. Дизайн-система перенесена из прототипа (CSS).
 - Тесты: pytest + httpx TestClient. Автопроверка: GitHub Actions.
 
@@ -41,8 +44,9 @@ backend/            API, модели, доменная логика, мигра
   app/domain/       валидаторы, оценка мастерства, рекомендации, планировщик, аналитика
   app/routers/      HTTP-маршруты по разделам
   app/services/     запись попыток, доступ к заданиям, сиды
-  app/content/      math.json — дерево навыков и 84 задания
-  scripts/          build_math_content.py — сборка math.json из прототипа
+  app/content/      math.json — дерево навыков, теория и 156 заданий
+  scripts/          build_math_content.py — сборка базы из прототипа,
+                    add_v12_content.py — теория и математика 5–6 классов
   alembic/          миграции
   tests/            тесты приёмки и API
 frontend/           React + TypeScript + Vite
@@ -61,7 +65,7 @@ python3 -m venv .venv
 .venv/bin/uvicorn app.main:app --reload --port 8000
 ```
 
-При первом запуске база создаётся и заполняется автоматически (`AXIOM_AUTO_CREATE=1`):
+При первом запуске база создаётся и заполняется автоматически (`ASTRA_AUTO_CREATE=1`):
 встроенная математика и демо-профиль.
 
 Frontend (порт 3001, запросы `/api` идут на 8000):
@@ -74,20 +78,20 @@ npm run dev
 
 Открой `http://localhost:3001`.
 
-**Демо-профиль:** `demo@axiom.app` / `axiom123` (кнопка «Открыть демо-профиль» на странице входа).
+**Демо-профиль:** `demo@astra.app` / `astra123` (кнопка «Открыть демо-профиль» на странице входа).
 В демо-профиле есть история ответов и примеры всех состояний навыка.
 
 ## Настройки окружения
 
 | Переменная | По умолчанию | Значение |
 |---|---|---|
-| `AXIOM_DATABASE_URL` | `sqlite:///./axiom_mvp.db` | Адрес базы. Для PostgreSQL: `postgresql+psycopg://user:pass@host/db` (нужен пакет `psycopg[binary]`). |
-| `AXIOM_AUTO_CREATE` | `1` | Создавать таблицы при старте (`create_all`). Для продукта: `0` и миграции Alembic. |
-| `AXIOM_SEED_DEMO` | `1` | Создавать демо-профиль. Для продукта: `0`. |
-| `AXIOM_SEED_ON_START` | `0` | Заполнять встроенный контент при старте, даже если `AXIOM_AUTO_CREATE=0`. |
-| `AXIOM_COMMUNITY_URL` | пусто | Внешняя ссылка для раздела «Сообщество» в настройках. |
-| `AXIOM_CORS_ORIGINS` | `*` | Список источников через запятую. |
-| `AXIOM_TOKEN_TTL_DAYS` | `30` | Срок жизни токена сессии. |
+| `ASTRA_DATABASE_URL` | `sqlite:///./astra_mvp.db` | Адрес базы. Для PostgreSQL: `postgresql+psycopg://user:pass@host/db` (нужен пакет `psycopg[binary]`). |
+| `ASTRA_AUTO_CREATE` | `1` | Создавать таблицы при старте (`create_all`). Для продукта: `0` и миграции Alembic. |
+| `ASTRA_SEED_DEMO` | `1` | Создавать демо-профиль. Для продукта: `0`. |
+| `ASTRA_SEED_ON_START` | `0` | Заполнять встроенный контент при старте, даже если `ASTRA_AUTO_CREATE=0`. |
+| `ASTRA_COMMUNITY_URL` | пусто | Внешняя ссылка для раздела «Сообщество» в настройках. |
+| `ASTRA_CORS_ORIGINS` | `*` | Список источников через запятую. |
+| `ASTRA_TOKEN_TTL_DAYS` | `30` | Срок жизни токена сессии. |
 
 ## Тесты и сборка
 
@@ -100,12 +104,17 @@ cd frontend && npm run build
 вес доказательств, повторения, пересчёт из истории, объяснимость рекомендаций, разделение
 фактов и оценок, языки, валидаторы, права доступа, экспорт и удаление данных.
 
+Проверки версии 1.2 (`backend/tests/test_v12.py`): целостность контента (22 темы, 67 навыков,
+156 заданий, все ответы проходят валидатор), теория у всех тем и права доступа к ней,
+новые темы в API, одинаковые ключи переводов ru/en/kk, отсутствие старого названия
+в репозитории, миграция `0002_theory` на чистой базе.
+
 ## Миграции и PostgreSQL
 
 ```bash
 cd backend
-AXIOM_DATABASE_URL=sqlite:///./axiom_mvp.db AXIOM_AUTO_CREATE=0 .venv/bin/alembic upgrade head
-# затем запустить API с тем же AXIOM_DATABASE_URL=... и AXIOM_SEED_ON_START=1 (один раз)
+ASTRA_DATABASE_URL=sqlite:///./astra_mvp.db ASTRA_AUTO_CREATE=0 .venv/bin/alembic upgrade head
+# затем запустить API с тем же ASTRA_DATABASE_URL=... и ASTRA_SEED_ON_START=1 (один раз)
 ```
 
 Для PostgreSQL добавь драйвер: `.venv/bin/pip install "psycopg[binary]"`.
@@ -113,8 +122,8 @@ AXIOM_DATABASE_URL=sqlite:///./axiom_mvp.db AXIOM_AUTO_CREATE=0 .venv/bin/alembi
 ## Docker
 
 ```bash
-docker build -t axiom-mvp .
-docker run -p 8000:8000 -v axiom-data:/data axiom-mvp
+docker build -t astra-mvp .
+docker run -p 8000:8000 -v astra-data:/data astra-mvp
 ```
 
 Образ собирает фронтенд, применяет миграции и отдаёт приложение и API на порту 8000.
@@ -130,6 +139,7 @@ docker run -p 8000:8000 -v axiom-data:/data axiom-mvp
 | Аккаунт | `POST /auth/register`, `POST /auth/login`, `POST /auth/logout`, `GET /auth/me` |
 | Настройки и данные | `PATCH /me/preferences`, `PATCH /me/profile`, `POST /me/password`, `GET /me/export`, `DELETE /me` |
 | Знания | `GET /knowledge/tree`, `GET /knowledge/skills/{id}`, `GET /knowledge/relations`, `POST /knowledge/recalculate`; CRUD для своих `subjects`, `topics`, `concepts`, `skill-groups`, `skills` |
+| Теория | `GET /knowledge/theory?topic_id=&skill_id=`; `POST /knowledge/theory`, `PATCH /knowledge/theory/{id}`, `DELETE /knowledge/theory/{id}` для своих тем |
 | Задания | `GET /questions`, `GET /questions/{id}`, `GET /questions/{id}/solution`, `POST /questions`, `PATCH /questions/{id}`, `DELETE /questions/{id}`, `GET /practice/queue` |
 | Попытки | `POST /questions/{id}/attempts`, `GET /attempts` |
 | Рекомендации и план | `GET /recommendations`, `POST /recommendations/feedback`, `GET /planner/today`, CRUD `/goals` |

@@ -109,7 +109,7 @@ export default function SettingsPage() {
           <section className="card pad">
             <div className="card-head">
               <div>
-                <h2 className="card-title">Как работает Axiom</h2>
+                <h2 className="card-title">Как работает Astra</h2>
                 <div className="card-sub">Коротко о ключевых принципах</div>
               </div>
             </div>
