@@ -1,0 +1,26 @@
+import { defineConfig } from 'vite'
+import react from '@vitejs/plugin-react'
+
+// The preview host changes between sessions, so allow the preview domains by default.
+// AXIOM_ALLOWED_HOSTS adds extra hosts if needed.
+const allowedHosts = [
+  '.agent37.app',
+  '.freebuff.site',
+  ...(process.env.AXIOM_ALLOWED_HOSTS || '')
+    .split(',')
+    .map((h) => h.trim())
+    .filter(Boolean),
+]
+
+export default defineConfig({
+  plugins: [react()],
+  server: {
+    host: '0.0.0.0',
+    port: 3001,
+    strictPort: true,
+    allowedHosts,
+    proxy: {
+      '/api': { target: 'http://127.0.0.1:8000', changeOrigin: true },
+    },
+  },
+})

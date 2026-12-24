@@ -1,0 +1,48 @@
+"""Application settings. Values come from environment variables."""
+from __future__ import annotations
+
+import os
+from dataclasses import dataclass
+from pathlib import Path
+
+BASE_DIR = Path(__file__).resolve().parents[2]
+
+
+def _bool(name: str, default: bool) -> bool:
+    raw = os.getenv(name)
+    if raw is None:
+        return default
+    return raw.strip().lower() in {"1", "true", "yes", "on"}
+
+
+@dataclass(frozen=True)
+class Settings:
+    database_url: str
+    app_name: str
+    token_ttl_days: int
+    auto_create: bool
+    seed_demo: bool
+    seed_on_start: bool
+    community_url: str
+    content_path: Path
+
+    @property
+    def is_sqlite(self) -> bool:
+        return self.database_url.startswith("sqlite")
+
+
+def load_settings() -> Settings:
+    db_url = os.getenv("AXIOM_DATABASE_URL", "sqlite:///./axiom_mvp.db")
+    return Settings(
+        database_url=db_url,
+        app_name="Axiom",
+        token_ttl_days=int(os.getenv("AXIOM_TOKEN_TTL_DAYS", "30")),
+        auto_create=_bool("AXIOM_AUTO_CREATE", True),
+        seed_demo=_bool("AXIOM_SEED_DEMO", True),
+        seed_on_start=_bool("AXIOM_SEED_ON_START", False),
+        community_url=os.getenv("AXIOM_COMMUNITY_URL", "").strip(),
+        content_path=BASE_DIR / "app" / "content" / "math.json",
+    )
+
+
+settings = load_settings()

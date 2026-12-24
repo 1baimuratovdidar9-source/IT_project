@@ -1,0 +1,2620 @@
+{
+ "subject": {
+  "slug": "math",
+  "title": "Математика",
+  "description": "Базовый школьный курс: числа, алгебра, функции, геометрия и текстовые задачи.",
+  "language": "ru"
+ },
+ "topics": [
+  {
+   "slug": "fractions",
+   "title": "Дроби",
+   "description": "Действия с обыкновенными и десятичными дробями.",
+   "concepts": [
+    {
+     "slug": "fractions_ops",
+     "title": "Действия с дробями",
+     "skill_groups": [
+      {
+       "slug": "fractions_arith",
+       "title": "Арифметика дробей",
+       "skills": [
+        {
+         "slug": "fractions_add_sub",
+         "title": "Складывать и вычитать дроби",
+         "description": "Приводить дроби к общему знаменателю и выполнять сложение и вычитание.",
+         "parent_slug": null
+        },
+        {
+         "slug": "fractions_mul_div",
+         "title": "Умножать и делить дроби",
+         "description": "Умножать и делить дроби, сокращать результат.",
+         "parent_slug": null
+        },
+        {
+         "slug": "fractions_reduce",
+         "title": "Сокращать дроби",
+         "description": "Находить общий делитель числителя и знаменателя и сокращать дробь.",
+         "parent_slug": null
+        }
+       ]
+      },
+      {
+       "slug": "fraction_whole",
+       "title": "Часть и целое",
+       "skills": [
+        {
+         "slug": "fraction_of_number",
+         "title": "Находить дробь от числа и число по его доле",
+         "description": "Находить часть целого по дроби и восстанавливать целое по части.",
+         "parent_slug": null
+        }
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "slug": "percents",
+   "title": "Проценты",
+   "description": "Процент от числа, число по проценту, изменение величины.",
+   "concepts": [
+    {
+     "slug": "percents_basic",
+     "title": "Проценты",
+     "skill_groups": [
+      {
+       "slug": "percent_calc",
+       "title": "Процент от числа и число по проценту",
+       "skills": [
+        {
+         "slug": "percent_of_number",
+         "title": "Находить процент от числа",
+         "description": "Переводить проценты в долю и находить процент от величины.",
+         "parent_slug": null
+        },
+        {
+         "slug": "number_by_percent",
+         "title": "Находить число по его проценту",
+         "description": "Восстанавливать целое по известной части, заданной в процентах.",
+         "parent_slug": null
+        }
+       ]
+      },
+      {
+       "slug": "percent_change_group",
+       "title": "Изменение величины",
+       "skills": [
+        {
+         "slug": "percent_change",
+         "title": "Считать изменение величины в процентах",
+         "description": "Находить новую величину после повышения или снижения на процент и итоговое изменение.",
+         "parent_slug": null
+        }
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "slug": "proportions",
+   "title": "Пропорции",
+   "description": "Отношения и пропорции, масштаб и задачи на части.",
+   "concepts": [
+    {
+     "slug": "proportions_basic",
+     "title": "Отношения и пропорции",
+     "skill_groups": [
+      {
+       "slug": "proportions_group",
+       "title": "Пропорции",
+       "skills": [
+        {
+         "slug": "proportion_solve",
+         "title": "Решать пропорции",
+         "description": "Применять основное свойство пропорции и находить неизвестный член.",
+         "parent_slug": null
+        },
+        {
+         "slug": "proportion_problems",
+         "title": "Решать задачи с пропорциями",
+         "description": "Составлять пропорцию по условию: цена, масштаб, рецепт.",
+         "parent_slug": null
+        }
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "slug": "expressions",
+   "title": "Выражения и раскрытие скобок",
+   "description": "Раскрытие скобок, подобные слагаемые, общий множитель.",
+   "concepts": [
+    {
+     "slug": "expressions_basic",
+     "title": "Выражения с переменными",
+     "skill_groups": [
+      {
+       "slug": "expressions_transform",
+       "title": "Преобразование выражений",
+       "skills": [
+        {
+         "slug": "expand_brackets",
+         "title": "Раскрывать скобки",
+         "description": "Умножать число на каждое слагаемое в скобках, учитывать знак.",
+         "parent_slug": null
+        },
+        {
+         "slug": "simplify_expressions",
+         "title": "Упрощать выражения",
+         "description": "Раскрывать скобки и приводить подобные слагаемые.",
+         "parent_slug": null
+        },
+        {
+         "slug": "common_factor",
+         "title": "Выносить общий множитель за скобки",
+         "description": "Находить общий делитель коэффициентов и выносить его за скобки.",
+         "parent_slug": null
+        }
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "slug": "identities",
+   "title": "Формулы сокращённого умножения",
+   "description": "Квадрат суммы и разности, разность квадратов.",
+   "concepts": [
+    {
+     "slug": "identities_basic",
+     "title": "Формулы сокращённого умножения",
+     "skill_groups": [
+      {
+       "slug": "identities_group",
+       "title": "Формулы",
+       "skills": [
+        {
+         "slug": "square_of_sum_diff",
+         "title": "Применять квадрат суммы и разности",
+         "description": "Раскрывать (a ± b)² и применять формулу для устного счёта.",
+         "parent_slug": null
+        },
+        {
+         "slug": "difference_of_squares",
+         "title": "Применять разность квадратов",
+         "description": "Сворачивать и раскрывать (a − b)(a + b).",
+         "parent_slug": null
+        }
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "slug": "linear",
+   "title": "Линейные уравнения",
+   "description": "Решение уравнений вида ax + b = c и уравнения по условию.",
+   "concepts": [
+    {
+     "slug": "linear_basic",
+     "title": "Линейные уравнения",
+     "skill_groups": [
+      {
+       "slug": "linear_group",
+       "title": "Решение уравнений",
+       "skills": [
+        {
+         "slug": "linear_equations",
+         "title": "Решать линейные уравнения",
+         "description": "Раскрывать скобки, переносить слагаемые и находить корень.",
+         "parent_slug": null
+        },
+        {
+         "slug": "equation_from_context",
+         "title": "Составлять уравнение по условию",
+         "description": "Переводить текстовое условие в линейное уравнение и решать его.",
+         "parent_slug": null
+        }
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "slug": "systems",
+   "title": "Системы уравнений",
+   "description": "Решение систем двух уравнений подстановкой и сложением.",
+   "concepts": [
+    {
+     "slug": "systems_basic",
+     "title": "Системы уравнений",
+     "skill_groups": [
+      {
+       "slug": "systems_group",
+       "title": "Методы решения",
+       "skills": [
+        {
+         "slug": "systems_linear",
+         "title": "Решать линейные системы",
+         "description": "Решать системы двух линейных уравнений сложением и подстановкой.",
+         "parent_slug": null
+        },
+        {
+         "slug": "systems_nonlinear",
+         "title": "Решать системы с квадратным уравнением",
+         "description": "Подставлять выражение из линейного уравнения в квадратное.",
+         "parent_slug": null
+        }
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "slug": "quadratics",
+   "title": "Квадратные уравнения",
+   "description": "Дискриминант, формула корней, теорема Виета.",
+   "concepts": [
+    {
+     "slug": "quadratics_basic",
+     "title": "Квадратные уравнения",
+     "skill_groups": [
+      {
+       "slug": "quadratics_roots",
+       "title": "Корни уравнения",
+       "skills": [
+        {
+         "slug": "quadratic_discriminant",
+         "title": "Находить корни через дискриминант",
+         "description": "Вычислять дискриминант и применять формулу корней.",
+         "parent_slug": null
+        },
+        {
+         "slug": "quadratic_vieta",
+         "title": "Применять теорему Виета",
+         "description": "Находить сумму и произведение корней без вычисления корней.",
+         "parent_slug": null
+        }
+       ]
+      },
+      {
+       "slug": "quadratics_analysis",
+       "title": "Анализ и применение",
+       "skills": [
+        {
+         "slug": "quadratic_analysis",
+         "title": "Анализировать число корней и параметры",
+         "description": "Определять число корней по дискриминанту и находить параметр.",
+         "parent_slug": null
+        },
+        {
+         "slug": "quadratic_models",
+         "title": "Составлять квадратное уравнение по условию",
+         "description": "Переводить условие задачи в квадратное уравнение.",
+         "parent_slug": null
+        }
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "slug": "functions",
+   "title": "Функции и графики",
+   "description": "Значение функции, линейная функция, преобразования графика.",
+   "concepts": [
+    {
+     "slug": "functions_basic",
+     "title": "Функции",
+     "skill_groups": [
+      {
+       "slug": "functions_values",
+       "title": "Значения и графики",
+       "skills": [
+        {
+         "slug": "function_value",
+         "title": "Находить значение функции",
+         "description": "Подставлять аргумент в формулу функции и находить нули функции.",
+         "parent_slug": null
+        },
+        {
+         "slug": "function_graph",
+         "title": "Читать график функции",
+         "description": "Находить коэффициенты линейной функции и понимать сдвиги графика.",
+         "parent_slug": null
+        }
+       ]
+      },
+      {
+       "slug": "functions_apply",
+       "title": "Применение",
+       "skills": [
+        {
+         "slug": "function_models",
+         "title": "Составлять функцию по условию",
+         "description": "Записывать зависимость между величинами в виде формулы.",
+         "parent_slug": null
+        }
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "slug": "quadratic_functions",
+   "title": "Квадратичная функция",
+   "description": "Парабола, вершина, нули и наибольшие значения.",
+   "concepts": [
+    {
+     "slug": "qfunctions_basic",
+     "title": "Квадратичная функция",
+     "skill_groups": [
+      {
+       "slug": "parabola_group",
+       "title": "Парабола",
+       "skills": [
+        {
+         "slug": "parabola_vertex",
+         "title": "Находить вершину и значения параболы",
+         "description": "Вычислять координаты вершины и наибольшее или наименьшее значение.",
+         "parent_slug": null
+        },
+        {
+         "slug": "parabola_properties",
+         "title": "Анализировать свойства параболы",
+         "description": "Находить нули функции, пересечения с осью x и время в модели движения.",
+         "parent_slug": null
+        }
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "slug": "triangles",
+   "title": "Треугольники и теорема Пифагора",
+   "description": "Прямоугольный треугольник, теорема Пифагора, площадь.",
+   "concepts": [
+    {
+     "slug": "triangles_basic",
+     "title": "Прямоугольный треугольник",
+     "skill_groups": [
+      {
+       "slug": "pythagoras_group",
+       "title": "Теорема Пифагора",
+       "skills": [
+        {
+         "slug": "pythagoras",
+         "title": "Применять теорему Пифагора",
+         "description": "Находить гипотенузу и катет, распознавать прямоугольный треугольник.",
+         "parent_slug": null
+        },
+        {
+         "slug": "right_triangle_area",
+         "title": "Находить площадь прямоугольного треугольника",
+         "description": "Вычислять площадь как половину произведения катетов.",
+         "parent_slug": null
+        }
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "slug": "similarity",
+   "title": "Подобие фигур",
+   "description": "Подобные треугольники, коэффициент подобия, площади и периметры.",
+   "concepts": [
+    {
+     "slug": "similarity_basic",
+     "title": "Подобие фигур",
+     "skill_groups": [
+      {
+       "slug": "similarity_group",
+       "title": "Подобные треугольники",
+       "skills": [
+        {
+         "slug": "similarity_coefficient",
+         "title": "Находить коэффициент подобия",
+         "description": "Связывать коэффициент подобия со сторонами, площадями и периметрами.",
+         "parent_slug": null
+        },
+        {
+         "slug": "similarity_problems",
+         "title": "Применять подобие в задачах",
+         "description": "Использовать пропорции сторон в реальных ситуациях.",
+         "parent_slug": null
+        }
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "slug": "word_problems",
+   "title": "Текстовые задачи",
+   "description": "Перевод условия в уравнение: движение, работа, смеси.",
+   "concepts": [
+    {
+     "slug": "word_motion",
+     "title": "Движение и работа",
+     "skill_groups": [
+      {
+       "slug": "word_motion_group",
+       "title": "Задачи на движение и работу",
+       "skills": [
+        {
+         "slug": "motion_work_problems",
+         "title": "Решать задачи на движение и работу",
+         "description": "Применять формулы скорости и совместной производительности.",
+         "parent_slug": null
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "slug": "word_parts",
+     "title": "Части, смеси и цифры",
+     "skill_groups": [
+      {
+       "slug": "word_parts_group",
+       "title": "Задачи на части и смеси",
+       "skills": [
+        {
+         "slug": "part_whole_problems",
+         "title": "Решать задачи на части и доли",
+         "description": "Обозначать неизвестное и составлять уравнение по условию.",
+         "parent_slug": null
+        },
+        {
+         "slug": "mixture_digit_problems",
+         "title": "Решать задачи на смеси и цифры",
+         "description": "Считать концентрацию смеси и составлять уравнение для цифр числа.",
+         "parent_slug": null
+        }
+       ]
+      }
+     ]
+    }
+   ]
+  }
+ ],
+ "relations": [
+  {
+   "from": "fraction_of_number",
+   "to": "percent_of_number",
+   "type": "PREREQUISITE"
+  },
+  {
+   "from": "percent_of_number",
+   "to": "percent_change",
+   "type": "PREREQUISITE"
+  },
+  {
+   "from": "expand_brackets",
+   "to": "linear_equations",
+   "type": "PREREQUISITE"
+  },
+  {
+   "from": "expand_brackets",
+   "to": "equation_from_context",
+   "type": "PREREQUISITE"
+  },
+  {
+   "from": "linear_equations",
+   "to": "systems_linear",
+   "type": "PREREQUISITE"
+  },
+  {
+   "from": "linear_equations",
+   "to": "quadratic_discriminant",
+   "type": "PREREQUISITE"
+  },
+  {
+   "from": "square_of_sum_diff",
+   "to": "quadratic_discriminant",
+   "type": "PREREQUISITE"
+  },
+  {
+   "from": "quadratic_discriminant",
+   "to": "quadratic_vieta",
+   "type": "PREREQUISITE"
+  },
+  {
+   "from": "proportion_solve",
+   "to": "proportion_problems",
+   "type": "PREREQUISITE"
+  },
+  {
+   "from": "proportion_solve",
+   "to": "similarity_problems",
+   "type": "PREREQUISITE"
+  },
+  {
+   "from": "proportion_problems",
+   "to": "similarity_problems",
+   "type": "PREREQUISITE"
+  },
+  {
+   "from": "function_value",
+   "to": "function_graph",
+   "type": "PREREQUISITE"
+  },
+  {
+   "from": "quadratic_discriminant",
+   "to": "parabola_properties",
+   "type": "PREREQUISITE"
+  },
+  {
+   "from": "similarity_coefficient",
+   "to": "similarity_problems",
+   "type": "PREREQUISITE"
+  }
+ ],
+ "questions": [
+  {
+   "external_key": "math-proto-0",
+   "type": "short_answer",
+   "prompt": "Вычисли: 1/2 + 1/4",
+   "explanation": "1/2 = 2/4, поэтому 2/4 + 1/4 = 3/4 = 0,75.",
+   "difficulty": 1,
+   "language": "ru",
+   "options": null,
+   "answer_spec": {
+    "mode": "number",
+    "value": "0.75",
+    "tolerance": "0.000001"
+   },
+   "skills": [
+    {
+     "slug": "fractions_add_sub",
+     "weight": 1.0,
+     "is_primary": true
+    }
+   ]
+  },
+  {
+   "external_key": "math-proto-1",
+   "type": "short_answer",
+   "prompt": "Вычисли: 3/4 − 1/2",
+   "explanation": "1/2 = 2/4, поэтому 3/4 − 2/4 = 1/4 = 0,25.",
+   "difficulty": 1,
+   "language": "ru",
+   "options": null,
+   "answer_spec": {
+    "mode": "number",
+    "value": "0.25",
+    "tolerance": "0.000001"
+   },
+   "skills": [
+    {
+     "slug": "fractions_add_sub",
+     "weight": 1.0,
+     "is_primary": true
+    }
+   ]
+  },
+  {
+   "external_key": "math-proto-2",
+   "type": "short_answer",
+   "prompt": "Вычисли: 2/5 · 15/8",
+   "explanation": "(2 · 15) / (5 · 8) = 30/40 = 3/4 = 0,75.",
+   "difficulty": 2,
+   "language": "ru",
+   "options": null,
+   "answer_spec": {
+    "mode": "number",
+    "value": "0.75",
+    "tolerance": "0.000001"
+   },
+   "skills": [
+    {
+     "slug": "fractions_mul_div",
+     "weight": 1.0,
+     "is_primary": true
+    }
+   ]
+  },
+  {
+   "external_key": "math-proto-3",
+   "type": "short_answer",
+   "prompt": "Вычисли: 3/4 ÷ 2",
+   "explanation": "3/4 · 1/2 = 3/8 = 0,375.",
+   "difficulty": 2,
+   "language": "ru",
+   "options": null,
+   "answer_spec": {
+    "mode": "number",
+    "value": "0.375",
+    "tolerance": "0.000001"
+   },
+   "skills": [
+    {
+     "slug": "fractions_mul_div",
+     "weight": 1.0,
+     "is_primary": true
+    }
+   ]
+  },
+  {
+   "external_key": "math-proto-4",
+   "type": "single_choice",
+   "prompt": "Сократи дробь 18/24.",
+   "explanation": "НОД(18, 24) = 6. 18 : 6 = 3, 24 : 6 = 4. Получаем 3/4.",
+   "difficulty": 2,
+   "language": "ru",
+   "options": [
+    {
+     "id": "a",
+     "text": "3/4"
+    },
+    {
+     "id": "b",
+     "text": "2/3"
+    },
+    {
+     "id": "c",
+     "text": "6/8"
+    },
+    {
+     "id": "d",
+     "text": "9/12"
+    }
+   ],
+   "answer_spec": {
+    "correct_option_id": "a"
+   },
+   "skills": [
+    {
+     "slug": "fractions_reduce",
+     "weight": 1.0,
+     "is_primary": true
+    }
+   ]
+  },
+  {
+   "external_key": "math-proto-5",
+   "type": "short_answer",
+   "prompt": "В классе 3/8 учеников — девочки. Сколько девочек в классе из 32 учеников?",
+   "explanation": "32 : 8 = 4, 4 · 3 = 12 девочек.",
+   "difficulty": 2,
+   "language": "ru",
+   "options": null,
+   "answer_spec": {
+    "mode": "number",
+    "value": "12",
+    "tolerance": "0.000001"
+   },
+   "skills": [
+    {
+     "slug": "fraction_of_number",
+     "weight": 1.0,
+     "is_primary": true
+    }
+   ]
+  },
+  {
+   "external_key": "math-proto-6",
+   "type": "single_choice",
+   "prompt": "Число увеличили на 1/3, и получилось 48. Какое число было?",
+   "explanation": "4/3 · x = 48, значит x = 48 · 3/4 = 36.",
+   "difficulty": 3,
+   "language": "ru",
+   "options": [
+    {
+     "id": "a",
+     "text": "36"
+    },
+    {
+     "id": "b",
+     "text": "32"
+    },
+    {
+     "id": "c",
+     "text": "24"
+    },
+    {
+     "id": "d",
+     "text": "16"
+    }
+   ],
+   "answer_spec": {
+    "correct_option_id": "a"
+   },
+   "skills": [
+    {
+     "slug": "fraction_of_number",
+     "weight": 1.0,
+     "is_primary": true
+    }
+   ]
+  },
+  {
+   "external_key": "math-proto-7",
+   "type": "short_answer",
+   "prompt": "Сколько составляет 15% от 200?",
+   "explanation": "200 · 0,15 = 30.",
+   "difficulty": 1,
+   "language": "ru",
+   "options": null,
+   "answer_spec": {
+    "mode": "number",
+    "value": "30",
+    "tolerance": "0.000001"
+   },
+   "skills": [
+    {
+     "slug": "percent_of_number",
+     "weight": 1.0,
+     "is_primary": true
+    }
+   ]
+  },
+  {
+   "external_key": "math-proto-8",
+   "type": "short_answer",
+   "prompt": "Найди 12% от 50.",
+   "explanation": "50 · 0,12 = 6.",
+   "difficulty": 1,
+   "language": "ru",
+   "options": null,
+   "answer_spec": {
+    "mode": "number",
+    "value": "6",
+    "tolerance": "0.000001"
+   },
+   "skills": [
+    {
+     "slug": "percent_of_number",
+     "weight": 1.0,
+     "is_primary": true
+    }
+   ]
+  },
+  {
+   "external_key": "math-proto-9",
+   "type": "short_answer",
+   "prompt": "Товар стоил 800 ₽ и подешевел на 25%. Сколько он стоит теперь?",
+   "explanation": "25% от 800 = 200. 800 − 200 = 600 ₽.",
+   "difficulty": 2,
+   "language": "ru",
+   "options": null,
+   "answer_spec": {
+    "mode": "number",
+    "value": "600",
+    "tolerance": "0.000001"
+   },
+   "skills": [
+    {
+     "slug": "percent_change",
+     "weight": 1.0,
+     "is_primary": true
+    }
+   ]
+  },
+  {
+   "external_key": "math-proto-10",
+   "type": "short_answer",
+   "prompt": "Товар стоил 500 ₽. Сначала его цену подняли на 20%, а затем новую цену снизили на 20%. Сколько он стоит теперь?",
+   "explanation": "500 · 1,2 = 600; 600 · 0,8 = 480 ₽.",
+   "difficulty": 3,
+   "language": "ru",
+   "options": null,
+   "answer_spec": {
+    "mode": "number",
+    "value": "480",
+    "tolerance": "0.000001"
+   },
+   "skills": [
+    {
+     "slug": "percent_change",
+     "weight": 1.0,
+     "is_primary": true
+    }
+   ]
+  },
+  {
+   "external_key": "math-proto-11",
+   "type": "short_answer",
+   "prompt": "Число 45 — это 30% от какого числа?",
+   "explanation": "45 : 30 = 1,5 (это 1%), 1,5 · 100 = 150.",
+   "difficulty": 3,
+   "language": "ru",
+   "options": null,
+   "answer_spec": {
+    "mode": "number",
+    "value": "150",
+    "tolerance": "0.000001"
+   },
+   "skills": [
+    {
+     "slug": "number_by_percent",
+     "weight": 1.0,
+     "is_primary": true
+    }
+   ]
+  },
+  {
+   "external_key": "math-proto-12",
+   "type": "short_answer",
+   "prompt": "Вклад 10 000 ₽ положили под 8% годовых. Проценты простые. Сколько денег будет на счёте через 2 года?",
+   "explanation": "10 000 · 0,08 = 800 ₽ в год. За 2 года: 1600 ₽. Итого 11 600 ₽.",
+   "difficulty": 3,
+   "language": "ru",
+   "options": null,
+   "answer_spec": {
+    "mode": "number",
+    "value": "11600",
+    "tolerance": "0.000001"
+   },
+   "skills": [
+    {
+     "slug": "percent_of_number",
+     "weight": 1.0,
+     "is_primary": true
+    }
+   ]
+  },
+  {
+   "external_key": "math-proto-13",
+   "type": "short_answer",
+   "prompt": "Цену товара снизили на 20%, а затем ещё на 25% от новой цены. На сколько процентов снизилась итоговая цена по сравнению с начальной?",
+   "explanation": "100 → 80 → 60. Цена снизилась на 40%.",
+   "difficulty": 4,
+   "language": "ru",
+   "options": null,
+   "answer_spec": {
+    "mode": "number",
+    "value": "40",
+    "tolerance": "0.000001"
+   },
+   "skills": [
+    {
+     "slug": "percent_change",
+     "weight": 1.0,
+     "is_primary": true
+    }
+   ]
+  },
+  {
+   "external_key": "math-proto-14",
+   "type": "short_answer",
+   "prompt": "5 кг яблок стоят 400 ₽. Сколько стоят 8 кг?",
+   "explanation": "1 кг стоит 400 : 5 = 80 ₽. 8 · 80 = 640 ₽.",
+   "difficulty": 1,
+   "language": "ru",
+   "options": null,
+   "answer_spec": {
+    "mode": "number",
+    "value": "640",
+    "tolerance": "0.000001"
+   },
+   "skills": [
+    {
+     "slug": "proportion_problems",
+     "weight": 1.0,
+     "is_primary": true
+    }
+   ]
+  },
+  {
+   "external_key": "math-proto-15",
+   "type": "short_answer",
+   "prompt": "Реши пропорцию: 3/4 = x/12.",
+   "explanation": "4x = 36, x = 9.",
+   "difficulty": 2,
+   "language": "ru",
+   "options": null,
+   "answer_spec": {
+    "mode": "number",
+    "value": "9",
+    "tolerance": "0.000001"
+   },
+   "skills": [
+    {
+     "slug": "proportion_solve",
+     "weight": 1.0,
+     "is_primary": true
+    }
+   ]
+  },
+  {
+   "external_key": "math-proto-16",
+   "type": "short_answer",
+   "prompt": "Реши пропорцию: x/5 = 7/10.",
+   "explanation": "x = 35/10 = 3,5.",
+   "difficulty": 2,
+   "language": "ru",
+   "options": null,
+   "answer_spec": {
+    "mode": "number",
+    "value": "3.5",
+    "tolerance": "0.000001"
+   },
+   "skills": [
+    {
+     "slug": "proportion_solve",
+     "weight": 1.0,
+     "is_primary": true
+    }
+   ]
+  },
+  {
+   "external_key": "math-proto-17",
+   "type": "short_answer",
+   "prompt": "На карте 1 см соответствует 5 км на местности. Расстояние на карте 3,5 см. Каково расстояние на местности?",
+   "explanation": "3,5 · 5 = 17,5 км.",
+   "difficulty": 2,
+   "language": "ru",
+   "options": null,
+   "answer_spec": {
+    "mode": "number",
+    "value": "17.5",
+    "tolerance": "0.000001"
+   },
+   "skills": [
+    {
+     "slug": "proportion_problems",
+     "weight": 1.0,
+     "is_primary": true
+    }
+   ]
+  },
+  {
+   "external_key": "math-proto-18",
+   "type": "short_answer",
+   "prompt": "Для теста берут 2 части сахара на 3 части муки. Сколько граммов сахара нужно на 750 г муки?",
+   "explanation": "750 : 3 = 250 г — одна часть. 250 · 2 = 500 г сахара.",
+   "difficulty": 2,
+   "language": "ru",
+   "options": null,
+   "answer_spec": {
+    "mode": "number",
+    "value": "500",
+    "tolerance": "0.000001"
+   },
+   "skills": [
+    {
+     "slug": "proportion_problems",
+     "weight": 1.0,
+     "is_primary": true
+    }
+   ]
+  },
+  {
+   "external_key": "math-proto-19",
+   "type": "short_answer",
+   "prompt": "Реши пропорцию: x : (x + 3) = 4 : 7.",
+   "explanation": "7x = 4(x + 3) → 7x = 4x + 12 → 3x = 12 → x = 4.",
+   "difficulty": 4,
+   "language": "ru",
+   "options": null,
+   "answer_spec": {
+    "mode": "number",
+    "value": "4",
+    "tolerance": "0.000001"
+   },
+   "skills": [
+    {
+     "slug": "proportion_solve",
+     "weight": 1.0,
+     "is_primary": true
+    }
+   ]
+  },
+  {
+   "external_key": "math-proto-20",
+   "type": "single_choice",
+   "prompt": "Раскрой скобки: 3(x − 2).",
+   "explanation": "3 · x = 3x, 3 · (−2) = −6. Получаем 3x − 6.",
+   "difficulty": 1,
+   "language": "ru",
+   "options": [
+    {
+     "id": "a",
+     "text": "3x − 6"
+    },
+    {
+     "id": "b",
+     "text": "3x − 2"
+    },
+    {
+     "id": "c",
+     "text": "3x + 6"
+    },
+    {
+     "id": "d",
+     "text": "x − 6"
+    }
+   ],
+   "answer_spec": {
+    "correct_option_id": "a"
+   },
+   "skills": [
+    {
+     "slug": "expand_brackets",
+     "weight": 1.0,
+     "is_primary": true
+    }
+   ]
+  },
+  {
+   "external_key": "math-proto-21",
+   "type": "short_answer",
+   "prompt": "Найди значение выражения 2(x + 3) при x = 4.",
+   "explanation": "2 · (4 + 3) = 2 · 7 = 14.",
+   "difficulty": 1,
+   "language": "ru",
+   "options": null,
+   "answer_spec": {
+    "mode": "number",
+    "value": "14",
+    "tolerance": "0.000001"
+   },
+   "skills": [
+    {
+     "slug": "expand_brackets",
+     "weight": 1.0,
+     "is_primary": true
+    }
+   ]
+  },
+  {
+   "external_key": "math-proto-22",
+   "type": "single_choice",
+   "prompt": "Раскрой скобки: −2(3x − 4).",
+   "explanation": "−2 · 3x = −6x, −2 · (−4) = +8.",
+   "difficulty": 2,
+   "language": "ru",
+   "options": [
+    {
+     "id": "a",
+     "text": "−6x + 8"
+    },
+    {
+     "id": "b",
+     "text": "−6x − 8"
+    },
+    {
+     "id": "c",
+     "text": "6x − 8"
+    },
+    {
+     "id": "d",
+     "text": "−6x − 4"
+    }
+   ],
+   "answer_spec": {
+    "correct_option_id": "a"
+   },
+   "skills": [
+    {
+     "slug": "expand_brackets",
+     "weight": 1.0,
+     "is_primary": true
+    }
+   ]
+  },
+  {
+   "external_key": "math-proto-23",
+   "type": "single_choice",
+   "prompt": "Упрости выражение: 5a − 2(a + 3).",
+   "explanation": "5a − 2a − 6 = 3a − 6.",
+   "difficulty": 2,
+   "language": "ru",
+   "options": [
+    {
+     "id": "a",
+     "text": "3a − 6"
+    },
+    {
+     "id": "b",
+     "text": "3a + 6"
+    },
+    {
+     "id": "c",
+     "text": "7a − 6"
+    },
+    {
+     "id": "d",
+     "text": "5a − 6"
+    }
+   ],
+   "answer_spec": {
+    "correct_option_id": "a"
+   },
+   "skills": [
+    {
+     "slug": "simplify_expressions",
+     "weight": 1.0,
+     "is_primary": true
+    }
+   ]
+  },
+  {
+   "external_key": "math-proto-24",
+   "type": "single_choice",
+   "prompt": "Вынеси общий множитель за скобки: 6x + 9.",
+   "explanation": "НОД(6, 9) = 3. 6x + 9 = 3(2x + 3).",
+   "difficulty": 2,
+   "language": "ru",
+   "options": [
+    {
+     "id": "a",
+     "text": "3(2x + 3)"
+    },
+    {
+     "id": "b",
+     "text": "3(2x + 9)"
+    },
+    {
+     "id": "c",
+     "text": "6(x + 3)"
+    },
+    {
+     "id": "d",
+     "text": "9(x + 1)"
+    }
+   ],
+   "answer_spec": {
+    "correct_option_id": "a"
+   },
+   "skills": [
+    {
+     "slug": "common_factor",
+     "weight": 1.0,
+     "is_primary": true
+    }
+   ]
+  },
+  {
+   "external_key": "math-proto-25",
+   "type": "single_choice",
+   "prompt": "Стороны прямоугольника равны x и (x + 2). Упрости выражение для его периметра.",
+   "explanation": "P = 2(x + x + 2) = 2(2x + 2) = 4x + 4.",
+   "difficulty": 2,
+   "language": "ru",
+   "options": [
+    {
+     "id": "a",
+     "text": "4x + 4"
+    },
+    {
+     "id": "b",
+     "text": "2x + 2"
+    },
+    {
+     "id": "c",
+     "text": "4x + 2"
+    },
+    {
+     "id": "d",
+     "text": "x² + 2x"
+    }
+   ],
+   "answer_spec": {
+    "correct_option_id": "a"
+   },
+   "skills": [
+    {
+     "slug": "simplify_expressions",
+     "weight": 1.0,
+     "is_primary": true
+    }
+   ]
+  },
+  {
+   "external_key": "math-proto-26",
+   "type": "single_choice",
+   "prompt": "Упрости выражение: (x + 2)(x − 3) − x(x − 1).",
+   "explanation": "(x² − x − 6) − (x² − x) = x² − x − 6 − x² + x = −6.",
+   "difficulty": 4,
+   "language": "ru",
+   "options": [
+    {
+     "id": "a",
+     "text": "−6"
+    },
+    {
+     "id": "b",
+     "text": "6"
+    },
+    {
+     "id": "c",
+     "text": "2x − 6"
+    },
+    {
+     "id": "d",
+     "text": "−2x − 6"
+    }
+   ],
+   "answer_spec": {
+    "correct_option_id": "a"
+   },
+   "skills": [
+    {
+     "slug": "simplify_expressions",
+     "weight": 1.0,
+     "is_primary": true
+    }
+   ]
+  },
+  {
+   "external_key": "math-proto-27",
+   "type": "single_choice",
+   "prompt": "Раскрой квадрат суммы: (x + 3)².",
+   "explanation": "x² + 2 · x · 3 + 3² = x² + 6x + 9.",
+   "difficulty": 1,
+   "language": "ru",
+   "options": [
+    {
+     "id": "a",
+     "text": "x² + 6x + 9"
+    },
+    {
+     "id": "b",
+     "text": "x² + 9"
+    },
+    {
+     "id": "c",
+     "text": "x² + 3x + 9"
+    },
+    {
+     "id": "d",
+     "text": "x² + 6x + 6"
+    }
+   ],
+   "answer_spec": {
+    "correct_option_id": "a"
+   },
+   "skills": [
+    {
+     "slug": "square_of_sum_diff",
+     "weight": 1.0,
+     "is_primary": true
+    }
+   ]
+  },
+  {
+   "external_key": "math-proto-28",
+   "type": "single_choice",
+   "prompt": "Сверни по формуле: (x − 4)(x + 4).",
+   "explanation": "x² − 4² = x² − 16.",
+   "difficulty": 1,
+   "language": "ru",
+   "options": [
+    {
+     "id": "a",
+     "text": "x² − 16"
+    },
+    {
+     "id": "b",
+     "text": "x² + 16"
+    },
+    {
+     "id": "c",
+     "text": "x² − 8x + 16"
+    },
+    {
+     "id": "d",
+     "text": "x² − 4x − 16"
+    }
+   ],
+   "answer_spec": {
+    "correct_option_id": "a"
+   },
+   "skills": [
+    {
+     "slug": "difference_of_squares",
+     "weight": 1.0,
+     "is_primary": true
+    }
+   ]
+  },
+  {
+   "external_key": "math-proto-29",
+   "type": "single_choice",
+   "prompt": "Раскрой квадрат разности: (x − 4)².",
+   "explanation": "x² − 2 · x · 4 + 16 = x² − 8x + 16.",
+   "difficulty": 2,
+   "language": "ru",
+   "options": [
+    {
+     "id": "a",
+     "text": "x² − 8x + 16"
+    },
+    {
+     "id": "b",
+     "text": "x² − 16"
+    },
+    {
+     "id": "c",
+     "text": "x² − 4x + 16"
+    },
+    {
+     "id": "d",
+     "text": "x² + 8x + 16"
+    }
+   ],
+   "answer_spec": {
+    "correct_option_id": "a"
+   },
+   "skills": [
+    {
+     "slug": "square_of_sum_diff",
+     "weight": 1.0,
+     "is_primary": true
+    }
+   ]
+  },
+  {
+   "external_key": "math-proto-30",
+   "type": "single_choice",
+   "prompt": "Упрости: (2x + 1)(2x − 1).",
+   "explanation": "(2x)² − 1² = 4x² − 1.",
+   "difficulty": 2,
+   "language": "ru",
+   "options": [
+    {
+     "id": "a",
+     "text": "4x² − 1"
+    },
+    {
+     "id": "b",
+     "text": "4x² + 1"
+    },
+    {
+     "id": "c",
+     "text": "4x² − 4x − 1"
+    },
+    {
+     "id": "d",
+     "text": "2x² − 1"
+    }
+   ],
+   "answer_spec": {
+    "correct_option_id": "a"
+   },
+   "skills": [
+    {
+     "slug": "difference_of_squares",
+     "weight": 1.0,
+     "is_primary": true
+    }
+   ]
+  },
+  {
+   "external_key": "math-proto-31",
+   "type": "short_answer",
+   "prompt": "Вычисли удобным способом: 51².",
+   "explanation": "(50 + 1)² = 2500 + 100 + 1 = 2601.",
+   "difficulty": 2,
+   "language": "ru",
+   "options": null,
+   "answer_spec": {
+    "mode": "number",
+    "value": "2601",
+    "tolerance": "0.000001"
+   },
+   "skills": [
+    {
+     "slug": "square_of_sum_diff",
+     "weight": 1.0,
+     "is_primary": true
+    }
+   ]
+  },
+  {
+   "external_key": "math-proto-32",
+   "type": "single_choice",
+   "prompt": "Упрости: (a + b)² − (a − b)².",
+   "explanation": "(a² + 2ab + b²) − (a² − 2ab + b²) = 4ab.",
+   "difficulty": 3,
+   "language": "ru",
+   "options": [
+    {
+     "id": "a",
+     "text": "4ab"
+    },
+    {
+     "id": "b",
+     "text": "2ab"
+    },
+    {
+     "id": "c",
+     "text": "2a² + 2b²"
+    },
+    {
+     "id": "d",
+     "text": "4b²"
+    }
+   ],
+   "answer_spec": {
+    "correct_option_id": "a"
+   },
+   "skills": [
+    {
+     "slug": "square_of_sum_diff",
+     "weight": 1.0,
+     "is_primary": true
+    }
+   ]
+  },
+  {
+   "external_key": "math-proto-33",
+   "type": "short_answer",
+   "prompt": "Реши уравнение: 3(x − 2) = 15.",
+   "explanation": "3x − 6 = 15 → 3x = 21 → x = 7. Или: x − 2 = 5 → x = 7.",
+   "difficulty": 2,
+   "language": "ru",
+   "options": null,
+   "answer_spec": {
+    "mode": "number",
+    "value": "7",
+    "tolerance": "0.000001"
+   },
+   "skills": [
+    {
+     "slug": "linear_equations",
+     "weight": 1.0,
+     "is_primary": true
+    }
+   ]
+  },
+  {
+   "external_key": "math-proto-34",
+   "type": "short_answer",
+   "prompt": "Реши уравнение: 2(x + 3) = 14.",
+   "explanation": "x + 3 = 7 → x = 4.",
+   "difficulty": 1,
+   "language": "ru",
+   "options": null,
+   "answer_spec": {
+    "mode": "number",
+    "value": "4",
+    "tolerance": "0.000001"
+   },
+   "skills": [
+    {
+     "slug": "linear_equations",
+     "weight": 1.0,
+     "is_primary": true
+    }
+   ]
+  },
+  {
+   "external_key": "math-proto-35",
+   "type": "short_answer",
+   "prompt": "Реши уравнение: 5x − 7 = 3x + 5.",
+   "explanation": "5x − 3x = 5 + 7 → 2x = 12 → x = 6.",
+   "difficulty": 2,
+   "language": "ru",
+   "options": null,
+   "answer_spec": {
+    "mode": "number",
+    "value": "6",
+    "tolerance": "0.000001"
+   },
+   "skills": [
+    {
+     "slug": "linear_equations",
+     "weight": 1.0,
+     "is_primary": true
+    }
+   ]
+  },
+  {
+   "external_key": "math-proto-36",
+   "type": "short_answer",
+   "prompt": "Реши уравнение: x/4 + 2 = 5.",
+   "explanation": "x/4 = 3 → x = 12.",
+   "difficulty": 1,
+   "language": "ru",
+   "options": null,
+   "answer_spec": {
+    "mode": "number",
+    "value": "12",
+    "tolerance": "0.000001"
+   },
+   "skills": [
+    {
+     "slug": "linear_equations",
+     "weight": 1.0,
+     "is_primary": true
+    }
+   ]
+  },
+  {
+   "external_key": "math-proto-37",
+   "type": "short_answer",
+   "prompt": "Реши уравнение: 4 − 2(3 − x) = 10.",
+   "explanation": "4 − 6 + 2x = 10 → 2x = 12 → x = 6.",
+   "difficulty": 3,
+   "language": "ru",
+   "options": null,
+   "answer_spec": {
+    "mode": "number",
+    "value": "6",
+    "tolerance": "0.000001"
+   },
+   "skills": [
+    {
+     "slug": "linear_equations",
+     "weight": 1.0,
+     "is_primary": true
+    }
+   ]
+  },
+  {
+   "external_key": "math-proto-38",
+   "type": "short_answer",
+   "prompt": "Сумма трёх последовательных целых чисел равна 72. Найди меньшее из них.",
+   "explanation": "x + (x + 1) + (x + 2) = 72 → 3x + 3 = 72 → x = 23.",
+   "difficulty": 3,
+   "language": "ru",
+   "options": null,
+   "answer_spec": {
+    "mode": "number",
+    "value": "23",
+    "tolerance": "0.000001"
+   },
+   "skills": [
+    {
+     "slug": "equation_from_context",
+     "weight": 1.0,
+     "is_primary": true
+    }
+   ]
+  },
+  {
+   "external_key": "math-proto-39",
+   "type": "short_answer",
+   "prompt": "При каком значении a уравнение 2x + a = 5x − 7 имеет корень x = 3?",
+   "explanation": "6 + a = 15 − 7 → 6 + a = 8 → a = 2.",
+   "difficulty": 3,
+   "language": "ru",
+   "options": null,
+   "answer_spec": {
+    "mode": "number",
+    "value": "2",
+    "tolerance": "0.000001"
+   },
+   "skills": [
+    {
+     "slug": "equation_from_context",
+     "weight": 1.0,
+     "is_primary": true
+    }
+   ]
+  },
+  {
+   "external_key": "math-proto-40",
+   "type": "short_answer",
+   "prompt": "Реши систему: x + y = 7, x − y = 1. Найди x.",
+   "explanation": "Складываем: 2x = 8 → x = 4, тогда y = 3.",
+   "difficulty": 2,
+   "language": "ru",
+   "options": null,
+   "answer_spec": {
+    "mode": "number",
+    "value": "4",
+    "tolerance": "0.000001"
+   },
+   "skills": [
+    {
+     "slug": "systems_linear",
+     "weight": 1.0,
+     "is_primary": true
+    }
+   ]
+  },
+  {
+   "external_key": "math-proto-41",
+   "type": "short_answer",
+   "prompt": "В системе 2x + 3y = 12 известно, что x = 3. Найди y.",
+   "explanation": "6 + 3y = 12 → 3y = 6 → y = 2.",
+   "difficulty": 2,
+   "language": "ru",
+   "options": null,
+   "answer_spec": {
+    "mode": "number",
+    "value": "2",
+    "tolerance": "0.000001"
+   },
+   "skills": [
+    {
+     "slug": "systems_linear",
+     "weight": 1.0,
+     "is_primary": true
+    }
+   ]
+  },
+  {
+   "external_key": "math-proto-42",
+   "type": "short_answer",
+   "prompt": "Реши систему: 3x + y = 11, x + 2y = 7. Найди y.",
+   "explanation": "x + 2(11 − 3x) = 7 → x + 22 − 6x = 7 → 5x = 15 → x = 3, y = 11 − 9 = 2.",
+   "difficulty": 3,
+   "language": "ru",
+   "options": null,
+   "answer_spec": {
+    "mode": "number",
+    "value": "2",
+    "tolerance": "0.000001"
+   },
+   "skills": [
+    {
+     "slug": "systems_linear",
+     "weight": 1.0,
+     "is_primary": true
+    }
+   ]
+  },
+  {
+   "external_key": "math-proto-43",
+   "type": "short_answer",
+   "prompt": "Сумма двух чисел равна 15, а их разность равна 7. Найди большее число.",
+   "explanation": "2x = 22 → x = 11, y = 4.",
+   "difficulty": 2,
+   "language": "ru",
+   "options": null,
+   "answer_spec": {
+    "mode": "number",
+    "value": "11",
+    "tolerance": "0.000001"
+   },
+   "skills": [
+    {
+     "slug": "systems_linear",
+     "weight": 1.0,
+     "is_primary": true
+    }
+   ]
+  },
+  {
+   "external_key": "math-proto-44",
+   "type": "short_answer",
+   "prompt": "Реши систему: 2x + y = 5, x² + y = 4. Найди x.",
+   "explanation": "y = 5 − 2x → x² + 5 − 2x = 4 → x² − 2x + 1 = 0 → (x − 1)² = 0 → x = 1.",
+   "difficulty": 4,
+   "language": "ru",
+   "options": null,
+   "answer_spec": {
+    "mode": "number",
+    "value": "1",
+    "tolerance": "0.000001"
+   },
+   "skills": [
+    {
+     "slug": "systems_nonlinear",
+     "weight": 1.0,
+     "is_primary": true
+    }
+   ]
+  },
+  {
+   "external_key": "math-proto-45",
+   "type": "short_answer",
+   "prompt": "Найди меньший корень уравнения x² − 5x + 6 = 0.",
+   "explanation": "D = 25 − 24 = 1, x = (5 ± 1)/2. Корни 3 и 2, меньший — 2.",
+   "difficulty": 2,
+   "language": "ru",
+   "options": null,
+   "answer_spec": {
+    "mode": "number",
+    "value": "2",
+    "tolerance": "0.000001"
+   },
+   "skills": [
+    {
+     "slug": "quadratic_discriminant",
+     "weight": 1.0,
+     "is_primary": true
+    }
+   ]
+  },
+  {
+   "external_key": "math-proto-46",
+   "type": "short_answer",
+   "prompt": "Найди больший корень уравнения 2x² − 7x + 3 = 0.",
+   "explanation": "D = 49 − 24 = 25. x = (7 ± 5)/4. Корни 3 и 0,5. Больший — 3.",
+   "difficulty": 3,
+   "language": "ru",
+   "options": null,
+   "answer_spec": {
+    "mode": "number",
+    "value": "3",
+    "tolerance": "0.000001"
+   },
+   "skills": [
+    {
+     "slug": "quadratic_discriminant",
+     "weight": 1.0,
+     "is_primary": true
+    }
+   ]
+  },
+  {
+   "external_key": "math-proto-47",
+   "type": "short_answer",
+   "prompt": "Реши уравнение (x − 2)² = 3x + 4. Найди больший корень.",
+   "explanation": "x² − 4x + 4 = 3x + 4 → x² − 7x = 0 → x(x − 7) = 0. Корни 0 и 7.",
+   "difficulty": 4,
+   "language": "ru",
+   "options": null,
+   "answer_spec": {
+    "mode": "number",
+    "value": "7",
+    "tolerance": "0.000001"
+   },
+   "skills": [
+    {
+     "slug": "quadratic_discriminant",
+     "weight": 1.0,
+     "is_primary": true
+    }
+   ]
+  },
+  {
+   "external_key": "math-proto-48",
+   "type": "single_choice",
+   "prompt": "Сколько корней имеет уравнение x² + 4x + 5 = 0?",
+   "explanation": "D = 16 − 20 = −4 < 0, корней нет.",
+   "difficulty": 2,
+   "language": "ru",
+   "options": [
+    {
+     "id": "a",
+     "text": "Нет корней"
+    },
+    {
+     "id": "b",
+     "text": "Один корень"
+    },
+    {
+     "id": "c",
+     "text": "Два корня"
+    },
+    {
+     "id": "d",
+     "text": "Бесконечно много"
+    }
+   ],
+   "answer_spec": {
+    "correct_option_id": "a"
+   },
+   "skills": [
+    {
+     "slug": "quadratic_analysis",
+     "weight": 1.0,
+     "is_primary": true
+    }
+   ]
+  },
+  {
+   "external_key": "math-proto-49",
+   "type": "short_answer",
+   "prompt": "Найди произведение корней уравнения x² − 8x + 15 = 0.",
+   "explanation": "Произведение корней равно свободному члену: 15. Корни 3 и 5.",
+   "difficulty": 2,
+   "language": "ru",
+   "options": null,
+   "answer_spec": {
+    "mode": "number",
+    "value": "15",
+    "tolerance": "0.000001"
+   },
+   "skills": [
+    {
+     "slug": "quadratic_vieta",
+     "weight": 1.0,
+     "is_primary": true
+    }
+   ]
+  },
+  {
+   "external_key": "math-proto-50",
+   "type": "short_answer",
+   "prompt": "Площадь прямоугольника 24 см², а его длина на 2 см больше ширины. Найди ширину.",
+   "explanation": "x(x + 2) = 24 → x² + 2x − 24 = 0 → x = 4 (корень −6 не подходит).",
+   "difficulty": 3,
+   "language": "ru",
+   "options": null,
+   "answer_spec": {
+    "mode": "number",
+    "value": "4",
+    "tolerance": "0.000001"
+   },
+   "skills": [
+    {
+     "slug": "quadratic_models",
+     "weight": 1.0,
+     "is_primary": true
+    }
+   ]
+  },
+  {
+   "external_key": "math-proto-51",
+   "type": "short_answer",
+   "prompt": "При каком положительном k уравнение x² − kx + 9 = 0 имеет ровно один корень?",
+   "explanation": "D = k² − 36 = 0 → k = 6 (так как k > 0).",
+   "difficulty": 3,
+   "language": "ru",
+   "options": null,
+   "answer_spec": {
+    "mode": "number",
+    "value": "6",
+    "tolerance": "0.000001"
+   },
+   "skills": [
+    {
+     "slug": "quadratic_analysis",
+     "weight": 1.0,
+     "is_primary": true
+    }
+   ]
+  },
+  {
+   "external_key": "math-proto-52",
+   "type": "short_answer",
+   "prompt": "Дана функция f(x) = 2x − 3. Найди f(5).",
+   "explanation": "2 · 5 − 3 = 7.",
+   "difficulty": 1,
+   "language": "ru",
+   "options": null,
+   "answer_spec": {
+    "mode": "number",
+    "value": "7",
+    "tolerance": "0.000001"
+   },
+   "skills": [
+    {
+     "slug": "function_value",
+     "weight": 1.0,
+     "is_primary": true
+    }
+   ]
+  },
+  {
+   "external_key": "math-proto-53",
+   "type": "short_answer",
+   "prompt": "f(x) = 3x + 2. При каком x значение функции равно −1?",
+   "explanation": "3x = −3 → x = −1.",
+   "difficulty": 1,
+   "language": "ru",
+   "options": null,
+   "answer_spec": {
+    "mode": "number",
+    "value": "-1",
+    "tolerance": "0.000001"
+   },
+   "skills": [
+    {
+     "slug": "function_value",
+     "weight": 1.0,
+     "is_primary": true
+    }
+   ]
+  },
+  {
+   "external_key": "math-proto-54",
+   "type": "short_answer",
+   "prompt": "f(x) = x² − 2x. Найди f(−3).",
+   "explanation": "9 + 6 = 15.",
+   "difficulty": 2,
+   "language": "ru",
+   "options": null,
+   "answer_spec": {
+    "mode": "number",
+    "value": "15",
+    "tolerance": "0.000001"
+   },
+   "skills": [
+    {
+     "slug": "function_value",
+     "weight": 1.0,
+     "is_primary": true
+    }
+   ]
+  },
+  {
+   "external_key": "math-proto-55",
+   "type": "short_answer",
+   "prompt": "График y = kx + b проходит через точки (0; −2) и (2; 4). Найди k.",
+   "explanation": "b = −2. 4 = 2k − 2 → 2k = 6 → k = 3.",
+   "difficulty": 3,
+   "language": "ru",
+   "options": null,
+   "answer_spec": {
+    "mode": "number",
+    "value": "3",
+    "tolerance": "0.000001"
+   },
+   "skills": [
+    {
+     "slug": "function_graph",
+     "weight": 1.0,
+     "is_primary": true
+    }
+   ]
+  },
+  {
+   "external_key": "math-proto-56",
+   "type": "single_choice",
+   "prompt": "Как изменится график функции y = x², если получить y = x² + 3?",
+   "explanation": "Каждая точка графика поднимается на 3 единицы вверх.",
+   "difficulty": 2,
+   "language": "ru",
+   "options": [
+    {
+     "id": "a",
+     "text": "Сдвинется вверх на 3"
+    },
+    {
+     "id": "b",
+     "text": "Сдвинется вниз на 3"
+    },
+    {
+     "id": "c",
+     "text": "Сдвинется вправо на 3"
+    },
+    {
+     "id": "d",
+     "text": "Станет шире"
+    }
+   ],
+   "answer_spec": {
+    "correct_option_id": "a"
+   },
+   "skills": [
+    {
+     "slug": "function_graph",
+     "weight": 1.0,
+     "is_primary": true
+    }
+   ]
+  },
+  {
+   "external_key": "math-proto-57",
+   "type": "single_choice",
+   "prompt": "Стоимость поездки в такси: 150 ₽ за посадку и 20 ₽ за каждый километр. Какая функция задаёт стоимость y поездки длиной x км?",
+   "explanation": "y = 20 · x + 150.",
+   "difficulty": 2,
+   "language": "ru",
+   "options": [
+    {
+     "id": "a",
+     "text": "y = 20x + 150"
+    },
+    {
+     "id": "b",
+     "text": "y = 150x + 20"
+    },
+    {
+     "id": "c",
+     "text": "y = 20(x + 150)"
+    },
+    {
+     "id": "d",
+     "text": "y = 170x"
+    }
+   ],
+   "answer_spec": {
+    "correct_option_id": "a"
+   },
+   "skills": [
+    {
+     "slug": "function_models",
+     "weight": 1.0,
+     "is_primary": true
+    }
+   ]
+  },
+  {
+   "external_key": "math-proto-58",
+   "type": "short_answer",
+   "prompt": "Функция y = x² − 4x + 3. Найди сумму значений x, при которых y = 0.",
+   "explanation": "Корни 1 и 3, их сумма 4.",
+   "difficulty": 3,
+   "language": "ru",
+   "options": null,
+   "answer_spec": {
+    "mode": "number",
+    "value": "4",
+    "tolerance": "0.000001"
+   },
+   "skills": [
+    {
+     "slug": "function_value",
+     "weight": 1.0,
+     "is_primary": true
+    }
+   ]
+  },
+  {
+   "external_key": "math-proto-59",
+   "type": "short_answer",
+   "prompt": "Найди абсциссу вершины параболы y = x² − 6x + 5.",
+   "explanation": "x₀ = 6 / 2 = 3.",
+   "difficulty": 2,
+   "language": "ru",
+   "options": null,
+   "answer_spec": {
+    "mode": "number",
+    "value": "3",
+    "tolerance": "0.000001"
+   },
+   "skills": [
+    {
+     "slug": "parabola_vertex",
+     "weight": 1.0,
+     "is_primary": true
+    }
+   ]
+  },
+  {
+   "external_key": "math-proto-60",
+   "type": "short_answer",
+   "prompt": "Найди ординату вершины параболы y = x² − 4x + 7.",
+   "explanation": "x₀ = 2, y₀ = 4 − 8 + 7 = 3.",
+   "difficulty": 3,
+   "language": "ru",
+   "options": null,
+   "answer_spec": {
+    "mode": "number",
+    "value": "3",
+    "tolerance": "0.000001"
+   },
+   "skills": [
+    {
+     "slug": "parabola_vertex",
+     "weight": 1.0,
+     "is_primary": true
+    }
+   ]
+  },
+  {
+   "external_key": "math-proto-61",
+   "type": "short_answer",
+   "prompt": "Парабола y = x² + 1. При каком положительном x значение y равно 5?",
+   "explanation": "x² = 4 → x = 2 (положительный корень).",
+   "difficulty": 2,
+   "language": "ru",
+   "options": null,
+   "answer_spec": {
+    "mode": "number",
+    "value": "2",
+    "tolerance": "0.000001"
+   },
+   "skills": [
+    {
+     "slug": "parabola_properties",
+     "weight": 1.0,
+     "is_primary": true
+    }
+   ]
+  },
+  {
+   "external_key": "math-proto-62",
+   "type": "single_choice",
+   "prompt": "Сколько раз график функции y = x² − 2x + 3 пересекает ось x?",
+   "explanation": "D = 4 − 12 = −8 < 0, пересечений нет.",
+   "difficulty": 3,
+   "language": "ru",
+   "options": [
+    {
+     "id": "a",
+     "text": "0"
+    },
+    {
+     "id": "b",
+     "text": "1"
+    },
+    {
+     "id": "c",
+     "text": "2"
+    },
+    {
+     "id": "d",
+     "text": "3"
+    }
+   ],
+   "answer_spec": {
+    "correct_option_id": "a"
+   },
+   "skills": [
+    {
+     "slug": "parabola_properties",
+     "weight": 1.0,
+     "is_primary": true
+    }
+   ]
+  },
+  {
+   "external_key": "math-proto-63",
+   "type": "short_answer",
+   "prompt": "Высота мяча над землёй меняется по закону h(t) = 20t − 5t². В какой момент t > 0 мяч упадёт на землю?",
+   "explanation": "20t − 5t² = 0 → 5t(4 − t) = 0 → t = 4.",
+   "difficulty": 3,
+   "language": "ru",
+   "options": null,
+   "answer_spec": {
+    "mode": "number",
+    "value": "4",
+    "tolerance": "0.000001"
+   },
+   "skills": [
+    {
+     "slug": "parabola_properties",
+     "weight": 1.0,
+     "is_primary": true
+    }
+   ]
+  },
+  {
+   "external_key": "math-proto-64",
+   "type": "short_answer",
+   "prompt": "Найди наибольшее значение функции y = −x² + 8x − 12.",
+   "explanation": "x₀ = 4, y₀ = −16 + 32 − 12 = 4.",
+   "difficulty": 4,
+   "language": "ru",
+   "options": null,
+   "answer_spec": {
+    "mode": "number",
+    "value": "4",
+    "tolerance": "0.000001"
+   },
+   "skills": [
+    {
+     "slug": "parabola_vertex",
+     "weight": 1.0,
+     "is_primary": true
+    }
+   ]
+  },
+  {
+   "external_key": "math-proto-65",
+   "type": "short_answer",
+   "prompt": "Катеты прямоугольного треугольника равны 3 и 4. Найди гипотенузу.",
+   "explanation": "c² = 9 + 16 = 25, c = 5.",
+   "difficulty": 1,
+   "language": "ru",
+   "options": null,
+   "answer_spec": {
+    "mode": "number",
+    "value": "5",
+    "tolerance": "0.000001"
+   },
+   "skills": [
+    {
+     "slug": "pythagoras",
+     "weight": 1.0,
+     "is_primary": true
+    }
+   ]
+  },
+  {
+   "external_key": "math-proto-66",
+   "type": "short_answer",
+   "prompt": "Гипотенуза равна 13, один катет — 5. Найди другой катет.",
+   "explanation": "b² = 169 − 25 = 144, b = 12.",
+   "difficulty": 1,
+   "language": "ru",
+   "options": null,
+   "answer_spec": {
+    "mode": "number",
+    "value": "12",
+    "tolerance": "0.000001"
+   },
+   "skills": [
+    {
+     "slug": "pythagoras",
+     "weight": 1.0,
+     "is_primary": true
+    }
+   ]
+  },
+  {
+   "external_key": "math-proto-67",
+   "type": "short_answer",
+   "prompt": "Найди площадь прямоугольного треугольника с катетами 6 и 8.",
+   "explanation": "S = 1/2 · 6 · 8 = 24.",
+   "difficulty": 2,
+   "language": "ru",
+   "options": null,
+   "answer_spec": {
+    "mode": "number",
+    "value": "24",
+    "tolerance": "0.000001"
+   },
+   "skills": [
+    {
+     "slug": "right_triangle_area",
+     "weight": 1.0,
+     "is_primary": true
+    }
+   ]
+  },
+  {
+   "external_key": "math-proto-68",
+   "type": "single_choice",
+   "prompt": "Треугольник имеет стороны 5, 12 и 13. Каким он является?",
+   "explanation": "5² + 12² = 25 + 144 = 169 = 13², значит угол между сторонами 5 и 12 прямой.",
+   "difficulty": 2,
+   "language": "ru",
+   "options": [
+    {
+     "id": "a",
+     "text": "Прямоугольным"
+    },
+    {
+     "id": "b",
+     "text": "Равносторонним"
+    },
+    {
+     "id": "c",
+     "text": "Тупоугольным"
+    },
+    {
+     "id": "d",
+     "text": "Равнобедренным"
+    }
+   ],
+   "answer_spec": {
+    "correct_option_id": "a"
+   },
+   "skills": [
+    {
+     "slug": "pythagoras",
+     "weight": 1.0,
+     "is_primary": true
+    }
+   ]
+  },
+  {
+   "external_key": "math-proto-69",
+   "type": "short_answer",
+   "prompt": "Найди гипотенузу прямоугольного треугольника с катетами 6 и 8.",
+   "explanation": "c = √100 = 10.",
+   "difficulty": 2,
+   "language": "ru",
+   "options": null,
+   "answer_spec": {
+    "mode": "number",
+    "value": "10",
+    "tolerance": "0.000001"
+   },
+   "skills": [
+    {
+     "slug": "pythagoras",
+     "weight": 1.0,
+     "is_primary": true
+    }
+   ]
+  },
+  {
+   "external_key": "math-proto-70",
+   "type": "short_answer",
+   "prompt": "Лестница длиной 5 м прислонена к стене. Нижний конец стоит в 3 м от стены. На какой высоте находится верхний конец?",
+   "explanation": "h² = 5² − 3² = 16 → h = 4 м.",
+   "difficulty": 2,
+   "language": "ru",
+   "options": null,
+   "answer_spec": {
+    "mode": "number",
+    "value": "4",
+    "tolerance": "0.000001"
+   },
+   "skills": [
+    {
+     "slug": "pythagoras",
+     "weight": 1.0,
+     "is_primary": true
+    }
+   ]
+  },
+  {
+   "external_key": "math-proto-71",
+   "type": "short_answer",
+   "prompt": "В равнобедренном треугольнике боковая сторона равна 10, основание — 12. Найди высоту, проведённую к основанию.",
+   "explanation": "Половина основания 6. h² = 10² − 6² = 100 − 36 = 64 → h = 8.",
+   "difficulty": 3,
+   "language": "ru",
+   "options": null,
+   "answer_spec": {
+    "mode": "number",
+    "value": "8",
+    "tolerance": "0.000001"
+   },
+   "skills": [
+    {
+     "slug": "pythagoras",
+     "weight": 1.0,
+     "is_primary": true
+    }
+   ]
+  },
+  {
+   "external_key": "math-proto-72",
+   "type": "short_answer",
+   "prompt": "Стороны двух подобных треугольников равны 3 и 6 (соответственные). Найди коэффициент подобия большего к меньшему.",
+   "explanation": "k = 6 : 3 = 2.",
+   "difficulty": 1,
+   "language": "ru",
+   "options": null,
+   "answer_spec": {
+    "mode": "number",
+    "value": "2",
+    "tolerance": "0.000001"
+   },
+   "skills": [
+    {
+     "slug": "similarity_coefficient",
+     "weight": 1.0,
+     "is_primary": true
+    }
+   ]
+  },
+  {
+   "external_key": "math-proto-73",
+   "type": "short_answer",
+   "prompt": "Треугольники подобны, k = 2. Сторона второго треугольника 10. Найди соответствующую сторону первого.",
+   "explanation": "10 : 2 = 5.",
+   "difficulty": 1,
+   "language": "ru",
+   "options": null,
+   "answer_spec": {
+    "mode": "number",
+    "value": "5",
+    "tolerance": "0.000001"
+   },
+   "skills": [
+    {
+     "slug": "similarity_coefficient",
+     "weight": 1.0,
+     "is_primary": true
+    }
+   ]
+  },
+  {
+   "external_key": "math-proto-74",
+   "type": "short_answer",
+   "prompt": "Площади подобных треугольников равны 9 и 36. Найди коэффициент подобия.",
+   "explanation": "S₂/S₁ = 36/9 = 4 = k² → k = 2.",
+   "difficulty": 3,
+   "language": "ru",
+   "options": null,
+   "answer_spec": {
+    "mode": "number",
+    "value": "2",
+    "tolerance": "0.000001"
+   },
+   "skills": [
+    {
+     "slug": "similarity_coefficient",
+     "weight": 1.0,
+     "is_primary": true
+    }
+   ]
+  },
+  {
+   "external_key": "math-proto-75",
+   "type": "short_answer",
+   "prompt": "Параллельные прямые отсекают на одной стороне угла отрезки 4 и 6, на другой — 6 и x. Найди x.",
+   "explanation": "4x = 36 → x = 9.",
+   "difficulty": 2,
+   "language": "ru",
+   "options": null,
+   "answer_spec": {
+    "mode": "number",
+    "value": "9",
+    "tolerance": "0.000001"
+   },
+   "skills": [
+    {
+     "slug": "similarity_problems",
+     "weight": 1.0,
+     "is_primary": true
+    }
+   ]
+  },
+  {
+   "external_key": "math-proto-76",
+   "type": "short_answer",
+   "prompt": "Длина тени от столба 6 м, а от человека ростом 1,8 м — 2 м. Найди высоту столба.",
+   "explanation": "H/6 = 1,8/2 → H = 5,4 м.",
+   "difficulty": 3,
+   "language": "ru",
+   "options": null,
+   "answer_spec": {
+    "mode": "number",
+    "value": "5.4",
+    "tolerance": "0.000001"
+   },
+   "skills": [
+    {
+     "slug": "similarity_problems",
+     "weight": 1.0,
+     "is_primary": true
+    }
+   ]
+  },
+  {
+   "external_key": "math-proto-77",
+   "type": "single_choice",
+   "prompt": "Площади подобных фигур равны 25 и 49. Каково отношение их периметров?",
+   "explanation": "k² = 25/49 → k = 5/7.",
+   "difficulty": 3,
+   "language": "ru",
+   "options": [
+    {
+     "id": "a",
+     "text": "5 : 7"
+    },
+    {
+     "id": "b",
+     "text": "25 : 49"
+    },
+    {
+     "id": "c",
+     "text": "7 : 5"
+    },
+    {
+     "id": "d",
+     "text": "10 : 14"
+    }
+   ],
+   "answer_spec": {
+    "correct_option_id": "a"
+   },
+   "skills": [
+    {
+     "slug": "similarity_coefficient",
+     "weight": 1.0,
+     "is_primary": true
+    }
+   ]
+  },
+  {
+   "external_key": "math-proto-78",
+   "type": "short_answer",
+   "prompt": "Поезд прошёл 240 км за 3 часа. С какой скоростью он ехал?",
+   "explanation": "240 : 3 = 80 км/ч.",
+   "difficulty": 1,
+   "language": "ru",
+   "options": null,
+   "answer_spec": {
+    "mode": "number",
+    "value": "80",
+    "tolerance": "0.000001"
+   },
+   "skills": [
+    {
+     "slug": "motion_work_problems",
+     "weight": 1.0,
+     "is_primary": true
+    }
+   ]
+  },
+  {
+   "external_key": "math-proto-79",
+   "type": "short_answer",
+   "prompt": "В двух ящиках 40 кг яблок, причём в первом в 3 раза больше, чем во втором. Сколько килограммов в первом ящике?",
+   "explanation": "x + 3x = 40 → x = 10, в первом ящике 30 кг.",
+   "difficulty": 2,
+   "language": "ru",
+   "options": null,
+   "answer_spec": {
+    "mode": "number",
+    "value": "30",
+    "tolerance": "0.000001"
+   },
+   "skills": [
+    {
+     "slug": "part_whole_problems",
+     "weight": 1.0,
+     "is_primary": true
+    }
+   ]
+  },
+  {
+   "external_key": "math-proto-80",
+   "type": "short_answer",
+   "prompt": "Один рабочий выполняет работу за 6 часов, другой — за 3 часа. За сколько часов они выполнят её вместе?",
+   "explanation": "1/6 + 1/3 = 1/2 работы в час → 2 часа.",
+   "difficulty": 3,
+   "language": "ru",
+   "options": null,
+   "answer_spec": {
+    "mode": "number",
+    "value": "2",
+    "tolerance": "0.000001"
+   },
+   "skills": [
+    {
+     "slug": "motion_work_problems",
+     "weight": 1.0,
+     "is_primary": true
+    }
+   ]
+  },
+  {
+   "external_key": "math-proto-81",
+   "type": "short_answer",
+   "prompt": "За 3 тетради и 2 ручки заплатили 190 ₽. Ручка на 20 ₽ дороже тетради. Сколько стоит ручка?",
+   "explanation": "3x + 2(x + 20) = 190 → 5x = 150 → x = 30, ручка стоит 50 ₽.",
+   "difficulty": 3,
+   "language": "ru",
+   "options": null,
+   "answer_spec": {
+    "mode": "number",
+    "value": "50",
+    "tolerance": "0.000001"
+   },
+   "skills": [
+    {
+     "slug": "part_whole_problems",
+     "weight": 1.0,
+     "is_primary": true
+    }
+   ]
+  },
+  {
+   "external_key": "math-proto-82",
+   "type": "short_answer",
+   "prompt": "Смешали 2 кг 10%-го раствора и 3 кг 20%-го раствора. Какова концентрация получившейся смеси? Ответ дайте в процентах.",
+   "explanation": "0,1 · 2 + 0,2 · 3 = 0,8 кг вещества. 0,8 : 5 = 0,16 = 16%.",
+   "difficulty": 4,
+   "language": "ru",
+   "options": null,
+   "answer_spec": {
+    "mode": "number",
+    "value": "16",
+    "tolerance": "0.000001"
+   },
+   "skills": [
+    {
+     "slug": "mixture_digit_problems",
+     "weight": 1.0,
+     "is_primary": true
+    }
+   ]
+  },
+  {
+   "external_key": "math-proto-83",
+   "type": "short_answer",
+   "prompt": "Сумма цифр двузначного числа равна 9. Если поменять его цифры местами, число увеличится на 27. Найди исходное число.",
+   "explanation": "a + b = 9; 10b + a = 10a + b + 27 → b − a = 3. Отсюда a = 3, b = 6. Исходное число 36.",
+   "difficulty": 4,
+   "language": "ru",
+   "options": null,
+   "answer_spec": {
+    "mode": "number",
+    "value": "36",
+    "tolerance": "0.000001"
+   },
+   "skills": [
+    {
+     "slug": "mixture_digit_problems",
+     "weight": 1.0,
+     "is_primary": true
+    }
+   ]
+  }
+ ]
+}

@@ -1,0 +1,16 @@
+.git
+.venv
+backend/.venv
+node_modules
+frontend/node_modules
+frontend/dist
+frontend/.vite
+__pycache__
+*.pyc
+.pytest_cache
+*.db
+*.db-*
+*.log
+prototype
+shots
+docs
