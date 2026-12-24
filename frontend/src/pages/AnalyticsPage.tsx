@@ -1,0 +1,259 @@
+import { useEffect, useState } from 'react'
+import { useNavigate } from 'react-router-dom'
+import { api } from '../api'
+import { ActivityChart } from '../charts'
+import { useI18n } from '../i18n'
+import {
+  ACTION_ICONS,
+  ErrorBox,
+  Icon,
+  Loader,
+  PageHead,
+  STATUS_COLORS,
+  apiErrorText,
+  fmtDateTime,
+  fmtPercent,
+  statusLabel,
+  timeAgo,
+} from '../ui'
+import type { AnalyticsOverview, Status } from '../types'
+
+const STATUS_ORDER: Status[] = ['ESTABLISHED', 'DEVELOPING', 'PROVISIONAL', 'UNASSESSED', 'REQUIRES_REASSESSMENT']
+
+export default function AnalyticsPage() {
+  const { t, locale } = useI18n()
+  const navigate = useNavigate()
+  const [data, setData] = useState<AnalyticsOverview | null>(null)
+  const [error, setError] = useState('')
+
+  useEffect(() => {
+    api<AnalyticsOverview>('/analytics/overview')
+      .then(setData)
+      .catch((err) => setError(apiErrorText(err, t as never)))
+  }, [t])
+
+  if (!data) {
+    return (
+      <div className="page">
+        <PageHead eyebrow={t('anEyebrow')} title={t('anTitle')} />
+        {error ? <ErrorBox>{error}</ErrorBox> : <Loader />}
+      </div>
+    )
+  }
+
+  const { observed, estimated } = data
+  const coveragePct = Math.round(estimated.evidence_coverage * 100)
+
+  return (
+    <div className="page">
+      <PageHead eyebrow={t('anEyebrow')} title={t('anTitle')} sub={t('anSub')} />
+
+      {error && <ErrorBox>{error}</ErrorBox>}
+
+      <div className="two-col">
+        <section className="card pad">
+          <div className="card-head">
+            <div>
+              <h2 className="card-title">{t('anObserved')}</h2>
+              <div className="card-sub">{t('anObservedSub')}</div>
+            </div>
+          </div>
+          <div className="stat-grid mt-12">
+            <div className="fact">
+              <span className="fact-label">{t('anAttempts')}</span>
+              <span className="fact-value">{observed.attempts_total}</span>
+              <span className="fact-sub">{t('anCorrectN', { n: observed.correct_total })}</span>
+            </div>
+            <div className="fact">
+              <span className="fact-label">{t('anAccuracy')}</span>
+              <span className="fact-value">{observed.accuracy === null ? '—' : `${Math.round(observed.accuracy * 100)}%`}</span>
+              <span className="fact-sub">{t('statAccuracyCap')}</span>
+            </div>
+            <div className="fact">
+              <span className="fact-label">{t('anActiveDays')}</span>
+              <span className="fact-value">{observed.active_days}</span>
+              <span className="fact-sub">
+                {observed.last_attempt_at ? fmtDateTime(observed.last_attempt_at, locale) : t('noData')}
+              </span>
+            </div>
+          </div>
+        </section>
+
+        <section className="card pad">
+          <div className="card-head">
+            <div>
+              <h2 className="card-title">{t('anEstimated')}</h2>
+              <div className="card-sub">{t('anEstimatedSub')}</div>
+            </div>
+          </div>
+          <div className="mt-12">
+            <div className="rec-row-head">
+              <span className="rec-title">{t('anCoverage')}</span>
+              <span className="rec-meta">
+                {t('anAssessed')}: {estimated.skills_assessed} {t('anOf', { n: estimated.skills_total })} · {coveragePct}%
+              </span>
+            </div>
+            <div className="bar mt-12">
+              <span style={{ width: `${coveragePct}%`, background: 'var(--accent)' }} />
+            </div>
+          </div>
+          <div className="chip-list mt-16">
+            {STATUS_ORDER.map((status) => (
+              <span className="chip km-chip" key={status}>
+                <span className="type-dot" style={{ background: STATUS_COLORS[status] }} />
+                {statusLabel(status, t as never)} <b>{estimated.status_counts[status] || 0}</b>
+              </span>
+            ))}
+          </div>
+          <p className="thinking mt-12">{t('anSeparateNote')}</p>
+          <p className="thinking mt-12">{t('anModel', { model: estimated.model_version })}</p>
+        </section>
+      </div>
+
+      <section className="card pad mt-16">
+        <div className="card-head">
+          <div>
+            <h2 className="card-title">{t('anActivity')}</h2>
+            <div className="card-sub">{t('anActivitySub')}</div>
+          </div>
+        </div>
+        <div className="table-wrap mt-12">
+          <ActivityChart daily={data.activity} locale={locale} />
+        </div>
+      </section>
+
+      <div className="two-col mt-16">
+        <section className="card pad">
+          <div className="card-head">
+            <div>
+              <h2 className="card-title">{t('anTopics')}</h2>
+              <div className="card-sub">{t('anTopicsSub')}</div>
+            </div>
+          </div>
+          <div className="table-wrap mt-12">
+            <table className="data-table">
+              <thead>
+                <tr>
+                  <th>{t('anColTopic')}</th>
+                  <th>{t('anColCoverage')}</th>
+                  <th>{t('anColMastery')}</th>
+                </tr>
+              </thead>
+              <tbody>
+                {data.topics.map((topic) => (
+                  <tr key={topic.id}>
+                    <td>
+                      <b>{topic.title}</b>
+                    </td>
+                    <td>
+                      {topic.skills_assessed} / {topic.skills_total}
+                      <div className="bar mt-12" style={{ minWidth: 70 }}>
+                        <span style={{ width: `${Math.round(topic.coverage * 100)}%`, background: 'var(--blue)' }} />
+                      </div>
+                    </td>
+                    <td>
+                      {topic.avg_mastery === null ? (
+                        <span className="muted">{t('anNoMastery')}</span>
+                      ) : (
+                        <>
+                          <b>{fmtPercent(topic.avg_mastery)}</b>
+                          <div className="bar mt-12" style={{ minWidth: 70 }}>
+                            <span style={{ width: `${Math.round(topic.avg_mastery * 100)}%`, background: 'var(--accent)' }} />
+                          </div>
+                        </>
+                      )}
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        </section>
+
+        <section className="card pad">
+          <div className="card-head">
+            <div>
+              <h2 className="card-title">{t('anAttention')}</h2>
+              <div className="card-sub">{t('anAttentionSub')}</div>
+            </div>
+          </div>
+          {data.needing_attention.length === 0 ? (
+            <div className="mini-empty mt-12">
+              <Icon name="check" size={16} /> {t('anAttentionEmpty')}
+            </div>
+          ) : (
+            <div className="stack mt-12">
+              {data.needing_attention.map((item) => (
+                <div className="rec-row" key={item.skill_id}>
+                  <div className="rec-row-head">
+                    <span className="rec-ico">
+                      <Icon name={ACTION_ICONS[item.action]} size={18} />
+                    </span>
+                    <span className="rec-title">{item.skill_title}</span>
+                    <span className="chip sm">{t(`action_${item.action}` as never)}</span>
+                    <span className="rec-meta">
+                      {item.topic_title} · {fmtPercent(item.mastery)}
+                    </span>
+                  </div>
+                  <div className="rec-reason">{item.explanation_short}</div>
+                  <div className="rec-actions">
+                    <button type="button" className="btn primary sm" onClick={() => navigate(`/learn?skill=${item.skill_id}`)}>
+                      <Icon name="play" size={14} />
+                      {t('accept')}
+                    </button>
+                  </div>
+                </div>
+              ))}
+            </div>
+          )}
+        </section>
+      </div>
+
+      <section className="card pad mt-16">
+        <div className="card-head">
+          <div>
+            <h2 className="card-title">{t('anRecent')}</h2>
+            <div className="card-sub">{t('anRecentSub')}</div>
+          </div>
+        </div>
+        {data.recent_attempts.length === 0 ? (
+          <div className="mini-empty mt-12">
+            <Icon name="info" size={16} /> {t('recentEmpty')}
+          </div>
+        ) : (
+          <div className="table-wrap mt-12">
+            <table className="data-table">
+              <thead>
+                <tr>
+                  <th>{t('anColTime')}</th>
+                  <th>{t('anColQuestion')}</th>
+                  <th>{t('anColSkill')}</th>
+                  <th>{t('anColResult')}</th>
+                </tr>
+              </thead>
+              <tbody>
+                {data.recent_attempts.map((a) => (
+                  <tr key={a.id}>
+                    <td className="cell-time" title={fmtDateTime(a.created_at, locale)}>
+                      {timeAgo(a.created_at, t as never)}
+                    </td>
+                    <td className="cell-prompt">{a.prompt}</td>
+                    <td>{a.skill_title}</td>
+                    <td>
+                      <span className="chip sm" style={{ color: a.is_correct ? 'var(--green)' : 'var(--red)' }}>
+                        <Icon name={a.is_correct ? 'check' : 'x'} size={13} />
+                        {a.is_correct ? t('anCorrect') : t('anWrong')}
+                      </span>
+                      {a.hints_used && <div className="thinking">{t('anHints')}</div>}
+                      {a.solution_seen && <div className="thinking">{t('anSolution')}</div>}
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        )}
+      </section>
+    </div>
+  )
+}

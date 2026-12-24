@@ -145,6 +145,12 @@ def test_vertical_slice_practice_attempt_and_history(client, register):
     first, second = questions
     assert first["type"] == "short_answer"
 
+    # The solution is available on demand; the client marks the next attempt with solution_seen.
+    solution = client.get(f"/api/questions/{first['id']}/solution", headers=headers)
+    assert solution.status_code == 200
+    assert solution.json()["explanation"]
+    assert "answer_spec" not in solution.json()
+
     # Malformed input is rejected and is not recorded as evidence.
     bad = client.post(
         f"/api/questions/{first['id']}/attempts", json={"answer": "abc"}, headers=headers

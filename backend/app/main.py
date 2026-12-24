@@ -17,11 +17,11 @@ from .services.seed import init_seed
 
 
 def _prepare_database() -> None:
-    if not settings.auto_create:
-        return
-    Base.metadata.create_all(bind=engine)
-    with SessionLocal() as db:
-        init_seed(db)
+    if settings.auto_create:
+        Base.metadata.create_all(bind=engine)
+    if settings.auto_create or settings.seed_on_start:
+        with SessionLocal() as db:
+            init_seed(db)
 
 
 @asynccontextmanager

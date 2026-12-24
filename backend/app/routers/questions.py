@@ -81,6 +81,15 @@ def get_question(
     return {"question": serialize_question(question, db, include_answer=question.owner_id == current.id)}
 
 
+@questions_router.get("/{question_id}/solution")
+def get_question_solution(
+    question_id: int, current: User = Depends(get_current_user), db: Session = Depends(get_db)
+):
+    """Explanation and solution steps. The frontend marks the next attempt with solution_seen."""
+    question = get_accessible_question(db, question_id, current)
+    return {"question_id": question.id, "explanation": question.explanation}
+
+
 def _check_skills_access(db: Session, user: User, skills: list[dict]) -> None:
     for mapping in skills:
         try:

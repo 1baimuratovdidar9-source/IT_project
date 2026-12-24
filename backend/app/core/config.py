@@ -22,6 +22,7 @@ class Settings:
     token_ttl_days: int
     auto_create: bool
     seed_demo: bool
+    seed_on_start: bool
     community_url: str
     content_path: Path
 
@@ -38,6 +39,7 @@ def load_settings() -> Settings:
         token_ttl_days=int(os.getenv("AXIOM_TOKEN_TTL_DAYS", "30")),
         auto_create=_bool("AXIOM_AUTO_CREATE", True),
         seed_demo=_bool("AXIOM_SEED_DEMO", True),
+        seed_on_start=_bool("AXIOM_SEED_ON_START", False),
         community_url=os.getenv("AXIOM_COMMUNITY_URL", "").strip(),
         content_path=BASE_DIR / "app" / "content" / "math.json",
     )
