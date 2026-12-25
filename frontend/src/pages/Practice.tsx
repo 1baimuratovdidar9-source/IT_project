@@ -32,12 +32,12 @@ export default function Practice({ queue, skillTitle, source, onExit, onRestart,
 
   if (queue.length === 0) {
     return (
-      <div className="stack">
+      <div className="flex flex-col gap-4">
         <div className="mini-empty">
           <Icon name="info" size={16} /> {t('queueEmptyText')}
         </div>
         <div>
-          <button type="button" className="btn soft" onClick={onExit}>
+          <button type="button" className="btn btn-soft" onClick={onExit}>
             <Icon name="arrowLeft" size={16} />
             {t('backToSkills')}
           </button>
@@ -74,8 +74,8 @@ export default function Practice({ queue, skillTitle, source, onExit, onRestart,
   if (finished) {
     const updates = Object.values(summary.updates)
     return (
-      <div className="stack">
-        <section className="card pad">
+      <div className="flex flex-col gap-4">
+        <section className="card p-5">
           <div className="card-head">
             <div>
               <h2 className="card-title">{t('reviewTitle')}</h2>
@@ -83,7 +83,7 @@ export default function Practice({ queue, skillTitle, source, onExit, onRestart,
             </div>
           </div>
           {error && <ErrorBox>{error}</ErrorBox>}
-          <div className="review-list mt-12">
+          <div className="mt-4 flex flex-col gap-4">
             {queue.map((item, i) => {
               const res = results[i]
               const rawAnswer = answers[i]
@@ -94,44 +94,42 @@ export default function Practice({ queue, skillTitle, source, onExit, onRestart,
                 : ''
               const solution = solutions[i]
               return (
-                <div className="review-item" key={item.id}>
-                  <div className="review-head">
-                    <span className="review-num">{i + 1}</span>
-                    <span className="review-prompt">{item.prompt}</span>
+                <div className="flex flex-col gap-3 rounded-xl border border-border bg-panel-2 p-4" key={item.id}>
+                  <div className="flex flex-wrap items-start gap-2.5">
+                    <span className="grid size-6 shrink-0 place-items-center rounded-lg bg-panel-3 text-xs font-bold text-text-2">{i + 1}</span>
+                    <span className="min-w-0 flex-1 text-sm font-semibold">{item.prompt}</span>
                     <span
-                      className="chip sm"
+                      className="chip chip-sm"
                       style={{ color: res ? (res.validation.is_correct ? 'var(--green)' : 'var(--red)') : undefined }}
                     >
                       <Icon name={res ? (res.validation.is_correct ? 'check' : 'x') : 'info'} size={13} />
                       {res ? (res.validation.is_correct ? t('resultCorrect') : t('resultIncorrect')) : t('noAnswer')}
                     </span>
                   </div>
-                  <div className="review-answers">
+                  <div className="flex flex-col gap-1 text-[13.5px] text-text-2">
                     <div>
-                      <span className="muted">{t('answerLabel')}: </span>
-                      <b>{answerText || t('noAnswer')}</b>
+                      <span className="text-muted">{t('answerLabel')}: </span>
+                      <b className="text-text">{answerText || t('noAnswer')}</b>
                     </div>
                     {res && (
                       <div>
-                        <span className="muted">{t('correctAnswerLabel')}: </span>
-                        <b>{res.correct_answer}</b>
+                        <span className="text-muted">{t('correctAnswerLabel')}: </span>
+                        <b className="text-text">{res.correct_answer}</b>
                       </div>
                     )}
                   </div>
                   {(!res || !res.validation.is_correct) && (
-                    <button
-                      type="button"
-                      className="btn soft sm"
-                      onClick={() => void toggleSolution(i, item.id)}
-                    >
-                      <Icon name="eye" size={15} />
-                      {solutionOpen[i] ? t('close') : t('solutionBtn')}
-                    </button>
+                    <div>
+                      <button type="button" className="btn btn-soft btn-sm" onClick={() => void toggleSolution(i, item.id)}>
+                        <Icon name="eye" size={15} />
+                        {solutionOpen[i] ? t('close') : t('solutionBtn')}
+                      </button>
+                    </div>
                   )}
                   {solutionOpen[i] && solution !== undefined && (
                     <>
                       <div className="solution-box">{solution}</div>
-                      <div className="thinking mt-12">{t('solutionShownNote')}</div>
+                      <div className="thinking">{t('solutionShownNote')}</div>
                     </>
                   )}
                 </div>
@@ -140,27 +138,27 @@ export default function Practice({ queue, skillTitle, source, onExit, onRestart,
           </div>
         </section>
 
-        <div className="result-card">
-          <div className="result-title">
+        <div className="flex flex-col gap-3 rounded-2xl border border-green/30 bg-green/8 p-5">
+          <div className="flex items-center gap-2 font-display text-[17px] font-bold text-green">
             <Icon name="check" size={20} />
             {t('summaryTitle')}
           </div>
-          <div className="muted">{t('summarySub')}</div>
-          <div className="detail-grid">
-            <div className="fact">
-              <span className="fact-label">{t('observedLabel')}</span>
-              <span className="fact-value">
+          <div className="text-[13.5px] text-text-2">{t('summarySub')}</div>
+          <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+            <div className="flex flex-col gap-1 rounded-xl border border-border bg-panel p-4">
+              <span className="text-xs font-medium text-muted">{t('observedLabel')}</span>
+              <span className="font-display text-[26px] leading-none font-extrabold">
                 {summary.correct} / {summary.attempted}
               </span>
-              <span className="fact-sub">
+              <span className="text-xs text-muted">
                 {t('correctN', { n: summary.correct })} · {t('attemptedN', { n: summary.attempted })}
               </span>
             </div>
             {updates.map((state) => (
-              <div className="fact" key={state.skill_id}>
-                <span className="fact-label">{t('estimateLabel')}</span>
-                <span className="fact-value">{fmtPercent(state.mastery)}</span>
-                <span className="fact-sub">
+              <div className="flex flex-col gap-1 rounded-xl border border-border bg-panel p-4" key={state.skill_id}>
+                <span className="text-xs font-medium text-muted">{t('estimateLabel')}</span>
+                <span className="font-display text-[26px] leading-none font-extrabold">{fmtPercent(state.mastery)}</span>
+                <span className="text-xs text-muted">
                   {statusLabel(state.status, t as never)} · {t(`suff_${state.sufficiency}` as never)}
                 </span>
               </div>
@@ -171,14 +169,14 @@ export default function Practice({ queue, skillTitle, source, onExit, onRestart,
             {fmtDecimal(updates[0]?.uncertainty)} · {t('kmModel', { model: updates[0]?.model_version || 'mastery-baseline-v1' })}
           </div>
         </div>
-        <div className="rec-actions">
+        <div className="flex flex-wrap items-center gap-2">
           {onRestart && source === 'verified' && (
-            <button type="button" className="btn primary" onClick={onRestart} disabled={restartBusy}>
+            <button type="button" className="btn btn-primary" onClick={onRestart} disabled={restartBusy}>
               <Icon name="refresh" size={16} />
               {t('continuePractice')}
             </button>
           )}
-          <button type="button" className="btn soft" onClick={onExit}>
+          <button type="button" className="btn btn-soft" onClick={onExit}>
             <Icon name="arrowLeft" size={16} />
             {t('backToSkills')}
           </button>
@@ -237,35 +235,36 @@ export default function Practice({ queue, skillTitle, source, onExit, onRestart,
   }
 
   return (
-    <div className="stack">
-      <div className="practice-head">
+    <div className="flex flex-col gap-4">
+      <div className="flex flex-wrap items-start justify-between gap-3">
         <div>
           <div className="eyebrow">{t('practiceTitle', { skill: skillTitle })}</div>
           <h2 className="card-title">
             {index + 1} / {queue.length}
           </h2>
         </div>
-        <div className="node-actions">
-          {source === 'mine' && <span className="chip sm">{t('mineBadge')}</span>}
+        <div className="flex shrink-0 flex-wrap items-center gap-1.5">
+          {source === 'mine' && <span className="chip chip-sm">{t('mineBadge')}</span>}
           {question.type && (
-            <span className="chip sm">{question.type === 'single_choice' ? t('formTypeChoice') : t('formShort')}</span>
+            <span className="chip chip-sm">{question.type === 'single_choice' ? t('formTypeChoice') : t('formShort')}</span>
           )}
-          <button type="button" className="btn ghost sm" onClick={onExit}>
+          <button type="button" className="btn btn-ghost btn-sm" onClick={onExit}>
             <Icon name="x" size={15} />
             {t('close')}
           </button>
         </div>
       </div>
 
-      <div className="q-nav" aria-label={t('practiceTitle', { skill: skillTitle })}>
+      <div className="flex flex-wrap gap-2" aria-label={t('practiceTitle', { skill: skillTitle })}>
         {queue.map((item, i) => {
           const res = results[i]
-          const stateClass = res ? (res.validation.is_correct ? ' correct' : ' wrong') : ''
+          const state = res ? (res.validation.is_correct ? 'border-green/50 text-green' : 'border-red/50 text-red') : ''
+          const current = i === index ? 'border-accent-text bg-accent-soft text-text' : 'border-border bg-panel-2 text-text-2 hover:border-border-strong hover:text-text'
           return (
             <button
               key={item.id}
               type="button"
-              className={`q-nav-btn${i === index ? ' current' : ''}${stateClass}`}
+              className={`grid size-9 cursor-pointer place-items-center rounded-xl border text-[13px] font-semibold transition ${current} ${state}`}
               onClick={() => goTo(i)}
               aria-label={`${i + 1}`}
             >
@@ -275,11 +274,11 @@ export default function Practice({ queue, skillTitle, source, onExit, onRestart,
         })}
       </div>
 
-      <section className="card pad">
+      <section className="card p-5">
         <div className="prompt-box">{question.prompt}</div>
 
         {question.type === 'single_choice' ? (
-          <div className="opt-list mt-16">
+          <div className="mt-4 flex flex-col gap-2.5">
             {question.options.map((opt) => (
               <button
                 key={opt.id}
@@ -293,7 +292,7 @@ export default function Practice({ queue, skillTitle, source, onExit, onRestart,
             ))}
           </div>
         ) : (
-          <div className="answer-row mt-16">
+          <div className="mt-4">
             <input
               className="input"
               value={text}
@@ -311,26 +310,26 @@ export default function Practice({ queue, skillTitle, source, onExit, onRestart,
         )}
 
         {error && (
-          <div className="mt-12">
+          <div className="mt-3">
             <ErrorBox>{error}</ErrorBox>
           </div>
         )}
 
         {!result && (
-          <div className="rec-actions mt-16">
-            <button type="button" className="btn primary" onClick={() => void submit()} disabled={submitting}>
+          <div className="mt-4 flex flex-wrap items-center gap-2">
+            <button type="button" className="btn btn-primary" onClick={() => void submit()} disabled={submitting}>
               <Icon name="check" size={16} />
               {t('submit')}
             </button>
             {index > 0 && (
-              <button type="button" className="btn soft" onClick={() => goTo(index - 1)}>
+              <button type="button" className="btn btn-soft" onClick={() => goTo(index - 1)}>
                 <Icon name="arrowLeft" size={16} />
                 {t('previousQuestion')}
               </button>
             )}
             <button
               type="button"
-              className="btn soft"
+              className="btn btn-soft"
               onClick={() => (isLast ? setFinished(true) : goTo(index + 1))}
             >
               {isLast ? t('finishTest') : t('nextQuestion')}
@@ -340,22 +339,22 @@ export default function Practice({ queue, skillTitle, source, onExit, onRestart,
         )}
 
         {result && (
-          <div className="stack mt-16">
-            <div className={`result-card ${result.validation.is_correct ? 'good' : 'bad'}`}>
-              <div className={`result-title ${result.validation.is_correct ? 'good' : 'bad'}`}>
+          <div className="mt-4 flex flex-col gap-4">
+            <div className={`flex flex-col gap-3 rounded-2xl border p-4 ${result.validation.is_correct ? 'border-green/30 bg-green/8' : 'border-red/30 bg-red/8'}`}>
+              <div className={`flex items-center gap-2 font-display text-[17px] font-bold ${result.validation.is_correct ? 'text-green' : 'text-red'}`}>
                 <Icon name={result.validation.is_correct ? 'check' : 'x'} size={20} />
                 {result.validation.is_correct ? t('resultCorrect') : t('resultIncorrect')}
               </div>
               {!result.validation.is_correct && (
-                <div>
-                  <span className="muted">{t('correctAnswerLabel')}: </span>
-                  <b>{result.correct_answer}</b>
+                <div className="text-sm text-text-2">
+                  <span className="text-muted">{t('correctAnswerLabel')}: </span>
+                  <b className="text-text">{result.correct_answer}</b>
                 </div>
               )}
               <div>
                 <button
                   type="button"
-                  className="btn soft sm"
+                  className="btn btn-soft btn-sm"
                   onClick={() => void toggleSolution(index, question.id)}
                 >
                   <Icon name="eye" size={15} />
@@ -373,40 +372,40 @@ export default function Practice({ queue, skillTitle, source, onExit, onRestart,
 
             <div>
               <div className="card-sub">{t('stateAfter')}</div>
-              <div className="detail-grid mt-12">
+              <div className="mt-3 grid grid-cols-1 gap-3 sm:grid-cols-2">
                 {result.skill_updates.map((state) => (
-                  <div className="fact" key={state.skill_id}>
-                    <span className="fact-label">{t('estimateLabel')}</span>
-                    <span className="fact-value">{fmtPercent(state.mastery)}</span>
-                    <span className="fact-sub">
-                      <span className="type-dot" style={{ background: STATUS_COLORS[state.status], marginRight: 6 }} />
+                  <div className="flex flex-col gap-1 rounded-xl border border-border bg-panel-2 p-4" key={state.skill_id}>
+                    <span className="text-xs font-medium text-muted">{t('estimateLabel')}</span>
+                    <span className="font-display text-[26px] leading-none font-extrabold">{fmtPercent(state.mastery)}</span>
+                    <span className="flex items-center gap-1.5 text-xs text-muted">
+                      <span className="type-dot" style={{ background: STATUS_COLORS[state.status] }} />
                       {statusLabel(state.status, t as never)}
                     </span>
-                    <span className="fact-sub">
+                    <span className="text-xs text-muted">
                       {t('observedLabel')}: {state.correct_count} / {state.attempts_count}
                     </span>
-                    <span className="fact-sub">
+                    <span className="text-xs text-muted">
                       {t('dataLabel')}: {t(`suff_${state.sufficiency}` as never)} · {t('kmEvidence')} {fmtDecimal(state.evidence_mass)} ·{' '}
                       {t('uncertaintyLabel')} {fmtDecimal(state.uncertainty)}
                     </span>
                   </div>
                 ))}
               </div>
-              <div className="thinking mt-12">
+              <div className="thinking mt-3">
                 {t('estimatesNote')} {t('kmModel', { model: result.skill_updates[0]?.model_version || 'mastery-baseline-v1' })}
               </div>
             </div>
 
-            <div className="rec-actions">
+            <div className="flex flex-wrap items-center gap-2">
               {index > 0 && (
-                <button type="button" className="btn soft" onClick={() => goTo(index - 1)}>
+                <button type="button" className="btn btn-soft" onClick={() => goTo(index - 1)}>
                   <Icon name="arrowLeft" size={16} />
                   {t('previousQuestion')}
                 </button>
               )}
               <button
                 type="button"
-                className="btn primary"
+                className="btn btn-primary"
                 onClick={() => (isLast ? setFinished(true) : goTo(index + 1))}
               >
                 {isLast ? t('finishTest') : t('nextQuestion')}

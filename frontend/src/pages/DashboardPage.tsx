@@ -147,7 +147,7 @@ export default function DashboardPage() {
       <PageHead eyebrow={todayLabel(locale)} title={t('greetingTitle', { name: user?.name || '' })} sub={t('greetingSub')}>
         <button
           type="button"
-          className="btn primary"
+          className="btn btn-primary"
           onClick={() => navigate(firstRecSkill ? `/learn?skill=${firstRecSkill}` : '/learn')}
         >
           <Icon name="play" size={16} />
@@ -158,13 +158,15 @@ export default function DashboardPage() {
       {error && <ErrorBox>{error}</ErrorBox>}
 
       {firstRec ? (
-        <section className="card focus-card">
-          <div className="focus-main">
+        <section className="card flex flex-col items-start gap-5 bg-gradient-to-br from-accent/12 via-panel to-panel p-5 sm:p-6 lg:flex-row lg:items-center lg:justify-between">
+          <div className="min-w-0 flex-1">
             <div className="eyebrow">{t('focusTitle')}</div>
-            <h2 className="focus-title">{firstRec.skill_title}</h2>
-            <p className="focus-reason">{firstRec.explanation.short}</p>
-            <div className="focus-meta">
-              <span className="chip sm">
+            <h2 className="font-display text-[clamp(22px,2.6vw,30px)] leading-tight font-extrabold tracking-[-0.02em]">
+              {firstRec.skill_title}
+            </h2>
+            <p className="mt-2 max-w-2xl text-sm leading-relaxed text-text-2">{firstRec.explanation.short}</p>
+            <div className="mt-3.5 flex flex-wrap items-center gap-2">
+              <span className="chip chip-sm">
                 <Icon name={ACTION_ICONS[firstRec.action]} size={13} />
                 {t(`action_${firstRec.action}` as never)}
               </span>
@@ -177,30 +179,30 @@ export default function DashboardPage() {
               </span>
             </div>
           </div>
-          <div className="focus-side">
-            <div className="focus-score">
+          <div className="flex shrink-0 flex-wrap items-center gap-5 max-[900px]:w-full max-[900px]:justify-between max-[640px]:flex-col max-[640px]:items-start">
+            <div className="flex flex-col items-center gap-1.5">
               <Ring
                 value={firstRec.state.mastery === null ? 0 : Math.round(firstRec.state.mastery * 100)}
                 size={92}
                 stroke={9}
               >
-                <div className="ring-value sm">{fmtPercent(firstRec.state.mastery)}</div>
+                <div className="font-display text-lg font-extrabold">{fmtPercent(firstRec.state.mastery)}</div>
               </Ring>
-              <span className="focus-score-label">{t('estimateLabel')}</span>
+              <span className="text-[10px] tracking-wide text-muted uppercase">{t('estimateLabel')}</span>
             </div>
-            <div className="focus-actions">
-              <button type="button" className="btn primary" onClick={() => startRec(firstRec)}>
+            <div className="flex flex-wrap items-center gap-2">
+              <button type="button" className="btn btn-primary" onClick={() => startRec(firstRec)}>
                 <Icon name="play" size={15} />
                 {t('accept')}
               </button>
-              <button type="button" className="btn ghost sm" onClick={() => void skip(firstRec)}>
+              <button type="button" className="btn btn-ghost btn-sm" onClick={() => void skip(firstRec)}>
                 {t('skip')}
               </button>
             </div>
           </div>
         </section>
       ) : (
-        <section className="card pad focus-empty">
+        <section className="card flex flex-wrap items-center justify-between gap-4 p-5">
           <div>
             <div className="eyebrow">{t('focusTitle')}</div>
             <div className="card-sub">{t('focusEmpty')}</div>
@@ -209,51 +211,53 @@ export default function DashboardPage() {
         </section>
       )}
 
-      <div className="stat-grid">
-        <section className="card stat-card stat-score">
-          <div className="stat-main">
-            <div className="stat-label">{t('statCoverage')}</div>
-            <div className="stat-value">
+      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
+        <section className="card flex flex-col items-start justify-between gap-5 p-5 sm:col-span-2 lg:col-span-3 lg:flex-row lg:items-center">
+          <div>
+            <div className="text-[12.5px] font-medium text-muted">{t('statCoverage')}</div>
+            <div className="mt-1 font-display text-[36px] leading-none font-extrabold tracking-[-0.03em]">
               {estimated.skills_assessed}
-              <span className="stat-of"> / {estimated.skills_total}</span>
+              <span className="text-base font-semibold text-muted"> / {estimated.skills_total}</span>
             </div>
-            <div className="stat-caption">{t('statCoverageCap')}</div>
+            <div className="mt-2 text-xs leading-relaxed text-muted">{t('statCoverageCap')}</div>
           </div>
           <Ring value={coveragePct} size={110} stroke={10}>
-            <div className="ring-value sm">{coveragePct}%</div>
-            <div className="ring-label">{t('anCoverage')}</div>
+            <div className="font-display text-lg font-extrabold">{coveragePct}%</div>
+            <div className="text-[10px] tracking-wide text-muted uppercase">{t('anCoverage')}</div>
           </Ring>
         </section>
 
-        <section className="card stat-card">
-          <div className="stat-label">{t('statAccuracy')}</div>
-          <div className="stat-value">{accuracyPct === null ? '—' : `${accuracyPct}%`}</div>
-          <div className="stat-row">
+        <section className="card flex flex-col gap-2 p-5">
+          <div className="text-[12.5px] font-medium text-muted">{t('statAccuracy')}</div>
+          <div className="font-display text-[34px] leading-none font-extrabold tracking-[-0.03em]">
+            {accuracyPct === null ? '—' : `${accuracyPct}%`}
+          </div>
+          <div className="flex flex-wrap gap-2">
             <span className="chip">{t('anCorrectN', { n: observed.correct_total })}</span>
           </div>
-          <div className="stat-caption">{t('statAccuracyCap')}</div>
+          <div className="text-xs leading-relaxed text-muted">{t('statAccuracyCap')}</div>
         </section>
 
-        <section className="card stat-card">
-          <div className="stat-label">{t('statAttempts')}</div>
-          <div className="stat-value">{observed.attempts_total}</div>
-          <div className="stat-caption">{t('statAttemptsCap', { n: observed.active_days })}</div>
+        <section className="card flex flex-col gap-2 p-5">
+          <div className="text-[12.5px] font-medium text-muted">{t('statAttempts')}</div>
+          <div className="font-display text-[34px] leading-none font-extrabold tracking-[-0.03em]">{observed.attempts_total}</div>
+          <div className="text-xs leading-relaxed text-muted">{t('statAttemptsCap', { n: observed.active_days })}</div>
         </section>
 
-        <section className="card stat-card">
-          <div className="stat-label">{t('statDue')}</div>
-          <div className="stat-value">{plan.reviews.length}</div>
-          <div className="stat-row">
+        <section className="card flex flex-col gap-2 p-5">
+          <div className="text-[12.5px] font-medium text-muted">{t('statDue')}</div>
+          <div className="font-display text-[34px] leading-none font-extrabold tracking-[-0.03em]">{plan.reviews.length}</div>
+          <div className="flex flex-wrap gap-2">
             <span className="chip">{t('goalsN', { n: plan.goals.length })}</span>
           </div>
-          <div className="stat-caption">{t('statDueCap')}</div>
+          <div className="text-xs leading-relaxed text-muted">{t('statDueCap')}</div>
         </section>
       </div>
 
-      <div className="two-col mt-16">
-        <div className="stack">
+      <div className="grid grid-cols-1 items-start gap-4 lg:grid-cols-[minmax(0,1.1fr)_minmax(0,0.9fr)]">
+        <div className="flex min-w-0 flex-col gap-4">
           {(restRecs.length > 0 || skipped) && (
-            <section className="card pad">
+            <section className="card p-5">
               <div className="card-head">
                 <div>
                   <h2 className="card-title">{t('recsTitle')}</h2>
@@ -261,7 +265,7 @@ export default function DashboardPage() {
                 </div>
               </div>
               {skipped && (
-                <div className="hint-box mt-12">
+                <div className="hint-box mt-3">
                   <Icon name="check" size={15} /> {t('skippedNote')}
                 </div>
               )}
@@ -271,11 +275,11 @@ export default function DashboardPage() {
                 ))}
                 {restRecs.length === 0 && <EmptyState icon="check" title={t('noRecsTitle')} text={t('noRecsText')} />}
               </div>
-              <div className="thinking mt-12">{t('estimatesNote')}</div>
+              <div className="thinking mt-3">{t('estimatesNote')}</div>
             </section>
           )}
 
-          <section className="card pad">
+          <section className="card p-5">
             <div className="card-head">
               <div>
                 <h2 className="card-title">{t('recentTitle')}</h2>
@@ -288,16 +292,16 @@ export default function DashboardPage() {
                 <Icon name="info" size={16} /> {t('recentEmpty')}
               </div>
             ) : (
-              <div className="err-mini-list">
+              <div className="mt-3 flex flex-col divide-y divide-border">
                 {overview.recent_attempts.slice(0, 5).map((a) => (
-                  <div className="err-mini" key={a.id}>
-                    <span className="err-mini-top">
+                  <div className="flex flex-col gap-0.5 py-3 first:pt-0 last:pb-0" key={a.id}>
+                    <span className="flex items-center gap-2 text-xs">
                       <span className="type-dot" style={{ background: a.is_correct ? 'var(--green)' : 'var(--red)' }} />
-                      <span className="err-mini-type">{a.is_correct ? t('anCorrect') : t('anWrong')}</span>
-                      <span className="err-mini-time">{timeAgo(a.created_at, t as never)}</span>
+                      <span className="font-semibold">{a.is_correct ? t('anCorrect') : t('anWrong')}</span>
+                      <span className="ml-auto text-muted">{timeAgo(a.created_at, t as never)}</span>
                     </span>
-                    <span className="err-mini-prompt">{a.prompt}</span>
-                    <span className="err-mini-topic">{a.skill_title}</span>
+                    <span className="text-[13.5px] text-text">{a.prompt}</span>
+                    <span className="text-xs text-muted">{a.skill_title}</span>
                   </div>
                 ))}
               </div>
@@ -305,25 +309,25 @@ export default function DashboardPage() {
           </section>
         </div>
 
-        <div className="stack">
-          <section className="card tip-card">
-            <div className="tip-head">
-              <span className="tip-ico">
+        <div className="flex min-w-0 flex-col gap-4">
+          <section className="card flex flex-col gap-2 bg-gradient-to-br from-accent/12 via-panel to-panel p-5">
+            <div className="flex items-center gap-2.5">
+              <span className="grid size-9 place-items-center rounded-xl bg-accent-soft text-accent-text">
                 <Icon name={tip.icon} size={19} />
               </span>
-              <span className="eyebrow">{t('tipTitle')}</span>
+              <span className="text-[11px] font-bold tracking-[0.12em] text-accent-text uppercase">{t('tipTitle')}</span>
             </div>
-            <div className="tip-title">{tip.title}</div>
-            <p className="tip-text">{tip.text}</p>
+            <div className="font-display text-lg font-bold">{tip.title}</div>
+            <p className="text-sm leading-relaxed text-text-2">{tip.text}</p>
             <div>
-              <button type="button" className="btn soft sm" onClick={tip.onClick}>
+              <button type="button" className="btn btn-soft btn-sm" onClick={tip.onClick}>
                 {tip.label}
                 <Icon name="arrowRight" size={15} />
               </button>
             </div>
           </section>
 
-          <section className="card pad">
+          <section className="card p-5">
             <div className="card-head">
               <div>
                 <h2 className="card-title">{t('planTitle')}</h2>
@@ -334,22 +338,22 @@ export default function DashboardPage() {
 
             {plan.reviews.length > 0 && (
               <>
-                <div className="rec-meta mt-12">{t('plReviews')}</div>
-                <div className="rec-list mt-12">
+                <div className="rec-meta mt-3">{t('plReviews')}</div>
+                <div className="rec-list mt-0">
                   {plan.reviews.map((review) => (
-                    <div className="rec-row" key={review.skill_id}>
-                      <div className="rec-row-head">
-                        <span className="rec-ico">
+                    <div className="flex flex-col gap-2.5" key={review.skill_id}>
+                      <div className="flex flex-wrap items-center gap-2">
+                        <span className="grid size-9 shrink-0 place-items-center rounded-xl bg-accent-soft text-accent-text">
                           <Icon name="refresh" size={20} />
                         </span>
-                        <span className="rec-title">{review.skill_title}</span>
-                        <span className="chip sm amber">{t('kmDueBadge')}</span>
+                        <span className="font-display text-[15.5px] font-bold">{review.skill_title}</span>
+                        <span className="chip chip-sm chip-amber">{t('kmDueBadge')}</span>
                       </div>
-                      <div className="rec-reason">
+                      <div className="text-sm text-text-2">
                         {review.topic_title} · {t('kmOverdueN', { n: review.overdue_days })}
                       </div>
-                      <div className="rec-actions">
-                        <button type="button" className="btn primary sm" onClick={() => navigate(`/learn?skill=${review.skill_id}`)}>
+                      <div className="flex flex-wrap items-center gap-2">
+                        <button type="button" className="btn btn-primary btn-sm" onClick={() => navigate(`/learn?skill=${review.skill_id}`)}>
                           <Icon name="play" size={15} />
                           {t('plReviewBtn')}
                         </button>
@@ -362,8 +366,8 @@ export default function DashboardPage() {
 
             {plan.goals.length > 0 && (
               <>
-                <div className="rec-meta mt-16">{t('plGoals')}</div>
-                <div className="stack mt-12">
+                <div className="rec-meta mt-4">{t('plGoals')}</div>
+                <div className="mt-2 flex flex-col gap-2">
                   {plan.goals.map((goal) => (
                     <div className="why-factor" key={goal.id}>
                       <span>{goal.title}</span>
@@ -375,13 +379,13 @@ export default function DashboardPage() {
             )}
 
             {plan.reviews.length === 0 && plan.goals.length === 0 && (
-              <div className="mini-empty mt-12">
+              <div className="mini-empty mt-3">
                 <Icon name="check" size={16} /> {t('plReviewsEmpty')}
               </div>
             )}
           </section>
 
-          <section className="card pad">
+          <section className="card p-5">
             <div className="card-head">
               <div>
                 <h2 className="card-title">{t('anActivity')}</h2>
@@ -389,14 +393,14 @@ export default function DashboardPage() {
               </div>
               <span className="chip">{t('attemptsN', { n: observed.attempts_total })}</span>
             </div>
-            <div className="table-wrap mt-12">
+            <div className="mt-3 overflow-x-auto">
               <ActivityChart
                 daily={overview.activity}
                 locale={locale}
                 labels={{ attempts: t('anLegendAttempts'), accuracy: t('anLegendAccuracy'), today: t('anLegendToday') }}
               />
             </div>
-            <div className="thinking mt-12">
+            <div className="thinking mt-3">
               {t('anObserved')}: {t('anCorrectN', { n: observed.correct_total })} · {t('anAccuracy')}{' '}
               {fmtPercent(observed.accuracy)} · {observed.last_attempt_at ? fmtDateTime(observed.last_attempt_at, locale) : '—'}
             </div>

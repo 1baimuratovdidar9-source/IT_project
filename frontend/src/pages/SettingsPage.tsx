@@ -129,22 +129,30 @@ export default function SettingsPage() {
     }
   }
 
+  const card = (title: string, sub: string | null, body: React.ReactNode) => (
+    <section className="card p-5">
+      <div className="card-head">
+        <div>
+          <h2 className="card-title">{title}</h2>
+          {sub && <div className="card-sub">{sub}</div>}
+        </div>
+      </div>
+      {body}
+    </section>
+  )
+
   return (
     <div className="page">
       <PageHead eyebrow={t('setEyebrow')} title={t('setTitle')} sub={t('setSub')} />
 
       {dataError && <ErrorBox>{dataError}</ErrorBox>}
 
-      <div className="two-col">
-        <div className="stack">
-          <section className="card pad">
-            <div className="card-head">
-              <div>
-                <h2 className="card-title">{t('setAccount')}</h2>
-                <div className="card-sub">{t('setAccountSub')}</div>
-              </div>
-            </div>
-            <form className="form mt-12" onSubmit={saveProfile}>
+      <div className="grid grid-cols-1 items-start gap-4 lg:grid-cols-2">
+        <div className="flex min-w-0 flex-col gap-4">
+          {card(
+            t('setAccount'),
+            t('setAccountSub'),
+            <form className="form mt-4" onSubmit={saveProfile}>
               <label className="field">
                 <span>{t('setName')}</span>
                 <input className="input" value={name} onChange={(e) => setName(e.target.value)} maxLength={120} />
@@ -154,22 +162,19 @@ export default function SettingsPage() {
                 <input className="input" value={user.email} disabled />
               </label>
               {profileError && <ErrorBox>{profileError}</ErrorBox>}
-              <div className="settings-actions">
-                <button type="submit" className="btn primary" disabled={profileBusy}>
+              <div>
+                <button type="submit" className="btn btn-primary" disabled={profileBusy}>
                   {profileNote ? t('setSaved') : t('setSave')}
                   {profileNote && <Icon name="check" size={17} />}
                 </button>
               </div>
-            </form>
-          </section>
+            </form>,
+          )}
 
-          <section className="card pad">
-            <div className="card-head">
-              <div>
-                <h2 className="card-title">{t('setPasswordSub')}</h2>
-              </div>
-            </div>
-            <form className="form mt-12" onSubmit={changePassword}>
+          {card(
+            t('setPasswordSub'),
+            null,
+            <form className="form mt-4" onSubmit={changePassword}>
               <label className="field">
                 <span>{t('setCurrentPassword')}</span>
                 <input
@@ -192,179 +197,162 @@ export default function SettingsPage() {
                 />
               </label>
               {passwordError && <ErrorBox>{passwordError}</ErrorBox>}
-              <div className="settings-actions">
-                <button type="submit" className="btn primary" disabled={passwordBusy}>
+              <div className="flex flex-wrap items-center gap-3">
+                <button type="submit" className="btn btn-primary" disabled={passwordBusy}>
                   {t('setPasswordBtn')}
                 </button>
-                {passwordNote && <span className="muted">{passwordNote}</span>}
+                {passwordNote && <span className="text-[13px] text-muted">{passwordNote}</span>}
               </div>
-            </form>
-          </section>
+            </form>,
+          )}
 
-          <section className="card pad">
-            <div className="card-head">
-              <div>
-                <h2 className="card-title">{t('setLanguage')}</h2>
-                <div className="card-sub">{t('setLanguageSub')}</div>
+          {card(
+            t('setLanguage'),
+            t('setLanguageSub'),
+            <>
+              <div className="mt-4 grid gap-2 sm:grid-cols-3" role="group" aria-label={t('setUiLanguage')}>
+                {LANGS.map((item) => (
+                  <button
+                    key={item.code}
+                    type="button"
+                    className={`flex cursor-pointer items-center justify-between gap-2 rounded-xl border px-3.5 py-2.5 text-sm font-medium transition ${
+                      lang === item.code
+                        ? 'border-accent-text bg-accent-soft text-text'
+                        : 'border-border bg-panel-2 text-text-2 hover:border-border-strong hover:text-text'
+                    }`}
+                    aria-pressed={lang === item.code}
+                    onClick={() => void changeUiLanguage(item.code)}
+                  >
+                    <span>{item.label}</span>
+                    {lang === item.code && <Icon name="check" size={15} className="shrink-0 text-accent-text" />}
+                  </button>
+                ))}
               </div>
-            </div>
-            <div className="lang-cards mt-12" role="group" aria-label={t('setUiLanguage')}>
-              {LANGS.map((item) => (
-                <button
-                  key={item.code}
-                  type="button"
-                  className={`lang-card${lang === item.code ? ' active' : ''}`}
-                  aria-pressed={lang === item.code}
-                  onClick={() => void changeUiLanguage(item.code)}
-                >
-                  <span>{item.label}</span>
-                  {lang === item.code && <Icon name="check" size={15} />}
-                </button>
-              ))}
-            </div>
-            <p className="thinking mt-12">{t('setLanguageNote')}</p>
-          </section>
+              <p className="thinking mt-3">{t('setLanguageNote')}</p>
+            </>,
+          )}
         </div>
 
-        <div className="stack">
-          <section className="card pad">
-            <div className="card-head">
-              <div>
-                <h2 className="card-title">{t('setAppearance')}</h2>
-                <div className="card-sub">{t('setAppearanceSub')}</div>
-              </div>
-            </div>
-            <div className="theme-cards mt-12">
-              <button type="button" className={`theme-card${theme === 'light' ? ' active' : ''}`} onClick={() => setTheme('light')}>
-                <span className="theme-preview light">
-                  <i />
-                  <i />
-                  <i />
+        <div className="flex min-w-0 flex-col gap-4">
+          {card(
+            t('setAppearance'),
+            t('setAppearanceSub'),
+            <div className="mt-4 grid grid-cols-2 gap-3">
+              <button
+                type="button"
+                className={`flex cursor-pointer flex-col gap-2 rounded-xl border p-3 text-left transition ${
+                  theme === 'light' ? 'border-accent-text bg-accent-soft' : 'border-border bg-panel-2 hover:border-border-strong'
+                }`}
+                onClick={() => setTheme('light')}
+              >
+                <span className="flex h-16 flex-col justify-end gap-1 rounded-lg border border-black/10 bg-[#f4f5f1] p-2.5">
+                  <i className="block h-1.5 w-3/5 rounded-full bg-black/20" />
+                  <i className="block h-1.5 w-4/5 rounded-full bg-black/12" />
+                  <i className="block h-1.5 w-2/5 rounded-full bg-black/12" />
                 </span>
-                <span className="theme-name">
+                <span className="flex items-center gap-1.5 text-[13px] font-semibold">
                   <Icon name="sun" size={17} /> {t('setLight')}
                 </span>
               </button>
-              <button type="button" className={`theme-card${theme === 'dark' ? ' active' : ''}`} onClick={() => setTheme('dark')}>
-                <span className="theme-preview dark">
-                  <i />
-                  <i />
-                  <i />
+              <button
+                type="button"
+                className={`flex cursor-pointer flex-col gap-2 rounded-xl border p-3 text-left transition ${
+                  theme === 'dark' ? 'border-accent-text bg-accent-soft' : 'border-border bg-panel-2 hover:border-border-strong'
+                }`}
+                onClick={() => setTheme('dark')}
+              >
+                <span className="flex h-16 flex-col justify-end gap-1 rounded-lg border border-white/10 bg-[#0c1118] p-2.5">
+                  <i className="block h-1.5 w-3/5 rounded-full bg-white/25" />
+                  <i className="block h-1.5 w-4/5 rounded-full bg-white/15" />
+                  <i className="block h-1.5 w-2/5 rounded-full bg-white/15" />
                 </span>
-                <span className="theme-name">
+                <span className="flex items-center gap-1.5 text-[13px] font-semibold">
                   <Icon name="moon" size={17} /> {t('setDark')}
                 </span>
               </button>
-            </div>
-          </section>
+            </div>,
+          )}
 
-          <section className="card pad">
-            <div className="card-head">
-              <div>
-                <h2 className="card-title">{t('setPrivacy')}</h2>
-                <div className="card-sub">{t('setPrivacySub')}</div>
+          {card(
+            t('setPrivacy'),
+            t('setPrivacySub'),
+            <>
+              <label className="mt-4 flex cursor-pointer items-start gap-2.5 text-[13.5px] text-text-2">
+                <input
+                  type="checkbox"
+                  className="mt-0.5 size-4 accent-[var(--accent)]"
+                  checked={user.consent_aggregate}
+                  onChange={(e) => void patchPreferences({ consent_aggregate: e.target.checked })}
+                />
+                <span>{t('setConsent')}</span>
+              </label>
+              <p className="thinking mt-3">{t('setConsentNote')}</p>
+
+              <div className="mt-4">
+                <button type="button" className="btn btn-soft" onClick={() => void exportData()}>
+                  <Icon name="download" size={16} />
+                  {t('setExportBtn')}
+                </button>
+                <p className="thinking mt-3">{t('setExportNote')}</p>
               </div>
-            </div>
 
-            <label className="form-row mt-12" style={{ cursor: 'pointer' }}>
-              <input
-                type="checkbox"
-                checked={user.consent_aggregate}
-                onChange={(e) => void patchPreferences({ consent_aggregate: e.target.checked })}
-              />
-              <span>{t('setConsent')}</span>
-            </label>
-            <p className="thinking mt-12">{t('setConsentNote')}</p>
-
-            <div className="mt-16">
-              <button type="button" className="btn soft" onClick={() => void exportData()}>
-                <Icon name="download" size={16} />
-                {t('setExportBtn')}
-              </button>
-              <p className="thinking mt-12">{t('setExportNote')}</p>
-            </div>
-
-            <div className="mt-16">
-              <div className="card-title" style={{ fontSize: 15 }}>
-                {t('setDanger')}
+              <div className="mt-4">
+                <div className="font-display text-[15px] font-bold">{t('setDanger')}</div>
+                <div className="card-sub">{t('setDeleteNote')}</div>
+                <form className="form mt-3" onSubmit={deleteAccount}>
+                  <label className="field">
+                    <span>{t('setDeletePassword')}</span>
+                    <input
+                      className="input"
+                      type="password"
+                      value={deletePassword}
+                      onChange={(e) => setDeletePassword(e.target.value)}
+                      autoComplete="current-password"
+                    />
+                  </label>
+                  {deleteError && <ErrorBox>{deleteError}</ErrorBox>}
+                  <div>
+                    <button type="submit" className="btn btn-soft text-red hover:border-red/40" disabled={deleteBusy}>
+                      <Icon name="trash" size={16} />
+                      {t('setDeleteBtn')}
+                    </button>
+                  </div>
+                </form>
               </div>
-              <div className="card-sub">{t('setDeleteNote')}</div>
-              <form className="form mt-12" onSubmit={deleteAccount}>
-                <label className="field">
-                  <span>{t('setDeletePassword')}</span>
-                  <input
-                    className="input"
-                    type="password"
-                    value={deletePassword}
-                    onChange={(e) => setDeletePassword(e.target.value)}
-                    autoComplete="current-password"
-                  />
-                </label>
-                {deleteError && <ErrorBox>{deleteError}</ErrorBox>}
-                <div>
-                  <button type="submit" className="btn soft" style={{ color: 'var(--red)' }} disabled={deleteBusy}>
-                    <Icon name="trash" size={16} />
-                    {t('setDeleteBtn')}
-                  </button>
-                </div>
-              </form>
-            </div>
-          </section>
+            </>,
+          )}
 
-          <section className="card pad">
-            <div className="card-head">
-              <div>
-                <h2 className="card-title">{t('setCommunity')}</h2>
-                <div className="card-sub">{t('setCommunitySub')}</div>
-              </div>
-            </div>
-            {communityUrl ? (
-              <a className="btn soft mt-12" href={communityUrl} target="_blank" rel="noreferrer noopener">
+          {card(
+            t('setCommunity'),
+            t('setCommunitySub'),
+            communityUrl ? (
+              <a className="btn btn-soft mt-4" href={communityUrl} target="_blank" rel="noreferrer noopener">
                 <Icon name="link" size={16} />
                 {t('setCommunityOpen')}
               </a>
             ) : (
-              <p className="thinking mt-12">{t('setCommunityEmpty')}</p>
-            )}
-          </section>
+              <p className="thinking mt-3">{t('setCommunityEmpty')}</p>
+            ),
+          )}
 
-          <section className="card pad">
-            <div className="card-head">
-              <div>
-                <h2 className="card-title">{t('setIntegrations')}</h2>
-                <div className="card-sub">{t('setIntegrationsSub')}</div>
-              </div>
-            </div>
-            <p className="thinking mt-12">{t('setIntegrationsText')}</p>
-          </section>
+          {card(t('setIntegrations'), t('setIntegrationsSub'), <p className="thinking mt-3">{t('setIntegrationsText')}</p>)}
 
-          <section className="card pad">
-            <div className="card-head">
-              <div>
-                <h2 className="card-title">{t('setNotifications')}</h2>
-                <div className="card-sub">{t('setNotificationsSub')}</div>
-              </div>
-            </div>
-            <p className="thinking mt-12">{t('setNotificationsText')}</p>
-          </section>
+          {card(t('setNotifications'), t('setNotificationsSub'), <p className="thinking mt-3">{t('setNotificationsText')}</p>)}
 
-          <section className="card pad">
-            <div className="card-head">
-              <div>
-                <h2 className="card-title">{t('setSessionSub')}</h2>
-              </div>
-            </div>
+          {card(
+            t('setSessionSub'),
+            null,
             <button
               type="button"
-              className="btn soft mt-12"
+              className="btn btn-soft mt-4"
               onClick={() => {
                 void logout().then(() => navigate('/auth', { replace: true }))
               }}
             >
               <Icon name="logout" size={16} />
               {t('signOut')}
-            </button>
-          </section>
+            </button>,
+          )}
         </div>
       </div>
     </div>

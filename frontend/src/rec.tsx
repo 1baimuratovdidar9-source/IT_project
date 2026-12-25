@@ -35,17 +35,17 @@ export default function RecommendationCard({ rec, onSkip, onAccept, showSkip = t
   }
 
   return (
-    <div className="rec-row">
-      <div className="rec-row-head">
-        <span className="rec-ico">
+    <div className="flex flex-col gap-2.5 text-text">
+      <div className="flex flex-wrap items-center gap-2">
+        <span className="grid size-9 shrink-0 place-items-center rounded-xl bg-accent-soft text-accent-text">
           <Icon name={ACTION_ICONS[rec.action]} size={20} />
         </span>
-        <span className="rec-title">{rec.skill_title}</span>
-        <span className="chip sm">
+        <span className="font-display text-[15.5px] font-bold">{rec.skill_title}</span>
+        <span className="chip chip-sm">
           <Icon name={ACTION_ICONS[rec.action]} size={13} />
           {t(`action_${rec.action}` as never)}
         </span>
-        <span className={`badge`} data-status={rec.state.status}>
+        <span className="badge" data-status={rec.state.status}>
           <span className="badge-dot" style={{ background: statusColor(rec.state.status) }} />
           {statusLabel(rec.state.status, t as never)}
         </span>
@@ -54,18 +54,18 @@ export default function RecommendationCard({ rec, onSkip, onAccept, showSkip = t
         </span>
       </div>
 
-      <div className="rec-reason">{rec.explanation.short}</div>
+      <div className="text-sm leading-relaxed text-text-2">{rec.explanation.short}</div>
 
       {open && (
         <div className="why-panel">
-          <ul className="why-personal">
+          <ul className="flex list-disc flex-col gap-1 pl-4 text-[13px]">
             {rec.explanation.detailed.map((line, i) => (
               <li key={i}>{line}</li>
             ))}
           </ul>
-          <div className="code-line">{t('techFormula', { formula: technical.formula })}</div>
-          <div className="code-line">{t('techScore', { score: technical.score })}</div>
-          <div className="why-grid">
+          <div className="font-mono text-xs text-muted">{t('techFormula', { formula: technical.formula })}</div>
+          <div className="font-mono text-xs text-muted">{t('techScore', { score: technical.score })}</div>
+          <div className="grid gap-2 sm:grid-cols-2">
             <div className="why-factor">
               <span>{t('estimateLabel')}</span>
               <b>{fmtPercent(rec.state.mastery)}</b>
@@ -97,22 +97,22 @@ export default function RecommendationCard({ rec, onSkip, onAccept, showSkip = t
         </div>
       )}
 
-      <div className="rec-actions">
-        <button type="button" className="btn primary sm" onClick={start}>
+      <div className="flex flex-wrap items-center gap-2">
+        <button type="button" className="btn btn-primary btn-sm" onClick={start}>
           <Icon name="play" size={15} />
           {t('accept')}
         </button>
-        <button type="button" className="btn soft sm" onClick={() => setOpen((v) => !v)} aria-expanded={open}>
+        <button type="button" className="btn btn-soft btn-sm" onClick={() => setOpen((v) => !v)} aria-expanded={open}>
           <Icon name="info" size={15} />
           {open ? t('hideWhy') : t('why')}
         </button>
         {showSkip && onSkip && (
-          <button type="button" className="btn ghost sm" onClick={() => void skip()} disabled={busy}>
+          <button type="button" className="btn btn-ghost btn-sm" onClick={() => void skip()} disabled={busy}>
             {t('skip')}
           </button>
         )}
         {typeof factors.mastery_deficit === 'number' && (
-          <span className="rec-meta" style={{ marginLeft: 'auto' }}>
+          <span className="rec-meta ml-auto">
             {t('estimateLabel')}: {fmtPercent(rec.state.mastery)}
           </span>
         )}

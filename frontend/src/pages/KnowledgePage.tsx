@@ -77,10 +77,10 @@ function NodeModal({
           )}
           {error && <ErrorBox>{error}</ErrorBox>}
           <div className="modal-actions">
-            <button type="button" className="btn ghost" onClick={onClose}>
+            <button type="button" className="btn btn-ghost" onClick={onClose}>
               {t('cancel')}
             </button>
-            <button type="submit" className="btn primary" disabled={busy || !title.trim()}>
+            <button type="submit" className="btn btn-primary" disabled={busy || !title.trim()}>
               <Icon name="check" size={16} />
               {t('save')}
             </button>
@@ -309,25 +309,27 @@ export default function KnowledgePage() {
     )
   }
 
+  const actions = 'flex shrink-0 flex-wrap items-center gap-1.5'
+
   const renderSkill = (skill: TreeSkill, editable: boolean) => (
-    <div className="skill-row" key={skill.id}>
-      <div className="skill-main">
-        <div className="skill-title">{skill.title}</div>
-        <div className="skill-sub">
+    <div className="flex flex-wrap items-start justify-between gap-3 rounded-xl border border-border bg-panel-2 px-4 py-3" key={skill.id}>
+      <div className="min-w-0">
+        <div className="text-sm font-semibold">{skill.title}</div>
+        <div className="mt-0.5 text-xs text-muted">
           {t('kmVerifiedQ', { n: skill.verified_questions })}
           {editable ? ` · ${t('kmMineQ', { n: skill.own_questions })}` : ''} ·{' '}
           {t('kmSolvedN', { n: skill.state.attempts_count })}
         </div>
       </div>
-      <div className="skill-side">
+      <div className="flex flex-wrap items-center gap-2">
         <span className="badge">
           <span className="badge-dot" style={{ background: STATUS_COLORS[skill.state.status] }} />
           {statusLabel(skill.state.status, t as never)}
         </span>
-        {skill.state.mastery !== null && <span className="chip sm">{fmtPercent(skill.state.mastery)}</span>}
+        {skill.state.mastery !== null && <span className="chip chip-sm">{fmtPercent(skill.state.mastery)}</span>}
         <button
           type="button"
-          className={`btn sm ${selectedId === skill.id ? 'primary' : 'soft'}`}
+          className={`btn btn-sm ${selectedId === skill.id ? 'btn-primary' : 'btn-soft'}`}
           onClick={() => (selectedId === skill.id ? (setSelectedId(null), setDetail(null)) : openSkill(skill.id))}
         >
           {selectedId === skill.id ? t('kmHideDetails') : t('kmDetails')}
@@ -349,11 +351,11 @@ export default function KnowledgePage() {
   return (
     <div className="page">
       <PageHead eyebrow={t('kmEyebrow')} title={t('kmTitle')} sub={t('kmSub')}>
-        <button type="button" className="btn soft" onClick={() => void recalc()} disabled={recalcBusy}>
+        <button type="button" className="btn btn-soft" onClick={() => void recalc()} disabled={recalcBusy}>
           <Icon name="refresh" size={16} />
           {t('kmRecalc')}
         </button>
-        <button type="button" className="btn primary" onClick={addSubject}>
+        <button type="button" className="btn btn-primary" onClick={addSubject}>
           <Icon name="plus" size={16} />
           {t('kmAddSubject')}
         </button>
@@ -366,12 +368,12 @@ export default function KnowledgePage() {
         </div>
       )}
 
-      <section className="card pad mt-12">
-        <div className="rec-row-head">
-          <span className="rec-title">{t('anStatuses')}</span>
+      <section className="card p-5">
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <span className="font-display text-[15.5px] font-bold">{t('anStatuses')}</span>
           <span className="rec-meta">{t('anColSkills')}: {totalSkills}</span>
         </div>
-        <div className="mt-12">
+        <div className="mt-3">
           <StatusBar
             segments={STATUS_ORDER.map((status) => ({
               key: status,
@@ -381,9 +383,9 @@ export default function KnowledgePage() {
             }))}
           />
         </div>
-        <div className="chip-list mt-12">
+        <div className="mt-3 flex flex-wrap gap-1.5">
           {STATUS_ORDER.map((status) => (
-            <span className="chip km-chip" key={status}>
+            <span className="chip chip-sm" key={status}>
               <span className="type-dot" style={{ background: STATUS_COLORS[status] }} />
               {statusLabel(status, t as never)} <b>{summary[status]}</b>
             </span>
@@ -392,64 +394,64 @@ export default function KnowledgePage() {
       </section>
 
       {selectedId !== null && (
-        <section className="card pad mt-16">
+        <section className="card bg-gradient-to-br from-accent/8 via-panel to-panel p-5">
           {detailLoading && <Loader />}
           {!detailLoading && detail && (
-            <div className="stack">
+            <div className="flex flex-col gap-4">
               <div className="card-head">
-                <div>
-                  <nav className="crumbs eyebrow" aria-label={t('kmTitle')}>
+                <div className="min-w-0">
+                  <nav className="mb-2 flex flex-wrap items-center gap-1.5 text-[11px] font-bold tracking-[0.08em] text-accent-text uppercase" aria-label={t('kmTitle')}>
                     <span>{detail.path.subject.title}</span>
-                    <Icon name="chevronRight" size={12} />
+                    <Icon name="chevronRight" size={12} className="text-muted" />
                     <span>{detail.path.topic.title}</span>
-                    <Icon name="chevronRight" size={12} />
+                    <Icon name="chevronRight" size={12} className="text-muted" />
                     <span>{detail.path.concept.title}</span>
-                    <Icon name="chevronRight" size={12} />
+                    <Icon name="chevronRight" size={12} className="text-muted" />
                     <span>{detail.path.skill_group.title}</span>
                   </nav>
                   <h2 className="card-title">{detail.skill.title}</h2>
                   <div className="card-sub">{detail.skill.description || detail.path.skill_group.title}</div>
                 </div>
-                <div className="node-actions">
+                <div className={actions}>
                   {detail.verified_questions > 0 && (
-                    <button type="button" className="btn primary sm" onClick={() => navigate(`/learn?skill=${detail.skill.id}`)}>
+                    <button type="button" className="btn btn-primary btn-sm" onClick={() => navigate(`/learn?skill=${detail.skill.id}`)}>
                       <Icon name="play" size={14} />
                       {t('practice')}
                     </button>
                   )}
                   {detail.own_questions > 0 && (
-                    <button type="button" className="btn soft sm" onClick={() => navigate(`/learn?skill=${detail.skill.id}&source=mine`)}>
+                    <button type="button" className="btn btn-soft btn-sm" onClick={() => navigate(`/learn?skill=${detail.skill.id}&source=mine`)}>
                       {t('practiceMine')}
                     </button>
                   )}
                 </div>
               </div>
 
-              <div className="detail-grid">
-                <div className="fact">
-                  <span className="fact-label">{t('kmEstimate')}</span>
-                  <span className="fact-value">{fmtPercent(detail.state.mastery)}</span>
-                  <span className="fact-sub">
-                    <span className="type-dot" style={{ background: STATUS_COLORS[detail.state.status], marginRight: 6 }} />
+              <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4">
+                <div className="flex flex-col gap-1 rounded-xl border border-border bg-panel-2 p-4">
+                  <span className="text-xs font-medium text-muted">{t('kmEstimate')}</span>
+                  <span className="font-display text-[24px] leading-none font-extrabold">{fmtPercent(detail.state.mastery)}</span>
+                  <span className="flex items-center gap-1.5 text-xs text-muted">
+                    <span className="type-dot" style={{ background: STATUS_COLORS[detail.state.status] }} />
                     {statusLabel(detail.state.status, t as never)}
                   </span>
                 </div>
-                <div className="fact">
-                  <span className="fact-label">{t('kmObserved')}</span>
-                  <span className="fact-value">
+                <div className="flex flex-col gap-1 rounded-xl border border-border bg-panel-2 p-4">
+                  <span className="text-xs font-medium text-muted">{t('kmObserved')}</span>
+                  <span className="font-display text-[24px] leading-none font-extrabold">
                     {detail.state.correct_count} / {detail.state.attempts_count}
                   </span>
-                  <span className="fact-sub">{t('attemptsN', { n: detail.state.attempts_count })}</span>
+                  <span className="text-xs text-muted">{t('attemptsN', { n: detail.state.attempts_count })}</span>
                 </div>
-                <div className="fact">
-                  <span className="fact-label">{t('kmEvidence')}</span>
-                  <span className="fact-value">{fmtDecimal(detail.state.evidence_mass)}</span>
-                  <span className="fact-sub">{t(`suff_${detail.state.sufficiency}` as never)}</span>
+                <div className="flex flex-col gap-1 rounded-xl border border-border bg-panel-2 p-4">
+                  <span className="text-xs font-medium text-muted">{t('kmEvidence')}</span>
+                  <span className="font-display text-[24px] leading-none font-extrabold">{fmtDecimal(detail.state.evidence_mass)}</span>
+                  <span className="text-xs text-muted">{t(`suff_${detail.state.sufficiency}` as never)}</span>
                 </div>
-                <div className="fact">
-                  <span className="fact-label">{t('kmUncertainty')}</span>
-                  <span className="fact-value">{fmtDecimal(detail.state.uncertainty)}</span>
-                  <span className="fact-sub">{t('kmModel', { model: detail.state.model_version })}</span>
+                <div className="flex flex-col gap-1 rounded-xl border border-border bg-panel-2 p-4">
+                  <span className="text-xs font-medium text-muted">{t('kmUncertainty')}</span>
+                  <span className="font-display text-[24px] leading-none font-extrabold">{fmtDecimal(detail.state.uncertainty)}</span>
+                  <span className="text-xs text-muted">{t('kmModel', { model: detail.state.model_version })}</span>
                 </div>
               </div>
 
@@ -475,17 +477,17 @@ export default function KnowledgePage() {
                 {detail.prerequisites.length === 0 ? (
                   <>
                     <div className="rec-meta">{t('kmPrereq')}</div>
-                    <div className="thinking mt-12">{t('kmNoPrereq')}</div>
+                    <div className="thinking mt-3">{t('kmNoPrereq')}</div>
                   </>
                 ) : (
-                  <div className="rel-map">
-                    <div className="rel-col">
+                  <div className="flex flex-col items-stretch gap-3 sm:flex-row sm:items-center">
+                    <div className="flex min-w-0 flex-1 flex-col gap-2">
                       <div className="rec-meta">{t('kmPrereq')}</div>
                       {detail.prerequisites.map((rel) => (
                         <button
                           key={`${rel.skill_id}-${rel.type}`}
                           type="button"
-                          className="rel-node rel-prereq"
+                          className="inline-flex cursor-pointer items-center gap-1.5 self-start rounded-xl border border-border bg-panel-2 px-3 py-2 text-left text-[13px] font-semibold text-text-2 transition hover:border-accent-text hover:text-text"
                           onClick={() => openSkill(rel.skill_id)}
                         >
                           <Icon name="link" size={14} />
@@ -493,13 +495,15 @@ export default function KnowledgePage() {
                         </button>
                       ))}
                     </div>
-                    <div className="rel-connector" aria-hidden="true">
-                      <span />
+                    <div className="hidden shrink-0 flex-col items-center gap-1 text-muted sm:flex" aria-hidden="true">
+                      <span className="h-px w-10 bg-border-strong" />
                       <Icon name="arrowRight" size={16} />
                     </div>
-                    <div className="rel-col rel-col-current">
+                    <div className="flex min-w-0 flex-1 flex-col gap-2">
                       <div className="rec-meta">{t('kmRelMap')}</div>
-                      <div className="rel-node rel-current">{detail.skill.title}</div>
+                      <div className="self-start rounded-xl border border-accent-text bg-accent-soft px-3 py-2 text-[13px] font-semibold text-accent-text">
+                        {detail.skill.title}
+                      </div>
                     </div>
                   </div>
                 )}
@@ -508,11 +512,11 @@ export default function KnowledgePage() {
               {detail.questions.length > 0 && (
                 <div>
                   <div className="rec-meta">{t('kmQuestionsTitle')}</div>
-                  <div className="stack mt-12">
+                  <div className="mt-2 flex flex-col gap-2">
                     {detail.questions.map((question) => (
                       <div className="why-factor" key={question.id}>
-                        <span style={{ flex: 1, textAlign: 'left' }}>{question.prompt}</span>
-                        <b>
+                        <span className="flex-1 text-left">{question.prompt}</span>
+                        <b className="shrink-0">
                           {t('difficultyN', { n: question.difficulty })} ·{' '}
                           {question.status === 'verified' ? t('verifiedBadge') : t('mineBadge')}
                         </b>
@@ -526,9 +530,9 @@ export default function KnowledgePage() {
         </section>
       )}
 
-      <div className="stack mt-16">
+      <div className="flex flex-col gap-4">
         {tree.subjects.map((subject) => (
-          <section className="card pad" key={subject.id}>
+          <section className="card p-5" key={subject.id}>
             <div className="card-head">
               <div>
                 <div className="eyebrow">{subject.is_builtin ? t('kmTitle') : t('kmOwnBadge')}</div>
@@ -536,8 +540,8 @@ export default function KnowledgePage() {
                 <div className="card-sub">{subject.description}</div>
               </div>
               {subject.editable && (
-                <div className="node-actions">
-                  <button type="button" className="btn soft sm" onClick={() => addTopic(subject)}>
+                <div className={actions}>
+                  <button type="button" className="btn btn-soft btn-sm" onClick={() => addTopic(subject)}>
                     <Icon name="plus" size={14} />
                     {t('kmAddTopic')}
                   </button>
@@ -551,95 +555,98 @@ export default function KnowledgePage() {
               )}
             </div>
 
-            {subject.topics.length === 0 && <div className="mini-empty mt-12">{t('kmNoSkills')}</div>}
+            {subject.topics.length === 0 && <div className="mini-empty mt-3">{t('kmNoSkills')}</div>}
 
-            <div className="stack mt-12">
+            <div className="mt-4 flex flex-col gap-3">
               {subject.topics.map((topic) => {
                 const isOpen = openTopics.has(topic.id)
                 const stats = topicStats(topic)
                 return (
-                <div className="tree-topic" key={topic.id}>
-                  <div className="tree-topic-head">
-                    <button
-                      type="button"
-                      className="tree-topic-toggle"
-                      aria-expanded={isOpen}
-                      onClick={() => toggleTopic(topic.id)}
-                    >
-                      <span className="tree-topic-toggle-main">
-                        <span className="tree-topic-title">{topic.title}</span>
-                        {topic.description && <span className="tree-topic-desc">{topic.description}</span>}
-                        <span className="skill-sub km-topic-stats">
-                          <span>{t('kmSolvedN', { n: stats.solved })}</span>
-                          <span>{stats.avg === null ? t('kmAvgNoData') : t('kmAvgProgress', { pct: fmtPercent(stats.avg) })}</span>
-                          <span>{t('topicSkillCount', { n: stats.count })}</span>
+                  <div className="overflow-hidden rounded-xl border border-border bg-panel-2" key={topic.id}>
+                    <div className="flex flex-wrap items-start justify-between gap-3 p-4">
+                      <button
+                        type="button"
+                        className="flex min-w-0 flex-1 cursor-pointer items-start justify-between gap-3 text-left"
+                        aria-expanded={isOpen}
+                        onClick={() => toggleTopic(topic.id)}
+                      >
+                        <span className="flex min-w-0 flex-col gap-1">
+                          <span className="font-display text-[15px] font-bold">{topic.title}</span>
+                          {topic.description && <span className="text-[13px] leading-relaxed text-text-2">{topic.description}</span>}
+                          <span className="flex flex-wrap gap-x-3 gap-y-1 text-xs text-muted">
+                            <span>{t('kmSolvedN', { n: stats.solved })}</span>
+                            <span>{stats.avg === null ? t('kmAvgNoData') : t('kmAvgProgress', { pct: fmtPercent(stats.avg) })}</span>
+                            <span>{t('topicSkillCount', { n: stats.count })}</span>
+                          </span>
                         </span>
-                      </span>
-                      <span className="tree-topic-toggle-icon">
-                        <Icon name={isOpen ? 'chevronDown' : 'chevronRight'} size={16} />
-                      </span>
-                    </button>
-                    {subject.editable && (
-                      <div className="node-actions" style={{ marginLeft: 'auto' }}>
-                        <button type="button" className="btn soft sm" onClick={() => addConcept(topic.id)}>
-                          <Icon name="plus" size={13} />
-                          {t('kmAddConcept')}
-                        </button>
-                        <button type="button" className="icon-btn" onClick={() => askRename('topic', topic.id, topic.title)} title={t('kmRename')} aria-label={t('kmRename')}>
-                          <Icon name="edit" size={15} />
-                        </button>
-                        <button type="button" className="icon-btn" onClick={() => void askDelete('topic', topic.id, topic.title)} title={t('kmDelete')} aria-label={t('kmDelete')}>
-                          <Icon name="trash" size={15} />
-                        </button>
-                      </div>
-                    )}
-                  </div>
+                        <span className="mt-0.5 shrink-0 text-muted">
+                          <Icon name={isOpen ? 'chevronDown' : 'chevronRight'} size={16} />
+                        </span>
+                      </button>
+                      {subject.editable && (
+                        <div className="ml-auto flex shrink-0 flex-wrap items-center gap-1.5">
+                          <button type="button" className="btn btn-soft btn-sm" onClick={() => addConcept(topic.id)}>
+                            <Icon name="plus" size={13} />
+                            {t('kmAddConcept')}
+                          </button>
+                          <button type="button" className="icon-btn" onClick={() => askRename('topic', topic.id, topic.title)} title={t('kmRename')} aria-label={t('kmRename')}>
+                            <Icon name="edit" size={15} />
+                          </button>
+                          <button type="button" className="icon-btn" onClick={() => void askDelete('topic', topic.id, topic.title)} title={t('kmDelete')} aria-label={t('kmDelete')}>
+                            <Icon name="trash" size={15} />
+                          </button>
+                        </div>
+                      )}
+                    </div>
 
-                  {isOpen && topic.concepts.map((concept) => (
-                    <div className="tree-concept" key={concept.id}>
-                      <div className="tree-topic-head">
-                        <span className="tree-concept-title">{concept.title}</span>
-                        {subject.editable && (
-                          <div className="node-actions">
-                            <button type="button" className="btn ghost sm" onClick={() => addGroup(concept.id)}>
-                              <Icon name="plus" size={13} />
-                              {t('kmAddGroup')}
-                            </button>
-                            <button type="button" className="icon-btn" onClick={() => askRename('concept', concept.id, concept.title)} title={t('kmRename')} aria-label={t('kmRename')}>
-                              <Icon name="edit" size={14} />
-                            </button>
-                            <button type="button" className="icon-btn" onClick={() => void askDelete('concept', concept.id, concept.title)} title={t('kmDelete')} aria-label={t('kmDelete')}>
-                              <Icon name="trash" size={14} />
-                            </button>
-                          </div>
-                        )}
-                      </div>
-
-                      {concept.skill_groups.map((group) => (
-                        <div key={group.id}>
-                          <div className="tree-topic-head">
-                            <span className="tree-group-title">{group.title}</span>
+                    {isOpen &&
+                      topic.concepts.map((concept) => (
+                        <div className="border-t border-border bg-panel px-4 py-4" key={concept.id}>
+                          <div className="flex flex-wrap items-center justify-between gap-2">
+                            <span className="text-[12px] font-bold tracking-[0.08em] text-muted uppercase">{concept.title}</span>
                             {subject.editable && (
-                              <div className="node-actions">
-                                <button type="button" className="btn ghost sm" onClick={() => addSkill(group.id)}>
+                              <div className={actions}>
+                                <button type="button" className="btn btn-ghost btn-sm" onClick={() => addGroup(concept.id)}>
                                   <Icon name="plus" size={13} />
-                                  {t('kmAddSkill')}
+                                  {t('kmAddGroup')}
                                 </button>
-                                <button type="button" className="icon-btn" onClick={() => askRename('group', group.id, group.title)} title={t('kmRename')} aria-label={t('kmRename')}>
+                                <button type="button" className="icon-btn" onClick={() => askRename('concept', concept.id, concept.title)} title={t('kmRename')} aria-label={t('kmRename')}>
                                   <Icon name="edit" size={14} />
                                 </button>
-                                <button type="button" className="icon-btn" onClick={() => void askDelete('group', group.id, group.title)} title={t('kmDelete')} aria-label={t('kmDelete')}>
+                                <button type="button" className="icon-btn" onClick={() => void askDelete('concept', concept.id, concept.title)} title={t('kmDelete')} aria-label={t('kmDelete')}>
                                   <Icon name="trash" size={14} />
                                 </button>
                               </div>
                             )}
                           </div>
-                          {group.skills.map((skill) => renderSkill(skill, subject.editable))}
+
+                          <div className="mt-3 flex flex-col gap-4">
+                            {concept.skill_groups.map((group) => (
+                              <div key={group.id}>
+                                <div className="mb-2 flex flex-wrap items-center justify-between gap-2">
+                                  <span className="text-sm font-semibold">{group.title}</span>
+                                  {subject.editable && (
+                                    <div className={actions}>
+                                      <button type="button" className="btn btn-ghost btn-sm" onClick={() => addSkill(group.id)}>
+                                        <Icon name="plus" size={13} />
+                                        {t('kmAddSkill')}
+                                      </button>
+                                      <button type="button" className="icon-btn" onClick={() => askRename('group', group.id, group.title)} title={t('kmRename')} aria-label={t('kmRename')}>
+                                        <Icon name="edit" size={14} />
+                                      </button>
+                                      <button type="button" className="icon-btn" onClick={() => void askDelete('group', group.id, group.title)} title={t('kmDelete')} aria-label={t('kmDelete')}>
+                                        <Icon name="trash" size={14} />
+                                      </button>
+                                    </div>
+                                  )}
+                                </div>
+                                <div className="flex flex-col gap-2">{group.skills.map((skill) => renderSkill(skill, subject.editable))}</div>
+                              </div>
+                            ))}
+                          </div>
                         </div>
                       ))}
-                    </div>
-                  ))}
-                </div>
+                  </div>
                 )
               })}
             </div>
@@ -647,14 +654,14 @@ export default function KnowledgePage() {
         ))}
       </div>
 
-      <section className="card pad mt-16">
+      <section className="card p-5">
         <div className="card-head">
           <div>
             <h2 className="card-title">{t('kmHowTitle')}</h2>
             <div className="card-sub">{t('kmBuiltinNote')}</div>
           </div>
         </div>
-        <p className="thinking mt-12">{t('kmHowText')}</p>
+        <p className="thinking mt-3">{t('kmHowText')}</p>
       </section>
 
       {modal && (

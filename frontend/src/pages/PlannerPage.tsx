@@ -115,33 +115,33 @@ export default function PlannerPage() {
 
       {error && <ErrorBox>{error}</ErrorBox>}
 
-      <div className="planner-summary">
-        <div className="card pad planner-stat">
-          <span className="planner-stat-ico amber">
+      <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
+        <div className="card flex flex-col gap-2 p-5 max-[640px]:flex-row max-[640px]:items-center max-[640px]:gap-3">
+          <span className="grid size-9 place-items-center rounded-xl bg-amber/12 text-amber">
             <Icon name="refresh" size={18} />
           </span>
-          <span className="planner-stat-val">{plan.reviews.length}</span>
-          <span className="planner-stat-lbl">{t('plReviews')}</span>
+          <span className="font-display text-[26px] leading-none font-extrabold max-[640px]:ml-auto">{plan.reviews.length}</span>
+          <span className="text-[12.5px] text-muted">{t('plReviews')}</span>
         </div>
-        <div className="card pad planner-stat">
-          <span className="planner-stat-ico accent">
+        <div className="card flex flex-col gap-2 p-5 max-[640px]:flex-row max-[640px]:items-center max-[640px]:gap-3">
+          <span className="grid size-9 place-items-center rounded-xl bg-accent-soft text-accent-text">
             <Icon name="sparkles" size={18} />
           </span>
-          <span className="planner-stat-val">{plan.recommendations.length}</span>
-          <span className="planner-stat-lbl">{t('plRecs')}</span>
+          <span className="font-display text-[26px] leading-none font-extrabold max-[640px]:ml-auto">{plan.recommendations.length}</span>
+          <span className="text-[12.5px] text-muted">{t('plRecs')}</span>
         </div>
-        <div className="card pad planner-stat">
-          <span className="planner-stat-ico green">
+        <div className="card flex flex-col gap-2 p-5 max-[640px]:flex-row max-[640px]:items-center max-[640px]:gap-3">
+          <span className="grid size-9 place-items-center rounded-xl bg-green/12 text-green">
             <Icon name="target" size={18} />
           </span>
-          <span className="planner-stat-val">{plan.goals.length}</span>
-          <span className="planner-stat-lbl">{t('plGoals')}</span>
+          <span className="font-display text-[26px] leading-none font-extrabold max-[640px]:ml-auto">{plan.goals.length}</span>
+          <span className="text-[12.5px] text-muted">{t('plGoals')}</span>
         </div>
       </div>
 
-      <div className="two-col">
-        <div className="stack">
-          <section className="card pad">
+      <div className="grid grid-cols-1 items-start gap-4 lg:grid-cols-[minmax(0,1.1fr)_minmax(0,0.9fr)]">
+        <div className="flex min-w-0 flex-col gap-4">
+          <section className="card p-5">
             <div className="card-head">
               <div>
                 <h2 className="card-title">{t('plReviews')}</h2>
@@ -153,36 +153,34 @@ export default function PlannerPage() {
                 <Icon name="check" size={16} /> {t('plReviewsEmpty')}
               </div>
             ) : (
-              <div className="rec-list mt-12">
+              <div className="rec-list">
                 {plan.reviews.map((review) => (
-                  <div className="rec-row" key={review.skill_id}>
-                    <div className="rec-row-head">
-                      <span className="rec-ico">
+                  <div className="flex flex-col gap-2.5" key={review.skill_id}>
+                    <div className="flex flex-wrap items-center gap-2">
+                      <span className="grid size-9 shrink-0 place-items-center rounded-xl bg-accent-soft text-accent-text">
                         <Icon name="refresh" size={20} />
                       </span>
-                      <span className="rec-title">{review.skill_title}</span>
-                      <span className="chip sm amber">{t('kmDueBadge')}</span>
+                      <span className="font-display text-[15.5px] font-bold">{review.skill_title}</span>
+                      <span className="chip chip-sm chip-amber">{t('kmDueBadge')}</span>
                       <span className="rec-meta">
                         {review.topic_title} · {t('kmOverdueN', { n: review.overdue_days })} · {t('kmReviewAt', { date: fmtDate(review.due_at, locale) })}
                       </span>
                     </div>
-                    <div className="rec-actions">
-                      <button type="button" className="btn primary sm" onClick={() => navigate(`/learn?skill=${review.skill_id}`)}>
+                    <div className="flex flex-wrap items-center gap-2">
+                      <button type="button" className="btn btn-primary btn-sm" onClick={() => navigate(`/learn?skill=${review.skill_id}`)}>
                         <Icon name="play" size={15} />
                         {t('plReviewBtn')}
                       </button>
-                      <span className="rec-meta" style={{ alignSelf: 'center' }}>
-                        {t('questionsN', { n: review.question_count })}
-                      </span>
+                      <span className="rec-meta self-center">{t('questionsN', { n: review.question_count })}</span>
                     </div>
                   </div>
                 ))}
               </div>
             )}
-            <div className="thinking mt-12">{t('plReviewNote')}</div>
+            <div className="thinking mt-3">{t('plReviewNote')}</div>
           </section>
 
-          <section className="card pad">
+          <section className="card p-5">
             <div className="card-head">
               <div>
                 <h2 className="card-title">{t('plRecs')}</h2>
@@ -190,11 +188,11 @@ export default function PlannerPage() {
               </div>
             </div>
             {skippedNote && (
-              <div className="hint-box mt-12">
+              <div className="hint-box mt-3">
                 <Icon name="check" size={15} /> {t('skippedNote')}
               </div>
             )}
-            <div className="rec-list mt-12">
+            <div className="rec-list">
               {plan.recommendations.map((rec) => (
                 <RecommendationCard key={rec.skill_id} rec={rec} onSkip={skip} onAccept={accept} />
               ))}
@@ -207,8 +205,8 @@ export default function PlannerPage() {
           </section>
         </div>
 
-        <div className="stack">
-          <section className="card pad">
+        <div className="flex min-w-0 flex-col gap-4">
+          <section className="card p-5">
             <div className="card-head">
               <div>
                 <h2 className="card-title">{t('plGoals')}</h2>
@@ -217,30 +215,30 @@ export default function PlannerPage() {
             </div>
 
             {plan.goals.length === 0 ? (
-              <div className="mini-empty mt-12">
+              <div className="mini-empty mt-3">
                 <Icon name="target" size={16} /> {t('plGoalsEmpty')}
               </div>
             ) : (
-              <div className="stack mt-12">
+              <div className="mt-4 flex flex-col gap-3">
                 {plan.goals.map((goal) => (
-                  <div className="own-question-row goal-row" key={goal.id}>
-                    <div className="own-main">
-                      <div className="own-prompt">{goal.title}</div>
-                      <div className="chip-list goal-chips">
-                        <span className="chip sm">
+                  <div className="flex flex-col gap-3 rounded-xl border border-border bg-panel-2 p-4 min-[600px]:flex-row min-[600px]:items-start min-[600px]:justify-between" key={goal.id}>
+                    <div className="min-w-0">
+                      <div className="text-sm font-semibold">{goal.title}</div>
+                      <div className="mt-2 flex flex-wrap gap-1.5">
+                        <span className="chip chip-sm">
                           <Icon name="knowledge" size={13} />
                           {goal.subject_title || t('plGoalNoSubject')}
                         </span>
                         {goal.target_date && (
-                          <span className="chip sm">
+                          <span className="chip chip-sm">
                             <Icon name="clock" size={13} />
                             {fmtDate(goal.target_date, locale)}
                           </span>
                         )}
                       </div>
                     </div>
-                    <div className="node-actions">
-                      <button type="button" className="btn soft sm" onClick={() => void archiveGoal(goal)}>
+                    <div className="flex shrink-0 items-center gap-1.5">
+                      <button type="button" className="btn btn-soft btn-sm" onClick={() => void archiveGoal(goal)}>
                         {t('plArchive')}
                       </button>
                       <button
@@ -258,7 +256,7 @@ export default function PlannerPage() {
               </div>
             )}
 
-            <form className="form mt-16" onSubmit={addGoal}>
+            <form className="form mt-5" onSubmit={addGoal}>
               <div className="rec-meta">{t('plAddGoal')}</div>
               <label className="field">
                 <span>{t('plGoalTitle')}</span>
@@ -289,14 +287,13 @@ export default function PlannerPage() {
               </div>
               {goalError && <ErrorBox>{goalError}</ErrorBox>}
               <div>
-                <button type="submit" className="btn primary" disabled={goalBusy}>
+                <button type="submit" className="btn btn-primary" disabled={goalBusy}>
                   <Icon name="plus" size={16} />
                   {t('plGoalSave')}
                 </button>
               </div>
             </form>
           </section>
-
         </div>
       </div>
     </div>

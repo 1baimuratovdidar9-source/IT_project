@@ -10,7 +10,7 @@ export function Sparkline({ data, height = 44, color = 'var(--accent)' }: { data
   const area = `${line} L${W - pad} ${H} L${pad} ${H} Z`
   const id = `sp-${values.length}-${Math.round(max * 100)}`
   return (
-    <svg className="spark" viewBox={`0 0 ${W} ${H}`} preserveAspectRatio="none" style={{ height }} aria-hidden="true">
+    <svg className="block w-full" viewBox={`0 0 ${W} ${H}`} preserveAspectRatio="none" style={{ height }} aria-hidden="true">
       <defs>
         <linearGradient id={id} x1="0" y1="0" x2="0" y2="1">
           <stop offset="0%" stopColor={color} stopOpacity="0.28" />
@@ -67,7 +67,7 @@ export function ActivityChart({
   const todayIdx = daily.length - 1
 
   return (
-    <svg className="combo" viewBox={`0 0 ${W} ${H}`} role="img" aria-label="Activity and accuracy by day">
+    <svg className="block h-auto w-full max-[640px]:min-w-[560px]" viewBox={`0 0 ${W} ${H}`} role="img" aria-label="Activity and accuracy by day">
       <defs>
         <linearGradient id="act-bar" x1="0" y1="0" x2="0" y2="1">
           <stop offset="0%" stopColor="var(--blue)" stopOpacity="0.85" />
@@ -94,10 +94,10 @@ export function ActivityChart({
             strokeWidth="1"
             strokeDasharray={tick === 0 ? undefined : '3 5'}
           />
-          <text x={L - 8} y={T + innerH * (1 - tick) + 4} textAnchor="end" className="chart-tick">
+          <text x={L - 8} y={T + innerH * (1 - tick) + 4} textAnchor="end" className="fill-muted text-[10.5px]">
             {Math.round(maxAtt * tick)}
           </text>
-          <text x={W - R + 8} y={T + innerH * (1 - tick) + 4} textAnchor="start" className="chart-tick">
+          <text x={W - R + 8} y={T + innerH * (1 - tick) + 4} textAnchor="start" className="fill-muted text-[10.5px]">
             {Math.round(100 * tick)}%
           </text>
         </g>
@@ -165,7 +165,7 @@ export function ActivityChart({
             x={x(i)}
             y={H - 12}
             textAnchor={i === todayIdx && n > 1 ? 'end' : 'middle'}
-            className={`chart-tick${i === todayIdx && n > 1 ? ' chart-tick-today' : ''}`}
+            className={i === todayIdx && n > 1 ? 'fill-accent-text text-[10.5px] font-bold' : 'fill-muted text-[10.5px]'}
           >
             {i === todayIdx && n > 1 ? dayLabel(d.date) : dayLabel(d.date)}
           </text>

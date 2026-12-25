@@ -57,7 +57,7 @@ function Diagram({ diagram }: { diagram: TheoryDiagram }) {
       for (let v = min; v <= max; v += step) ticks.push(v)
     }
     return (
-      <svg className="theory-diagram" viewBox="0 0 360 150" role="img" aria-label={labelText || diagram.type}>
+      <svg className="block h-auto w-full" viewBox="0 0 360 150" role="img" aria-label={labelText || diagram.type}>
         <line x1="20" y1="100" x2="345" y2="100" stroke={MUTED} strokeWidth="2" />
         <path d="M345 100 l-10 -5 v10 z" fill={MUTED} />
         {ticks.map((v) => (
@@ -81,7 +81,7 @@ function Diagram({ diagram }: { diagram: TheoryDiagram }) {
     const filled = Math.max(0, Math.min(parts, num('filled', 1)))
     const w = 300 / parts
     return (
-      <svg className="theory-diagram" viewBox="0 0 360 140" role="img" aria-label={labelText || diagram.type}>
+      <svg className="block h-auto w-full" viewBox="0 0 360 140" role="img" aria-label={labelText || diagram.type}>
         {Array.from({ length: parts }, (_, i) => (
           <rect
             key={i}
@@ -109,7 +109,7 @@ function Diagram({ diagram }: { diagram: TheoryDiagram }) {
     const x0 = (360 - w) / 2
     const y0 = 30 + (100 - h) / 2
     return (
-      <svg className="theory-diagram" viewBox="0 0 360 160" role="img" aria-label={labelText || diagram.type}>
+      <svg className="block h-auto w-full" viewBox="0 0 360 160" role="img" aria-label={labelText || diagram.type}>
         <rect x={x0} y={y0} width={w} height={h} fill={ACCENT} fillOpacity="0.15" stroke={ACCENT} strokeWidth="2" />
         <text x={180} y="150" textAnchor="middle" fontSize="14" fill={INK}>{labelText}</text>
       </svg>
@@ -125,7 +125,7 @@ function Diagram({ diagram }: { diagram: TheoryDiagram }) {
     const x0 = 60
     const y0 = 125
     return (
-      <svg className="theory-diagram" viewBox="0 0 360 160" role="img" aria-label={labelText || diagram.type}>
+      <svg className="block h-auto w-full" viewBox="0 0 360 160" role="img" aria-label={labelText || diagram.type}>
         <polygon
           points={`${x0},${y0} ${x0 + aw},${y0} ${x0},${y0 - bh}`}
           fill={ACCENT}
@@ -146,7 +146,7 @@ function Diagram({ diagram }: { diagram: TheoryDiagram }) {
     const b = num('b', 4)
     const c = num('c', 5)
     return (
-      <svg className="theory-diagram" viewBox="0 0 360 180" role="img" aria-label={labelText || diagram.type}>
+      <svg className="block h-auto w-full" viewBox="0 0 360 180" role="img" aria-label={labelText || diagram.type}>
         <polygon points="80,70 220,70 250,40 110,40" fill={ACCENT} fillOpacity="0.12" stroke={ACCENT} strokeWidth="2" />
         <rect x="80" y="70" width="140" height="80" fill={ACCENT} fillOpacity="0.2" stroke={ACCENT} strokeWidth="2" />
         <polygon points="220,70 250,40 250,120 220,150" fill={ACCENT} fillOpacity="0.1" stroke={ACCENT} strokeWidth="2" />
@@ -165,7 +165,7 @@ function Diagram({ diagram }: { diagram: TheoryDiagram }) {
     const barW = Math.min(50, slot * 0.6)
     const unit = typeof p.unit === 'string' ? p.unit : ''
     return (
-      <svg className="theory-diagram" viewBox="0 0 360 190" role="img" aria-label={unit || diagram.type}>
+      <svg className="block h-auto w-full" viewBox="0 0 360 190" role="img" aria-label={unit || diagram.type}>
         <line x1="25" y1="150" x2="340" y2="150" stroke={MUTED} strokeWidth="2" />
         {bars.map((bar, i) => {
           const h = (bar.value / maxValue) * 110
@@ -187,7 +187,7 @@ function Diagram({ diagram }: { diagram: TheoryDiagram }) {
     const left = typeof p.left === 'string' ? p.left : ''
     const right = typeof p.right === 'string' ? p.right : ''
     return (
-      <svg className="theory-diagram" viewBox="0 0 360 180" role="img" aria-label={labelText || diagram.type}>
+      <svg className="block h-auto w-full" viewBox="0 0 360 180" role="img" aria-label={labelText || diagram.type}>
         <line x1="180" y1="42" x2="180" y2="140" stroke={MUTED} strokeWidth="3" />
         <path d="M144 156 L180 132 L216 156 Z" fill={ACCENT} fillOpacity="0.22" stroke={ACCENT} strokeWidth="2" />
         <line x1="50" y1="42" x2="310" y2="42" stroke={ACCENT} strokeWidth="4" strokeLinecap="round" />
@@ -213,7 +213,7 @@ function Diagram({ diagram }: { diagram: TheoryDiagram }) {
     const x0 = (360 - side) / 2
     const y0 = 22
     return (
-      <svg className="theory-diagram" viewBox="0 0 360 210" role="img" aria-label={labelText || diagram.type}>
+      <svg className="block h-auto w-full" viewBox="0 0 360 210" role="img" aria-label={labelText || diagram.type}>
         <rect x={x0} y={y0} width={av * unit} height={av * unit} fill={ACCENT} fillOpacity="0.75" />
         <rect x={x0 + av * unit} y={y0} width={bv * unit} height={av * unit} fill={ACCENT} fillOpacity="0.32" />
         <rect x={x0} y={y0 + av * unit} width={av * unit} height={bv * unit} fill={ACCENT} fillOpacity="0.32" />
@@ -242,7 +242,7 @@ function Diagram({ diagram }: { diagram: TheoryDiagram }) {
     const x0 = (360 - (wb + wc)) / 2
     const y0 = 40
     return (
-      <svg className="theory-diagram" viewBox="0 0 360 180" role="img" aria-label={labelText || diagram.type}>
+      <svg className="block h-auto w-full" viewBox="0 0 360 180" role="img" aria-label={labelText || diagram.type}>
         <rect x={x0} y={y0} width={wb} height={h} fill={ACCENT} fillOpacity="0.62" />
         <rect x={x0 + wb} y={y0} width={wc} height={h} fill={ACCENT} fillOpacity="0.24" />
         <rect x={x0} y={y0} width={wb + wc} height={h} fill="none" stroke={INK} strokeWidth="1.6" />
@@ -262,7 +262,7 @@ function Diagram({ diagram }: { diagram: TheoryDiagram }) {
     const right = typeof p.right === 'string' ? p.right : ''
     const distance = typeof p.distance === 'string' ? p.distance : ''
     return (
-      <svg className="theory-diagram" viewBox="0 0 360 170" role="img" aria-label={labelText || diagram.type}>
+      <svg className="block h-auto w-full" viewBox="0 0 360 170" role="img" aria-label={labelText || diagram.type}>
         <line x1="40" y1="86" x2="320" y2="86" stroke={MUTED} strokeWidth="2.5" strokeDasharray="2 6" strokeLinecap="round" />
         <circle cx="40" cy="86" r="7" fill={ACCENT} />
         <circle cx="320" cy="86" r="7" fill={ACCENT} />
@@ -290,7 +290,7 @@ function Diagram({ diagram }: { diagram: TheoryDiagram }) {
     const grid: number[] = []
     for (let v = -size; v <= size; v += 1) grid.push(v)
     return (
-      <svg className="theory-diagram" viewBox="0 0 340 320" role="img" aria-label={diagram.type}>
+      <svg className="block h-auto w-full" viewBox="0 0 340 320" role="img" aria-label={diagram.type}>
         {grid.map((v) => (
           <g key={v}>
             <line x1={mapX(v)} y1={mapY(-size)} x2={mapX(v)} y2={mapY(size)} stroke={GRID} strokeWidth="1" />
@@ -469,7 +469,7 @@ export default function TheoryView({
           ) : null}
         </div>
         <div className="page-head-actions">
-          <button type="button" className="btn soft" onClick={onBack}>
+          <button type="button" className="btn btn-soft" onClick={onBack}>
             <Icon name="arrowLeft" size={16} />
             {t('backToSkills')}
           </button>
@@ -480,7 +480,7 @@ export default function TheoryView({
       {!data && !error && <Loader />}
 
       {data && (
-        <div className="stack">
+        <div className="flex flex-col gap-4">
           {note && (
             <div className="hint-box">
               <Icon name="check" size={15} /> {note}
@@ -489,7 +489,7 @@ export default function TheoryView({
           {actionError && <ErrorBox>{actionError}</ErrorBox>}
 
           {data.cards.length === 0 && !edit && (
-            <div className="card pad">
+            <div className="card p-5">
               <div className="mini-empty">
                 <Icon name="info" size={16} /> {t('theoryEmpty')}
               </div>
@@ -497,42 +497,42 @@ export default function TheoryView({
           )}
 
           {data.cards.map((card) => (
-            <section className="card theory-card" key={card.id}>
-              <div className="theory-hero">
-                <div className="theory-hero-main">
-                  <div className="theory-hero-eyebrow">{t('theoryEyebrow')}</div>
-                  <h2 className="theory-hero-title">{card.title}</h2>
+            <section className="card overflow-hidden" key={card.id}>
+              <div className="flex flex-wrap items-start justify-between gap-4 border-b border-border bg-gradient-to-br from-accent/12 via-panel to-panel p-5 sm:p-6">
+                <div className="min-w-0 flex-1">
+                  <div className="eyebrow">{t('theoryEyebrow')}</div>
+                  <h2 className="font-display text-[clamp(22px,2.6vw,30px)] leading-tight font-extrabold tracking-[-0.02em]">{card.title}</h2>
                   {card.skill_id !== null && <div className="card-sub">{t('theorySkillBadge')}</div>}
-                  <div className="theory-hero-stats">
-                    <span className="chip sm">
+                  <div className="mt-3 flex flex-wrap gap-2">
+                    <span className="chip chip-sm">
                       {t('theoryStats', { f: card.formulas.length, e: card.examples.length, d: card.diagrams.length })}
                     </span>
                   </div>
                 </div>
                 {card.editable && !edit && (
-                  <div className="node-actions">
-                    <button type="button" className="btn soft sm" onClick={() => startEdit(card)}>
+                  <div className="flex shrink-0 flex-wrap items-center gap-1.5">
+                    <button type="button" className="btn btn-soft btn-sm" onClick={() => startEdit(card)}>
                       <Icon name="edit" size={14} /> {t('theoryEdit')}
                     </button>
-                    <button type="button" className="btn soft sm" onClick={() => void remove(card)} disabled={busy}>
+                    <button type="button" className="btn btn-soft btn-sm" onClick={() => void remove(card)} disabled={busy}>
                       <Icon name="trash" size={14} /> {t('theoryDelete')}
                     </button>
                   </div>
                 )}
               </div>
 
-              <div className="theory-card-body">
+              <div className="flex flex-col gap-3 p-5 sm:p-6">
                 {card.body.split('\n\n').map((paragraph, i) => (
-                  <p className={`theory-text${i === 0 ? ' theory-lead' : ''}`} key={i}>{paragraph}</p>
+                  <p className={i === 0 ? 'text-[16.5px] leading-[1.7] text-text' : 'text-[15px] leading-[1.75] text-text-2'} key={i}>{paragraph}</p>
                 ))}
               </div>
 
               {card.diagrams.length > 0 && (
-                <div className="theory-block">
-                  <div className="theory-label">{t('theoryDiagrams')}</div>
-                  <div className="theory-diagrams">
+                <div className="flex flex-col gap-2.5 border-t border-border px-5 py-5 sm:px-6">
+                  <div className="text-[11px] font-bold tracking-[0.1em] text-muted uppercase">{t('theoryDiagrams')}</div>
+                  <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
                     {card.diagrams.map((diagram, i) => (
-                      <div className="theory-diagram-box" key={i}>
+                      <div className="flex items-center justify-center rounded-xl border border-border bg-panel-2 p-3" key={i}>
                         <Diagram diagram={diagram} />
                       </div>
                     ))}
@@ -541,24 +541,24 @@ export default function TheoryView({
               )}
 
               {card.formulas.length > 0 && (
-                <div className="theory-block">
-                  <div className="theory-label">{t('theoryFormulas')}</div>
-                  <div className="theory-formula-grid">
+                <div className="flex flex-col gap-2.5 border-t border-border px-5 py-5 sm:px-6">
+                  <div className="text-[11px] font-bold tracking-[0.1em] text-muted uppercase">{t('theoryFormulas')}</div>
+                  <div className="grid grid-cols-1 gap-2 min-[480px]:grid-cols-2">
                     {card.formulas.map((formula, i) => (
-                      <div className="theory-formula" key={i}>{formula}</div>
+                      <div className="rounded-xl border border-border bg-panel-2 px-4 py-3 text-center font-display text-[16px] font-bold text-text" key={i}>{formula}</div>
                     ))}
                   </div>
                 </div>
               )}
 
               {card.examples.length > 0 && (
-                <div className="theory-block">
-                  <div className="theory-label">{t('theoryExamples')}</div>
-                  <div className="theory-examples">
+                <div className="flex flex-col gap-2.5 border-t border-border px-5 py-5 sm:px-6">
+                  <div className="text-[11px] font-bold tracking-[0.1em] text-muted uppercase">{t('theoryExamples')}</div>
+                  <div className="flex flex-col gap-3">
                     {card.examples.map((example, i) => (
-                      <div className="theory-example" key={i}>
-                        {example.title && <div className="theory-example-title">{example.title}</div>}
-                        <ol className="theory-steps">
+                      <div className="rounded-xl border border-border bg-panel-2 p-4" key={i}>
+                        {example.title && <div className="mb-2 text-sm font-semibold">{example.title}</div>}
+                        <ol className="flex list-decimal flex-col gap-1.5 pl-5 text-[13.5px] leading-relaxed text-text-2 marker:text-muted">
                           {(example.steps || []).map((step, j) => (
                             <li key={j}>{step}</li>
                           ))}
@@ -573,20 +573,20 @@ export default function TheoryView({
 
           {data.editable && !edit && (
             <div>
-              <button type="button" className="btn primary" onClick={startCreate}>
+              <button type="button" className="btn btn-primary" onClick={startCreate}>
                 <Icon name="plus" size={16} /> {t('theoryAdd')}
               </button>
             </div>
           )}
 
           {edit && (
-            <section className="card pad">
+            <section className="card p-5">
               <h2 className="card-title">
                 {edit.id === null ? t('theoryAdd') : t('theoryEdit')}
               </h2>
-              <div className="form-grid mt-12">
+              <div className="form mt-4">
                 <label className="field">
-                  <span className="field-label">{t('theoryCardTitle')}</span>
+                  <span>{t('theoryCardTitle')}</span>
                   <input
                     className="input"
                     value={edit.title}
@@ -595,29 +595,29 @@ export default function TheoryView({
                   />
                 </label>
                 <label className="field">
-                  <span className="field-label">{t('theoryCardBody')}</span>
+                  <span>{t('theoryCardBody')}</span>
                   <textarea
-                    className="textarea"
+                    className="input textarea min-h-36"
                     rows={6}
                     value={edit.body}
                     onChange={(e) => setEdit({ ...edit, body: e.target.value })}
                   />
                 </label>
                 <label className="field">
-                  <span className="field-label">{t('theoryCardFormulas')}</span>
+                  <span>{t('theoryCardFormulas')}</span>
                   <textarea
-                    className="textarea"
+                    className="input textarea min-h-24"
                     rows={3}
                     value={edit.formulas}
                     onChange={(e) => setEdit({ ...edit, formulas: e.target.value })}
                   />
                 </label>
               </div>
-              <div className="row gap-8 mt-12">
-                <button type="button" className="btn primary" onClick={() => void save()} disabled={busy}>
+              <div className="mt-4 flex flex-wrap gap-2">
+                <button type="button" className="btn btn-primary" onClick={() => void save()} disabled={busy}>
                   {t('save')}
                 </button>
-                <button type="button" className="btn soft" onClick={() => setEdit(null)} disabled={busy}>
+                <button type="button" className="btn btn-soft" onClick={() => setEdit(null)} disabled={busy}>
                   {t('cancel')}
                 </button>
               </div>

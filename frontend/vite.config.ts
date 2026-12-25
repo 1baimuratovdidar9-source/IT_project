@@ -1,5 +1,6 @@
 import { defineConfig } from 'vite'
 import react from '@vitejs/plugin-react'
+import tailwindcss from '@tailwindcss/vite'
 
 // The preview host changes between sessions, so allow the preview domains by default.
 // ASTRA_ALLOWED_HOSTS adds extra hosts if needed.
@@ -13,7 +14,7 @@ const allowedHosts = [
 ]
 
 export default defineConfig({
-  plugins: [react()],
+  plugins: [react(), tailwindcss()],
   server: {
     host: '0.0.0.0',
     port: 3001,

@@ -171,10 +171,10 @@ export function LangMenu({
   }
 
   return (
-    <div className={`lang-menu${align === 'left' ? ' align-left' : ''}`} ref={rootRef}>
+    <div className="relative" ref={rootRef}>
       <button
         type="button"
-        className="lang-menu-btn"
+        className="btn btn-soft btn-sm"
         aria-haspopup="listbox"
         aria-expanded={open}
         aria-label="Language"
@@ -185,14 +185,18 @@ export function LangMenu({
         <Icon name="chevronDown" size={14} />
       </button>
       {open && (
-        <div className="lang-menu-list" role="listbox" aria-label="Language">
+        <div
+          className={`absolute top-[calc(100%+6px)] z-50 min-w-40 rounded-xl border border-border bg-panel p-1.5 shadow-xl ${align === 'left' ? 'left-0' : 'right-0'}`}
+          role="listbox"
+          aria-label="Language"
+        >
           {LANGS.map((item) => (
             <button
               key={item.code}
               type="button"
               role="option"
               aria-selected={lang === item.code}
-              className={`lang-menu-item${lang === item.code ? ' active' : ''}`}
+              className={`flex w-full items-center justify-between gap-3 rounded-lg px-3 py-2 text-left text-[13.5px] transition ${lang === item.code ? 'font-semibold text-accent-text' : 'text-text-2 hover:bg-panel-2 hover:text-text'}`}
               onClick={() => pick(item.code)}
             >
               <span>{item.label}</span>
@@ -207,7 +211,7 @@ export function LangMenu({
 
 export function BrandMark({ size = 36 }: { size?: number }) {
   return (
-    <svg width={size} height={size} viewBox="0 0 32 32" className="brand-svg" aria-hidden="true">
+    <svg width={size} height={size} viewBox="0 0 32 32" className="shrink-0" aria-hidden="true">
       <rect width="32" height="32" rx="9" fill="var(--accent)" />
       <path
         d="M9 23 16 8l7 15M11.6 18.5h8.8"
@@ -240,7 +244,7 @@ export function Ring({
   const c = 2 * Math.PI * r
   const v = Math.max(0, Math.min(100, value || 0))
   return (
-    <div className="ring" style={{ width: size, height: size }}>
+    <div className="relative grid shrink-0 place-items-center" style={{ width: size, height: size }}>
       <svg width={size} height={size} viewBox={`0 0 ${size} ${size}`}>
         <circle cx={size / 2} cy={size / 2} r={r} fill="none" stroke={track} strokeWidth={stroke} />
         <circle
@@ -257,7 +261,7 @@ export function Ring({
           style={{ transition: 'stroke-dashoffset 1s cubic-bezier(.22,1,.36,1)' }}
         />
       </svg>
-      <div className="ring-center">{children}</div>
+      <div className="absolute inset-0 grid place-items-center text-center">{children}</div>
     </div>
   )
 }
@@ -335,7 +339,7 @@ export function StatusBar({
   if (total === 0) return null
   return (
     <div
-      className="status-bar"
+      className="flex h-2.5 w-full gap-1 [&>span]:block [&>span]:h-full [&>span]:rounded-full"
       role="img"
       aria-label={segments.map((segment) => `${segment.label}: ${segment.value}`).join(', ')}
     >
