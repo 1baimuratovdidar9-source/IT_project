@@ -279,17 +279,31 @@ export default function Practice({ queue, skillTitle, source, onExit, onRestart,
 
         {question.type === 'single_choice' ? (
           <div className="mt-4 flex flex-col gap-2.5">
-            {question.options.map((opt) => (
-              <button
-                key={opt.id}
-                type="button"
-                className={`opt-btn${selected === opt.id ? ' selected' : ''}`}
-                disabled={!!result}
-                onClick={() => setAnswer(opt.id)}
-              >
-                {opt.text}
-              </button>
-            ))}
+            {question.options.map((opt, optIndex) => {
+              const isSelected = selected === opt.id
+              const isCorrectOpt = !!result && opt.text.trim() === result.correct_answer.trim()
+              const isWrongOpt = !!result && isSelected && !result.validation.is_correct
+              const stateClass = isCorrectOpt ? ' correct' : isWrongOpt ? ' wrong' : isSelected ? ' selected' : ''
+              const locked = result ? ' is-locked' : ''
+              return (
+                <button
+                  key={opt.id}
+                  type="button"
+                  className={`opt-btn${stateClass}${locked}`}
+                  disabled={!!result}
+                  aria-pressed={isSelected}
+                  onClick={() => setAnswer(opt.id)}
+                >
+                  <span className="opt-letter">{String.fromCharCode(65 + optIndex)}</span>
+                  <span className="min-w-0 flex-1 break-words">{opt.text}</span>
+                  {(isCorrectOpt || isWrongOpt) && (
+                    <span className={`opt-mark ${isCorrectOpt ? 'correct' : 'wrong'}`}>
+                      <Icon name={isCorrectOpt ? 'check' : 'x'} size={15} />
+                    </span>
+                  )}
+                </button>
+              )
+            })}
           </div>
         ) : (
           <div className="mt-4">

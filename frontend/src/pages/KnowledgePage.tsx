@@ -17,6 +17,7 @@ import {
   fmtPercent,
   statusLabel,
 } from '../ui'
+import KnowledgeGraph, { type KnowledgeRelationItem } from '../KnowledgeGraph'
 import type { SkillDetail, Status, TreeResponse, TreeSkill, TreeSubject } from '../types'
 
 const STATUS_ORDER: Status[] = ['ESTABLISHED', 'DEVELOPING', 'PROVISIONAL', 'UNASSESSED', 'REQUIRES_REASSESSMENT']
@@ -97,6 +98,7 @@ export default function KnowledgePage() {
   const { t, locale } = useI18n()
   const navigate = useNavigate()
   const [tree, setTree] = useState<TreeResponse | null>(null)
+  const [relations, setRelations] = useState<KnowledgeRelationItem[]>([])
   const [error, setError] = useState('')
   const [notice, setNotice] = useState('')
   const [selectedId, setSelectedId] = useState<number | null>(null)
@@ -124,8 +126,12 @@ export default function KnowledgePage() {
 
   const reload = useCallback(async () => {
     try {
-      const data = await api<TreeResponse>('/knowledge/tree')
+      const [data, rel] = await Promise.all([
+        api<TreeResponse>('/knowledge/tree'),
+        api<{ relations: KnowledgeRelationItem[] }>('/knowledge/relations'),
+      ])
       setTree(data)
+      setRelations(rel.relations)
       setError('')
     } catch (err) {
       setError(apiErrorText(err, t as never))
@@ -397,6 +403,22 @@ export default function KnowledgePage() {
               {statusLabel(status, t as never)} <b>{summary[status]}</b>
             </span>
           ))}
+        </div>
+      </section>
+
+      <section className="card p-5">
+        <div className="card-head">
+          <div>
+            <h2 className="card-title">{t('kmGraphTitle')}</h2>
+            <div className="card-sub">{t('kmGraphSub')}</div>
+          </div>
+          <span className="chip chip-sm">
+            <Icon name="link" size={13} />
+            {relations.length}
+          </span>
+        </div>
+        <div className="mt-4">
+          <KnowledgeGraph tree={tree} relations={relations} selectedId={selectedId} onSelect={openSkill} />
         </div>
       </section>
 

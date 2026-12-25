@@ -11,7 +11,6 @@ import {
   EmptyState,
   ErrorBox,
   Icon,
-  Loader,
   PageHead,
   Ring,
   Skeleton,
@@ -22,6 +21,7 @@ import {
   todayLabel,
   apiErrorText,
   statusLabel,
+  topicIcon,
 } from '../ui'
 import type { AnalyticsOverview, Recommendation, TodayPlan } from '../types'
 
@@ -93,6 +93,45 @@ export default function DashboardPage() {
   const firstRec = recs[0]
   const restRecs = recs.slice(1)
   const firstRecSkill = firstRec?.skill_id
+  const topTopics = [...overview.topics]
+    .sort((a, b) => (b.avg_mastery ?? -1) - (a.avg_mastery ?? -1))
+    .slice(0, 6)
+
+  const kpis = [
+    {
+      key: 'coverage',
+      icon: 'knowledge',
+      label: t('statCoverage'),
+      value: (
+        <>
+          {estimated.skills_assessed}
+          <span className="text-base font-semibold text-muted"> / {estimated.skills_total}</span>
+        </>
+      ),
+      caption: `${t('anCoverage')}: ${coveragePct}%`,
+    },
+    {
+      key: 'accuracy',
+      icon: 'target',
+      label: t('statAccuracy'),
+      value: accuracyPct === null ? '—' : `${accuracyPct}%`,
+      caption: t('anCorrectN', { n: observed.correct_total }),
+    },
+    {
+      key: 'attempts',
+      icon: 'analytics',
+      label: t('statAttempts'),
+      value: observed.attempts_total,
+      caption: t('statAttemptsCap', { n: observed.active_days }),
+    },
+    {
+      key: 'due',
+      icon: 'refresh',
+      label: t('statDue'),
+      value: plan.reviews.length,
+      caption: t('goalsN', { n: plan.goals.length }),
+    },
+  ]
 
   const tip = (() => {
     if (plan.reviews.length > 0) {
@@ -164,8 +203,104 @@ export default function DashboardPage() {
 
       {error && <ErrorBox>{error}</ErrorBox>}
 
+      {/* 4 short KPI cards */}
+      <div className="grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-4">
+        {kpis.map((kpi) => (
+          <section className="card flex flex-col p-4 sm:p-5" key={kpi.key}>
+            <div className="flex items-start justify-between gap-2">
+              <div className="min-w-0">
+                <div className="text-[12px] leading-snug font-medium text-muted">{kpi.label}</div>
+                <div className="mt-1.5 font-display text-[calc(var(--num-scale)*28px)] leading-none font-extrabold tracking-[-0.03em]">
+                  {kpi.value}
+                </div>
+              </div>
+              <span className="grid size-9 shrink-0 place-items-center rounded-xl bg-accent-soft text-accent-text">
+                <Icon name={kpi.icon} size={18} />
+              </span>
+            </div>
+            <div className="mt-2 text-[11.5px] leading-relaxed text-muted">{kpi.caption}</div>
+          </section>
+        ))}
+      </div>
+
+      {/* progress chart + topics block */}
+      <div className="grid grid-cols-1 items-start gap-4 lg:grid-cols-[minmax(0,1.45fr)_minmax(0,0.85fr)]">
+        <section className="card min-w-0 p-5">
+          <div className="card-head">
+            <div>
+              <h2 className="card-title">{t('anActivity')}</h2>
+              <div className="card-sub">{t('anActivitySub')}</div>
+            </div>
+            <div className="flex flex-wrap items-center gap-1.5">
+              <span className="chip chip-sm">
+                <span className="type-dot" style={{ background: 'var(--blue)' }} />
+                {t('anLegendAttempts')}
+              </span>
+              <span className="chip chip-sm">
+                <span className="type-dot" style={{ background: 'var(--green)' }} />
+                {t('anLegendAccuracy')}
+              </span>
+            </div>
+          </div>
+          <div className="mt-3 overflow-x-auto">
+            <ActivityChart
+              daily={overview.activity}
+              locale={locale}
+              labels={{ attempts: t('anLegendAttempts'), accuracy: t('anLegendAccuracy'), today: t('anLegendToday') }}
+            />
+          </div>
+          <div className="thinking mt-3">
+            {t('anObserved')}: {t('anCorrectN', { n: observed.correct_total })} · {t('anAccuracy')}{' '}
+            {fmtPercent(observed.accuracy)} · {observed.last_attempt_at ? fmtDateTime(observed.last_attempt_at, locale) : '—'}
+          </div>
+        </section>
+
+        <section className="card min-w-0 p-5">
+          <div className="card-head">
+            <div>
+              <h2 className="card-title">{t('anTopics')}</h2>
+              <div className="card-sub">{t('anTopicsSub')}</div>
+            </div>
+            <ArrowLink to="/analytics">{t('dashTopicsAll')}</ArrowLink>
+          </div>
+          {topTopics.length === 0 ? (
+            <div className="mini-empty mt-3">
+              <Icon name="info" size={16} /> {t('dashTopicsEmpty')}
+            </div>
+          ) : (
+            <div className="mt-3 flex flex-col divide-y divide-border">
+              {topTopics.map((topic) => (
+                <div className="flex flex-col gap-1.5 py-3 first:pt-0 last:pb-0" key={topic.id}>
+                  <div className="flex items-center gap-2">
+                    <span className="grid size-7 shrink-0 place-items-center rounded-lg bg-accent-soft text-accent-text">
+                      <Icon name={topicIcon(topic.title)} size={14} />
+                    </span>
+                    <span className="min-w-0 flex-1 truncate text-[13.5px] font-semibold">{topic.title}</span>
+                    <span className="shrink-0 text-xs font-bold text-text">
+                      {topic.avg_mastery === null ? '—' : fmtPercent(topic.avg_mastery)}
+                    </span>
+                  </div>
+                  <div className="bar h-1">
+                    <span
+                      style={{
+                        width: `${topic.avg_mastery === null ? 0 : Math.round(topic.avg_mastery * 100)}%`,
+                        background: 'var(--accent)',
+                      }}
+                    />
+                  </div>
+                  <div className="text-[11px] text-muted">
+                    {t('anColCoverage')}: {Math.round(topic.coverage * 100)}% · {t('anColSkills')}: {topic.skills_assessed} / {topic.skills_total}
+                  </div>
+                </div>
+              ))}
+            </div>
+          )}
+        </section>
+      </div>
+
+      {/* focus recommendation */}
       {firstRec ? (
-        <section className="card flex flex-col items-start gap-5 border-accent/30 bg-gradient-to-br from-accent/15 via-panel to-panel p-5 sm:p-6 lg:flex-row lg:items-center lg:justify-between shadow-[0_0_0_1px_color-mix(in_srgb,var(--accent)_18%,transparent),0_20px_40px_-24px_color-mix(in_srgb,var(--accent)_30%,transparent)]">
+        <section className="card flex flex-col items-start gap-5 border-accent/30 bg-gradient-to-br from-accent/15 via-panel to-panel p-5 shadow-[0_0_0_1px_color-mix(in_srgb,var(--accent)_18%,transparent),0_20px_40px_-24px_color-mix(in_srgb,var(--accent)_30%,transparent)] sm:p-6 lg:flex-row lg:items-center lg:justify-between">
           <div className="min-w-0 flex-1">
             <div className="eyebrow">{t('focusTitle')}</div>
             <h2 className="font-display text-[clamp(calc(var(--num-scale)*22px),2.6vw,calc(var(--num-scale)*30px))] leading-tight font-extrabold tracking-[-0.02em]">
@@ -217,49 +352,6 @@ export default function DashboardPage() {
           <ArrowLink to="/knowledge">{t('knowledge')}</ArrowLink>
         </section>
       )}
-
-      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
-        <section className="card flex flex-col items-start justify-between gap-5 p-5 sm:col-span-2 lg:col-span-3 lg:flex-row lg:items-center">
-          <div>
-            <div className="text-[12.5px] font-medium text-muted">{t('statCoverage')}</div>
-            <div className="mt-1 font-display text-[calc(var(--num-scale)*36px)] leading-none font-extrabold tracking-[-0.03em]">
-              {estimated.skills_assessed}
-              <span className="text-base font-semibold text-muted"> / {estimated.skills_total}</span>
-            </div>
-            <div className="mt-2 text-xs leading-relaxed text-muted">{t('statCoverageCap')}</div>
-          </div>
-          <Ring value={coveragePct} size={110} stroke={10}>
-            <div className="font-display text-lg font-extrabold">{coveragePct}%</div>
-            <div className="text-[10px] tracking-wide text-muted uppercase">{t('anCoverage')}</div>
-          </Ring>
-        </section>
-
-        <section className="card flex flex-col gap-2 p-5">
-          <div className="text-[12.5px] font-medium text-muted">{t('statAccuracy')}</div>
-          <div className="font-display text-[calc(var(--num-scale)*34px)] leading-none font-extrabold tracking-[-0.03em]">
-            {accuracyPct === null ? '—' : `${accuracyPct}%`}
-          </div>
-          <div className="flex flex-wrap gap-2">
-            <span className="chip">{t('anCorrectN', { n: observed.correct_total })}</span>
-          </div>
-          <div className="text-xs leading-relaxed text-muted">{t('statAccuracyCap')}</div>
-        </section>
-
-        <section className="card flex flex-col gap-2 p-5">
-          <div className="text-[12.5px] font-medium text-muted">{t('statAttempts')}</div>
-          <div className="font-display text-[calc(var(--num-scale)*34px)] leading-none font-extrabold tracking-[-0.03em]">{observed.attempts_total}</div>
-          <div className="text-xs leading-relaxed text-muted">{t('statAttemptsCap', { n: observed.active_days })}</div>
-        </section>
-
-        <section className="card flex flex-col gap-2 p-5">
-          <div className="text-[12.5px] font-medium text-muted">{t('statDue')}</div>
-          <div className="font-display text-[calc(var(--num-scale)*34px)] leading-none font-extrabold tracking-[-0.03em]">{plan.reviews.length}</div>
-          <div className="flex flex-wrap gap-2">
-            <span className="chip">{t('goalsN', { n: plan.goals.length })}</span>
-          </div>
-          <div className="text-xs leading-relaxed text-muted">{t('statDueCap')}</div>
-        </section>
-      </div>
 
       <div className="grid grid-cols-1 items-start gap-4 lg:grid-cols-[minmax(0,1.1fr)_minmax(0,0.9fr)]">
         <div className="flex min-w-0 flex-col gap-4">
@@ -390,27 +482,6 @@ export default function DashboardPage() {
                 <Icon name="check" size={16} /> {t('plReviewsEmpty')}
               </div>
             )}
-          </section>
-
-          <section className="card p-5">
-            <div className="card-head">
-              <div>
-                <h2 className="card-title">{t('anActivity')}</h2>
-                <div className="card-sub">{t('anActivitySub')}</div>
-              </div>
-              <span className="chip">{t('attemptsN', { n: observed.attempts_total })}</span>
-            </div>
-            <div className="mt-3 overflow-x-auto">
-              <ActivityChart
-                daily={overview.activity}
-                locale={locale}
-                labels={{ attempts: t('anLegendAttempts'), accuracy: t('anLegendAccuracy'), today: t('anLegendToday') }}
-              />
-            </div>
-            <div className="thinking mt-3">
-              {t('anObserved')}: {t('anCorrectN', { n: observed.correct_total })} · {t('anAccuracy')}{' '}
-              {fmtPercent(observed.accuracy)} · {observed.last_attempt_at ? fmtDateTime(observed.last_attempt_at, locale) : '—'}
-            </div>
           </section>
         </div>
       </div>
