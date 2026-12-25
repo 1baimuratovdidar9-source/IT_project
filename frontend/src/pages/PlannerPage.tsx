@@ -118,23 +118,23 @@ export default function PlannerPage() {
       <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
         <div className="card flex flex-col gap-2 p-5 max-[640px]:flex-row max-[640px]:items-center max-[640px]:gap-3">
           <span className="grid size-9 place-items-center rounded-xl bg-amber/12 text-amber">
-            <Icon name="refresh" size={18} />
+            <Icon name="planReview" size={18} />
           </span>
-          <span className="font-display text-[26px] leading-none font-extrabold max-[640px]:ml-auto">{plan.reviews.length}</span>
+          <span className="font-display text-[calc(var(--num-scale)*26px)] leading-none font-extrabold max-[640px]:ml-auto">{plan.reviews.length}</span>
           <span className="text-[12.5px] text-muted">{t('plReviews')}</span>
         </div>
         <div className="card flex flex-col gap-2 p-5 max-[640px]:flex-row max-[640px]:items-center max-[640px]:gap-3">
           <span className="grid size-9 place-items-center rounded-xl bg-accent-soft text-accent-text">
-            <Icon name="sparkles" size={18} />
+            <Icon name="planRecs" size={18} />
           </span>
-          <span className="font-display text-[26px] leading-none font-extrabold max-[640px]:ml-auto">{plan.recommendations.length}</span>
+          <span className="font-display text-[calc(var(--num-scale)*26px)] leading-none font-extrabold max-[640px]:ml-auto">{plan.recommendations.length}</span>
           <span className="text-[12.5px] text-muted">{t('plRecs')}</span>
         </div>
         <div className="card flex flex-col gap-2 p-5 max-[640px]:flex-row max-[640px]:items-center max-[640px]:gap-3">
           <span className="grid size-9 place-items-center rounded-xl bg-green/12 text-green">
-            <Icon name="target" size={18} />
+            <Icon name="planGoal" size={18} />
           </span>
-          <span className="font-display text-[26px] leading-none font-extrabold max-[640px]:ml-auto">{plan.goals.length}</span>
+          <span className="font-display text-[calc(var(--num-scale)*26px)] leading-none font-extrabold max-[640px]:ml-auto">{plan.goals.length}</span>
           <span className="text-[12.5px] text-muted">{t('plGoals')}</span>
         </div>
       </div>
@@ -158,7 +158,7 @@ export default function PlannerPage() {
                   <div className="flex flex-col gap-2.5" key={review.skill_id}>
                     <div className="flex flex-wrap items-center gap-2">
                       <span className="grid size-9 shrink-0 place-items-center rounded-xl bg-accent-soft text-accent-text">
-                        <Icon name="refresh" size={20} />
+                        <Icon name="planReview" size={20} />
                       </span>
                       <span className="font-display text-[15.5px] font-bold">{review.skill_title}</span>
                       <span className="chip chip-sm chip-amber">{t('kmDueBadge')}</span>
@@ -226,12 +226,12 @@ export default function PlannerPage() {
                       <div className="text-sm font-semibold">{goal.title}</div>
                       <div className="mt-2 flex flex-wrap gap-1.5">
                         <span className="chip chip-sm">
-                          <Icon name="knowledge" size={13} />
+                          <Icon name="planKnowledge" size={13} />
                           {goal.subject_title || t('plGoalNoSubject')}
                         </span>
                         {goal.target_date && (
                           <span className="chip chip-sm">
-                            <Icon name="clock" size={13} />
+                            <Icon name="planTime" size={13} />
                             {fmtDate(goal.target_date, locale)}
                           </span>
                         )}

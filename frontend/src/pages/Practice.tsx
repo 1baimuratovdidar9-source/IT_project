@@ -147,7 +147,7 @@ export default function Practice({ queue, skillTitle, source, onExit, onRestart,
           <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
             <div className="flex flex-col gap-1 rounded-xl border border-border bg-panel p-4">
               <span className="text-xs font-medium text-muted">{t('observedLabel')}</span>
-              <span className="font-display text-[26px] leading-none font-extrabold">
+              <span className="font-display text-[calc(var(--num-scale)*26px)] leading-none font-extrabold">
                 {summary.correct} / {summary.attempted}
               </span>
               <span className="text-xs text-muted">
@@ -157,7 +157,7 @@ export default function Practice({ queue, skillTitle, source, onExit, onRestart,
             {updates.map((state) => (
               <div className="flex flex-col gap-1 rounded-xl border border-border bg-panel p-4" key={state.skill_id}>
                 <span className="text-xs font-medium text-muted">{t('estimateLabel')}</span>
-                <span className="font-display text-[26px] leading-none font-extrabold">{fmtPercent(state.mastery)}</span>
+                <span className="font-display text-[calc(var(--num-scale)*26px)] leading-none font-extrabold">{fmtPercent(state.mastery)}</span>
                 <span className="text-xs text-muted">
                   {statusLabel(state.status, t as never)} · {t(`suff_${state.sufficiency}` as never)}
                 </span>
@@ -376,7 +376,7 @@ export default function Practice({ queue, skillTitle, source, onExit, onRestart,
                 {result.skill_updates.map((state) => (
                   <div className="flex flex-col gap-1 rounded-xl border border-border bg-panel-2 p-4" key={state.skill_id}>
                     <span className="text-xs font-medium text-muted">{t('estimateLabel')}</span>
-                    <span className="font-display text-[26px] leading-none font-extrabold">{fmtPercent(state.mastery)}</span>
+                    <span className="font-display text-[calc(var(--num-scale)*26px)] leading-none font-extrabold">{fmtPercent(state.mastery)}</span>
                     <span className="flex items-center gap-1.5 text-xs text-muted">
                       <span className="type-dot" style={{ background: STATUS_COLORS[state.status] }} />
                       {statusLabel(state.status, t as never)}

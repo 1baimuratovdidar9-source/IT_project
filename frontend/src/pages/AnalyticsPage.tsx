@@ -10,6 +10,7 @@ import {
   Loader,
   PageHead,
   STATUS_COLORS,
+  topicIcon,
   StatusBar,
   apiErrorText,
   fmtDateTime,
@@ -70,12 +71,12 @@ export default function AnalyticsPage() {
           <div className="mt-4 grid gap-3 sm:grid-cols-2">
             <div className="flex flex-col gap-1 rounded-xl border border-border bg-panel-2 p-4">
               <span className="text-xs font-medium text-muted">{t('anAttempts')}</span>
-              <span className="font-display text-[26px] leading-none font-extrabold">{observed.attempts_total}</span>
+              <span className="font-display text-[calc(var(--num-scale)*26px)] leading-none font-extrabold">{observed.attempts_total}</span>
               <span className="text-xs text-muted">{t('anCorrectN', { n: observed.correct_total })}</span>
             </div>
             <div className="flex flex-col gap-1 rounded-xl border border-border bg-panel-2 p-4">
               <span className="text-xs font-medium text-muted">{t('anAccuracy')}</span>
-              <span className="font-display text-[26px] leading-none font-extrabold">
+              <span className="font-display text-[calc(var(--num-scale)*26px)] leading-none font-extrabold">
                 {observed.accuracy === null ? '—' : `${Math.round(observed.accuracy * 100)}%`}
               </span>
               <span className="text-xs text-muted">{t('statAccuracyCap')}</span>
@@ -218,7 +219,12 @@ export default function AnalyticsPage() {
                 {data.topics.map((topic) => (
                   <tr key={topic.id}>
                     <td>
-                      <b className="text-text">{topic.title}</b>
+                      <span className="inline-flex items-center gap-2">
+                        <span className="grid size-6 shrink-0 place-items-center rounded-md bg-accent-soft text-accent-text">
+                          <Icon name={topicIcon(topic.title)} size={13} />
+                        </span>
+                        <b className="text-text">{topic.title}</b>
+                      </span>
                     </td>
                     <td>
                       {topic.skills_assessed} / {topic.skills_total}

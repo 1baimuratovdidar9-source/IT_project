@@ -161,7 +161,7 @@ export default function DashboardPage() {
         <section className="card flex flex-col items-start gap-5 bg-gradient-to-br from-accent/12 via-panel to-panel p-5 sm:p-6 lg:flex-row lg:items-center lg:justify-between">
           <div className="min-w-0 flex-1">
             <div className="eyebrow">{t('focusTitle')}</div>
-            <h2 className="font-display text-[clamp(22px,2.6vw,30px)] leading-tight font-extrabold tracking-[-0.02em]">
+            <h2 className="font-display text-[clamp(calc(var(--num-scale)*22px),2.6vw,calc(var(--num-scale)*30px))] leading-tight font-extrabold tracking-[-0.02em]">
               {firstRec.skill_title}
             </h2>
             <p className="mt-2 max-w-2xl text-sm leading-relaxed text-text-2">{firstRec.explanation.short}</p>
@@ -215,7 +215,7 @@ export default function DashboardPage() {
         <section className="card flex flex-col items-start justify-between gap-5 p-5 sm:col-span-2 lg:col-span-3 lg:flex-row lg:items-center">
           <div>
             <div className="text-[12.5px] font-medium text-muted">{t('statCoverage')}</div>
-            <div className="mt-1 font-display text-[36px] leading-none font-extrabold tracking-[-0.03em]">
+            <div className="mt-1 font-display text-[calc(var(--num-scale)*36px)] leading-none font-extrabold tracking-[-0.03em]">
               {estimated.skills_assessed}
               <span className="text-base font-semibold text-muted"> / {estimated.skills_total}</span>
             </div>
@@ -229,7 +229,7 @@ export default function DashboardPage() {
 
         <section className="card flex flex-col gap-2 p-5">
           <div className="text-[12.5px] font-medium text-muted">{t('statAccuracy')}</div>
-          <div className="font-display text-[34px] leading-none font-extrabold tracking-[-0.03em]">
+          <div className="font-display text-[calc(var(--num-scale)*34px)] leading-none font-extrabold tracking-[-0.03em]">
             {accuracyPct === null ? '—' : `${accuracyPct}%`}
           </div>
           <div className="flex flex-wrap gap-2">
@@ -240,13 +240,13 @@ export default function DashboardPage() {
 
         <section className="card flex flex-col gap-2 p-5">
           <div className="text-[12.5px] font-medium text-muted">{t('statAttempts')}</div>
-          <div className="font-display text-[34px] leading-none font-extrabold tracking-[-0.03em]">{observed.attempts_total}</div>
+          <div className="font-display text-[calc(var(--num-scale)*34px)] leading-none font-extrabold tracking-[-0.03em]">{observed.attempts_total}</div>
           <div className="text-xs leading-relaxed text-muted">{t('statAttemptsCap', { n: observed.active_days })}</div>
         </section>
 
         <section className="card flex flex-col gap-2 p-5">
           <div className="text-[12.5px] font-medium text-muted">{t('statDue')}</div>
-          <div className="font-display text-[34px] leading-none font-extrabold tracking-[-0.03em]">{plan.reviews.length}</div>
+          <div className="font-display text-[calc(var(--num-scale)*34px)] leading-none font-extrabold tracking-[-0.03em]">{plan.reviews.length}</div>
           <div className="flex flex-wrap gap-2">
             <span className="chip">{t('goalsN', { n: plan.goals.length })}</span>
           </div>

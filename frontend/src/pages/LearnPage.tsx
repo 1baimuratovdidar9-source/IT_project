@@ -3,7 +3,7 @@ import { useSearchParams } from 'react-router-dom'
 import { api } from '../api'
 import { useAuth } from '../auth'
 import { useI18n } from '../i18n'
-import { EmptyState, ErrorBox, Icon, Loader, PageHead, STATUS_COLORS, apiErrorText, fmtPercent, statusLabel } from '../ui'
+import { EmptyState, ErrorBox, Icon, Loader, PageHead, STATUS_COLORS, apiErrorText, fmtPercent, statusLabel, topicIcon } from '../ui'
 import Practice from './Practice'
 import QuestionForm, { type SkillOption } from './QuestionForm'
 import TheoryView from './Theory'
@@ -347,6 +347,9 @@ export default function LearnPage() {
                       >
                         <span className="flex min-w-0 flex-col gap-1">
                           <span className="flex flex-wrap items-center gap-2">
+                            <span className="grid size-7 shrink-0 place-items-center rounded-lg bg-accent-soft text-accent-text">
+                              <Icon name={topicIcon(topic.title)} size={15} />
+                            </span>
                             <span className="font-display text-[15px] font-bold">{topic.title}</span>
                             {topic.grade !== null && <span className="chip chip-sm">{t('gradeN', { n: topic.grade })}</span>}
                           </span>

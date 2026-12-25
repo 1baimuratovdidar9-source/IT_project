@@ -80,7 +80,7 @@ export default function AuthPage() {
 
         <div className="relative">
           <div className="eyebrow">{t('authEyebrow')}</div>
-          <h1 className="font-display text-[clamp(30px,5vw,46px)] leading-[1.06] font-extrabold tracking-[-0.03em]">
+          <h1 className="font-display text-[clamp(calc(var(--num-scale)*30px),5vw,calc(var(--num-scale)*46px))] leading-[1.06] font-extrabold tracking-[-0.03em]">
             {t('authTitle')}
             <br />
             <span className="text-accent-text">{t('authAccent')}</span>

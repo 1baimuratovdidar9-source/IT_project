@@ -341,6 +341,8 @@ export const en: Record<MessageKey, string> = {
   setAppearanceSub: 'The theme is saved in your profile.',
   setLight: 'Light',
   setDark: 'Dark',
+  setFontSize: 'Font size',
+  setFontSizeNote: 'The slider changes the size of text and digits across the whole interface. Saved in the browser.',
   setPrivacy: 'Privacy and data',
   setPrivacySub: 'You control your data.',
   setConsent: 'Allow de-identified data to improve algorithms',

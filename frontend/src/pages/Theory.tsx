@@ -501,7 +501,7 @@ export default function TheoryView({
               <div className="flex flex-wrap items-start justify-between gap-4 border-b border-border bg-gradient-to-br from-accent/12 via-panel to-panel p-5 sm:p-6">
                 <div className="min-w-0 flex-1">
                   <div className="eyebrow">{t('theoryEyebrow')}</div>
-                  <h2 className="font-display text-[clamp(22px,2.6vw,30px)] leading-tight font-extrabold tracking-[-0.02em]">{card.title}</h2>
+                  <h2 className="font-display text-[clamp(calc(var(--num-scale)*22px),2.6vw,calc(var(--num-scale)*30px))] leading-tight font-extrabold tracking-[-0.02em]">{card.title}</h2>
                   {card.skill_id !== null && <div className="card-sub">{t('theorySkillBadge')}</div>}
                   <div className="mt-3 flex flex-wrap gap-2">
                     <span className="chip chip-sm">

@@ -102,6 +102,104 @@ const ICONS: Record<string, ReactNode> = {
   ),
   flame: <path d="M12 22c4 0 7-2.7 7-6.6 0-2.8-1.7-4.7-3.6-6.3C14 7.8 13 6.2 13 3c-3 1.6-5 4.5-5 7.5 0 1.5.5 2.7 1.3 3.7-.8-.2-1.6-.7-2.2-1.4C6.4 14 6 15.8 6 17.2 6 20.1 8.6 22 12 22z" />,
   book: <path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20M4 19.5V5a2 2 0 0 1 2-2h13a1 1 0 0 1 1 1v13H6.5A2.5 2.5 0 0 0 4 19.5z" />,
+  mathFraction: (
+    <>
+      <text x="7" y="11" textAnchor="middle" fontSize="9" fontWeight="700" fill="currentColor" stroke="none">a</text>
+      <line x1="4" y1="13" x2="10" y2="13" stroke="currentColor" strokeWidth="1.4" />
+      <text x="7" y="20" textAnchor="middle" fontSize="9" fontWeight="700" fill="currentColor" stroke="none">b</text>
+      <path d="M14 6l6 12M20 6l-6 12" />
+    </>
+  ),
+  mathPercent: (
+    <>
+      <circle cx="7" cy="7" r="2.4" />
+      <circle cx="17" cy="17" r="2.4" />
+      <path d="M19 5 5 19" />
+    </>
+  ),
+  mathProportion: (
+    <>
+      <path d="M4 8h16M4 16h16" />
+      <circle cx="7" cy="12" r="1" fill="currentColor" stroke="none" />
+      <circle cx="17" cy="12" r="1" fill="currentColor" stroke="none" />
+    </>
+  ),
+  mathEquation: (
+    <>
+      <circle cx="7" cy="9" r="1.6" fill="currentColor" stroke="none" />
+      <circle cx="7" cy="15" r="1.6" fill="currentColor" stroke="none" />
+      <path d="M11 12h9" />
+    </>
+  ),
+  mathExpression: (
+    <>
+      <path d="M8 5 4 12l4 7M16 5l4 7-4 7" />
+      <path d="M10 9h4M10 15h4" />
+    </>
+  ),
+  mathGeometry: (
+    <>
+      <path d="M12 4 21 20H3z" />
+      <path d="M12 4v16" strokeDasharray="2 2" />
+    </>
+  ),
+  mathCoordinate: (
+    <>
+      <path d="M4 20V4M4 20h16" />
+      <path d="M8 16 12 10l4 3 4-6" />
+    </>
+  ),
+  mathMeasure: (
+    <>
+      <path d="M3 16h18v3H3z" />
+      <path d="M6 16v-3M9 16v-2M12 16v-3M15 16v-2M18 16v-3" />
+    </>
+  ),
+  mathNumbers: (
+    <>
+      <path d="M7 4 5 20M17 4 15 20M3 9h18M2 15h18" />
+    </>
+  ),
+  mathAlgebra: (
+    <>
+      <path d="M5 18 12 6l7 12" />
+      <path d="M9 13h6" />
+      <path d="M17 6l3 3-3 3" />
+    </>
+  ),
+  planReview: (
+    <>
+      <path d="M21 12a9 9 0 1 1-2.6-6.4" />
+      <path d="M21 3v6h-6" />
+      <path d="m9 12 2.2 2.2 4.3-4.3" />
+    </>
+  ),
+  planRecs: (
+    <>
+      <path d="M12 2l2.4 5.6L20.5 8.4l-4.6 4.1 1.2 6.5L12 16l-5.1 3 1.2-6.5L3.5 8.4l6.1-.8z" />
+      <circle cx="12" cy="12" r="2" fill="currentColor" stroke="none" />
+    </>
+  ),
+  planGoal: (
+    <>
+      <path d="M5 21V4" />
+      <path d="M5 5h11l-2 4 2 4H5" />
+      <circle cx="5" cy="21" r="1.5" fill="currentColor" stroke="none" />
+    </>
+  ),
+  planTime: (
+    <>
+      <circle cx="12" cy="12" r="9" />
+      <path d="M12 7v5l3.5 2" />
+      <path d="M12 3v1.5M12 21v-1.5" />
+    </>
+  ),
+  planKnowledge: (
+    <>
+      <path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H20v16H6.5A2.5 2.5 0 0 0 4 21.5z" />
+      <path d="M4 5.5v16M8 7h8M8 11h8M8 15h5" />
+    </>
+  ),
 }
 
 export function Icon({
@@ -373,6 +471,21 @@ export const ACTION_ICONS: Record<ActionCode, string> = {
   practice: 'play',
   diagnostic: 'target',
   recheck: 'eye',
+}
+
+export function topicIcon(title: string): string {
+  const t = (title || '').toLowerCase()
+  if (t.includes('дроб')) return 'mathFraction'
+  if (t.includes('процент')) return 'mathPercent'
+  if (t.includes('пропорц')) return 'mathProportion'
+  if (t.includes('уравнен')) return 'mathEquation'
+  if (t.includes('выражен') || t.includes('скоб')) return 'mathExpression'
+  if (t.includes('геометр') || t.includes('треуголь') || t.includes('площад')) return 'mathGeometry'
+  if (t.includes('координат') || t.includes('точк')) return 'mathCoordinate'
+  if (t.includes('масштаб')) return 'mathMeasure'
+  if (t.includes('алгебр') || t.includes('перемен')) return 'mathAlgebra'
+  if (t.includes('арифмет') || t.includes('числ') || t.includes('действ')) return 'mathNumbers'
+  return 'mathNumbers'
 }
 
 export function fmtPercent(value: number | null | undefined): string {

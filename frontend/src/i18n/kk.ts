@@ -341,6 +341,8 @@ export const kk: Record<MessageKey, string> = {
   setAppearanceSub: 'Тақырып профильде сақталады.',
   setLight: 'Ашық',
   setDark: 'Күңгірт',
+  setFontSize: 'Қаріп өлшемі',
+  setFontSizeNote: 'Жүгірткі бүкіл интерфейстегі мәтін мен цифр өлшемін өзгертеді. Браузерде сақталады.',
   setPrivacy: 'Құпиялылық және деректер',
   setPrivacySub: 'Деректеріңді өзің басқарасың.',
   setConsent: 'Алгоритмдерді жақсарту үшін иесіздендірілген деректерге рұқсат беру',

@@ -8,6 +8,7 @@ import {
   Loader,
   PageHead,
   STATUS_COLORS,
+  topicIcon,
   StatusBar,
   apiErrorText,
   fmtDate,
@@ -430,7 +431,7 @@ export default function KnowledgePage() {
               <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4">
                 <div className="flex flex-col gap-1 rounded-xl border border-border bg-panel-2 p-4">
                   <span className="text-xs font-medium text-muted">{t('kmEstimate')}</span>
-                  <span className="font-display text-[24px] leading-none font-extrabold">{fmtPercent(detail.state.mastery)}</span>
+                  <span className="font-display text-[calc(var(--num-scale)*24px)] leading-none font-extrabold">{fmtPercent(detail.state.mastery)}</span>
                   <span className="flex items-center gap-1.5 text-xs text-muted">
                     <span className="type-dot" style={{ background: STATUS_COLORS[detail.state.status] }} />
                     {statusLabel(detail.state.status, t as never)}
@@ -438,19 +439,19 @@ export default function KnowledgePage() {
                 </div>
                 <div className="flex flex-col gap-1 rounded-xl border border-border bg-panel-2 p-4">
                   <span className="text-xs font-medium text-muted">{t('kmObserved')}</span>
-                  <span className="font-display text-[24px] leading-none font-extrabold">
+                  <span className="font-display text-[calc(var(--num-scale)*24px)] leading-none font-extrabold">
                     {detail.state.correct_count} / {detail.state.attempts_count}
                   </span>
                   <span className="text-xs text-muted">{t('attemptsN', { n: detail.state.attempts_count })}</span>
                 </div>
                 <div className="flex flex-col gap-1 rounded-xl border border-border bg-panel-2 p-4">
                   <span className="text-xs font-medium text-muted">{t('kmEvidence')}</span>
-                  <span className="font-display text-[24px] leading-none font-extrabold">{fmtDecimal(detail.state.evidence_mass)}</span>
+                  <span className="font-display text-[calc(var(--num-scale)*24px)] leading-none font-extrabold">{fmtDecimal(detail.state.evidence_mass)}</span>
                   <span className="text-xs text-muted">{t(`suff_${detail.state.sufficiency}` as never)}</span>
                 </div>
                 <div className="flex flex-col gap-1 rounded-xl border border-border bg-panel-2 p-4">
                   <span className="text-xs font-medium text-muted">{t('kmUncertainty')}</span>
-                  <span className="font-display text-[24px] leading-none font-extrabold">{fmtDecimal(detail.state.uncertainty)}</span>
+                  <span className="font-display text-[calc(var(--num-scale)*24px)] leading-none font-extrabold">{fmtDecimal(detail.state.uncertainty)}</span>
                   <span className="text-xs text-muted">{t('kmModel', { model: detail.state.model_version })}</span>
                 </div>
               </div>
@@ -571,7 +572,12 @@ export default function KnowledgePage() {
                         onClick={() => toggleTopic(topic.id)}
                       >
                         <span className="flex min-w-0 flex-col gap-1">
-                          <span className="font-display text-[15px] font-bold">{topic.title}</span>
+                          <span className="flex items-center gap-2">
+                            <span className="grid size-7 shrink-0 place-items-center rounded-lg bg-accent-soft text-accent-text">
+                              <Icon name={topicIcon(topic.title)} size={15} />
+                            </span>
+                            <span className="font-display text-[15px] font-bold">{topic.title}</span>
+                          </span>
                           {topic.description && <span className="text-[13px] leading-relaxed text-text-2">{topic.description}</span>}
                           <span className="flex flex-wrap gap-x-3 gap-y-1 text-xs text-muted">
                             <span>{t('kmSolvedN', { n: stats.solved })}</span>

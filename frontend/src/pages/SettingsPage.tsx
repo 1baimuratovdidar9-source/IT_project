@@ -27,6 +27,11 @@ export default function SettingsPage() {
   const [deleteError, setDeleteError] = useState('')
   const [deleteBusy, setDeleteBusy] = useState(false)
   const [communityUrl, setCommunityUrl] = useState('')
+  const [fontScale, setFontScale] = useState<number>(() => {
+    const saved = localStorage.getItem('astra_font_scale')
+    const n = saved ? Number(saved) : 0.9
+    return Number.isFinite(n) ? n : 0.9
+  })
 
   useEffect(() => {
     api<{ community_url: string }>('/health')
@@ -37,6 +42,12 @@ export default function SettingsPage() {
   useEffect(() => {
     if (user) setName(user.name)
   }, [user])
+
+  useEffect(() => {
+    document.documentElement.style.fontSize = `${16 * fontScale}px`
+    document.documentElement.style.setProperty('--num-scale', String(fontScale))
+    localStorage.setItem('astra_font_scale', String(fontScale))
+  }, [fontScale])
 
   if (!user) return null
 
@@ -237,6 +248,7 @@ export default function SettingsPage() {
           {card(
             t('setAppearance'),
             t('setAppearanceSub'),
+            <>
             <div className="mt-4 grid grid-cols-2 gap-3">
               <button
                 type="button"
@@ -270,7 +282,25 @@ export default function SettingsPage() {
                   <Icon name="moon" size={17} /> {t('setDark')}
                 </span>
               </button>
-            </div>,
+            </div>
+            <div className="mt-5">
+              <div className="flex items-center justify-between gap-2">
+                <span className="text-[13px] font-semibold">{t('setFontSize')}</span>
+                <span className="text-xs text-muted">{Math.round(fontScale * 100)}%</span>
+              </div>
+              <input
+                type="range"
+                min={0.75}
+                max={1.3}
+                step={0.05}
+                value={fontScale}
+                onChange={(e) => setFontScale(Number(e.target.value))}
+                className="mt-2 w-full accent-[var(--accent)]"
+                aria-label={t('setFontSize')}
+              />
+              <p className="thinking mt-2">{t('setFontSizeNote')}</p>
+            </div>
+            </>,
           )}
 
           {card(
