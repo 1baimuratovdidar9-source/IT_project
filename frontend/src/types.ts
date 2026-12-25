@@ -126,6 +126,7 @@ export interface Question {
   type: 'single_choice' | 'short_answer' | string
   prompt: string
   options: QuestionOption[]
+  choices?: string[]
   difficulty: number
   language: Lang
   skills: QuestionSkillRef[]

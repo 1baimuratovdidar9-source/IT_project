@@ -17,7 +17,7 @@ import {
   type SliderDef,
   type Viewport,
 } from '../graph/model'
-import { deleteSavedGraph, listSavedGraphs, loadCurrentState, saveCurrentState, saveGraph } from '../graph/storage'
+import { deleteSavedGraph, listSavedGraphs, saveCurrentState, saveGraph } from '../graph/storage'
 import { GUIDED_SCENARIOS, findScenario, type GuidedStep } from '../graph/guided'
 
 function Katex({ tex, block = false }: { tex: string; block?: boolean }) {
@@ -42,8 +42,8 @@ interface InitialData {
 }
 
 function buildInitialState(search: URLSearchParams): InitialData {
-  const stored = loadCurrentState()
-  let state: GraphState = stored ? { ...stored, sliders: stored.sliders.map((s) => ({ ...s, playing: false })) } : createDefaultState()
+  // Always start with a clean graph. Saved graphs open from "My graphs".
+  let state: GraphState = createDefaultState()
   const returnParam = search.get('return')
   const returnTo = returnParam && returnParam.startsWith('/') && !returnParam.startsWith('//') ? returnParam : null
 
@@ -59,7 +59,7 @@ function buildInitialState(search: URLSearchParams): InitialData {
   const topicTitle = search.get('topic')
 
   if (exprParams.length > 0) {
-    let expressions = state.expressions.filter((item) => item.input.trim() !== '')
+    let expressions: ExpressionItem[] = []
     for (const input of exprParams) {
       if (expressions.some((item) => item.input.trim().toLowerCase() === input.toLowerCase())) continue
       expressions = [...expressions, { id: newId('expr'), input, color: nextColor(expressions), visible: true }]
@@ -401,7 +401,22 @@ export default function GraphPage() {
   const setViewport = useCallback((viewport: Viewport) => setState((prev) => ({ ...prev, viewport })), [])
 
   const hasVisible = visibleList.length > 0
-  const examples = ['x^2', 'sin(x)', 'a*x^2 + b*x + c', '1/x']
+  const examples: { label: string; expr: string }[] = [
+    { label: 'y = x', expr: 'x' },
+    { label: 'y = 2x + 1', expr: '2*x + 1' },
+    { label: 'y = x²', expr: 'x^2' },
+    { label: 'y = x² − 4', expr: 'x^2 - 4' },
+    { label: 'y = x³ − 3x', expr: 'x^3 - 3*x' },
+    { label: 'y = √x', expr: 'sqrt(x)' },
+    { label: 'y = 1/x', expr: '1/x' },
+    { label: 'y = |x|', expr: 'abs(x)' },
+    { label: 'y = sin(x)', expr: 'sin(x)' },
+    { label: 'y = cos(x)', expr: 'cos(x)' },
+    { label: 'y = 2^x', expr: '2^x' },
+    { label: 'y = ln(x)', expr: 'ln(x)' },
+    { label: 'y = ax² + bx + c', expr: 'a*x^2 + b*x + c' },
+    { label: 'y = a·sin(bx)', expr: 'a*sin(b*x)' },
+  ]
   const guidedDone = scenario ? scenario.steps.filter((step) => state.guided.completed.includes(step.id)).length : 0
 
   return (
@@ -574,12 +589,13 @@ export default function GraphPage() {
               <div className="flex flex-wrap gap-1.5">
                 {examples.map((example) => (
                   <button
-                    key={example}
+                    key={example.expr}
                     type="button"
+                    title={example.expr}
                     className="cursor-pointer rounded-lg border border-border bg-panel-2 px-2.5 py-1 font-mono text-[11.5px] text-text-2 transition hover:border-border-strong hover:text-text"
-                    onClick={() => addExpression(example)}
+                    onClick={() => addExpression(example.expr)}
                   >
-                    {example}
+                    {example.label}
                   </button>
                 ))}
               </div>

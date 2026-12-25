@@ -8,6 +8,7 @@ from sqlalchemy import and_, func, or_, select
 from sqlalchemy.orm import Session
 
 from ..core.timeutil import as_utc, iso, utcnow
+from ..domain.validators import build_numeric_choices
 from ..models import (
     Attempt,
     Concept,
@@ -77,6 +78,9 @@ def serialize_question(question: Question, db: Session, include_answer: bool = F
         "type": question.type,
         "prompt": question.prompt,
         "options": question.options or [],
+        "choices": build_numeric_choices(
+            question.type, question.answer_spec, question.external_key or question.id
+        ),
         "difficulty": question.difficulty,
         "language": question.language,
         "skills": [

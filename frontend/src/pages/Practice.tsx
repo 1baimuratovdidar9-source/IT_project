@@ -6,6 +6,15 @@ import { extractExpressionsFromText } from '../graph/storage'
 import { ErrorBox, Icon, fmtDecimal, fmtPercent, statusLabel, apiErrorText, STATUS_COLORS } from '../ui'
 import type { AttemptResult, Question, SkillState } from '../types'
 
+function resolveChoiceText(item: Question, raw: string): string | null {
+  if (item.type === 'single_choice') return item.options.find((opt) => opt.id === raw)?.text ?? null
+  if (raw.startsWith('c') && item.choices && item.choices.length > 0) {
+    const id = Number(raw.slice(1))
+    if (Number.isInteger(id) && item.choices[id] !== undefined) return item.choices[id]
+  }
+  return null
+}
+
 interface Props {
   queue: Question[]
   skillTitle: string
@@ -187,11 +196,7 @@ export default function Practice({ queue, skillTitle, source, skillId, topicTitl
             {queue.map((item, i) => {
               const res = results[i]
               const rawAnswer = answers[i]
-              const answerText = rawAnswer
-                ? item.type === 'single_choice'
-                  ? item.options.find((opt) => opt.id === rawAnswer)?.text || rawAnswer
-                  : rawAnswer
-                : ''
+              const answerText = rawAnswer ? resolveChoiceText(item, rawAnswer) ?? rawAnswer : ''
               const solution = solutions[i]
               return (
                 <div className="flex flex-col gap-3 rounded-xl border border-border bg-panel-2 p-4" key={item.id}>
@@ -290,8 +295,13 @@ export default function Practice({ queue, skillTitle, source, skillId, topicTitl
 
   const result = results[index]
   const isLast = index + 1 >= queue.length
-  const selected = question.type === 'single_choice' ? answers[index] || '' : ''
-  const text = question.type === 'single_choice' ? '' : answers[index] || ''
+  const choiceOptions =
+    question.type === 'single_choice'
+      ? question.options
+      : (question.choices ?? []).map((text, i) => ({ id: `c${i}`, text }))
+  const isChoice = choiceOptions.length > 0
+  const selected = isChoice ? answers[index] || '' : ''
+  const text = isChoice ? '' : answers[index] || ''
 
   const setAnswer = (value: string) => {
     setAnswers((prev) => ({ ...prev, [index]: value }))
@@ -336,7 +346,10 @@ export default function Practice({ queue, skillTitle, source, skillId, topicTitl
   const submit = async () => {
     setError('')
     if (result) return
-    const answer = (question.type === 'single_choice' ? selected : text).trim()
+    let answer = (isChoice ? selected : text).trim()
+    if (isChoice && question.type !== 'single_choice') {
+      answer = choiceOptions.find((opt) => opt.id === answer)?.text.trim() ?? ''
+    }
     if (!answer) {
       setError(t('err_invalid_answer_format'))
       return
@@ -372,6 +385,21 @@ export default function Practice({ queue, skillTitle, source, skillId, topicTitl
 
   return (
     <div className="flex flex-col gap-4">
+      <div className="flex items-center gap-1.5" aria-hidden="true">
+        {queue.map((item, i) => {
+          const res = results[i]
+          const cls = res
+            ? res.validation.is_correct
+              ? 'bg-green'
+              : 'bg-red'
+            : i === index
+              ? 'bg-accent'
+              : i < index
+                ? 'bg-border-strong'
+                : 'bg-panel-3'
+          return <span key={item.id} className={`h-1.5 flex-1 rounded-full transition-colors ${cls}`} />
+        })}
+      </div>
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div>
           <div className="eyebrow">{t('practiceTitle', { skill: skillTitle })}</div>
@@ -382,7 +410,7 @@ export default function Practice({ queue, skillTitle, source, skillId, topicTitl
         <div className="flex shrink-0 flex-wrap items-center gap-1.5">
           {source === 'mine' && <span className="chip chip-sm">{t('mineBadge')}</span>}
           {question.type && (
-            <span className="chip chip-sm">{question.type === 'single_choice' ? t('formTypeChoice') : t('formShort')}</span>
+            <span className="chip chip-sm">{isChoice ? t('formTypeChoice') : t('formShort')}</span>
           )}
           <button type="button" className="btn btn-ghost btn-sm" onClick={handleExit}>
             <Icon name="x" size={15} />
@@ -423,9 +451,9 @@ export default function Practice({ queue, skillTitle, source, skillId, topicTitl
           </div>
         )}
 
-        {question.type === 'single_choice' ? (
+        {isChoice ? (
           <div className="mt-4 flex flex-col gap-2.5">
-            {question.options.map((opt, optIndex) => {
+            {choiceOptions.map((opt, optIndex) => {
               const isSelected = selected === opt.id
               const isCorrectOpt = !!result && opt.text.trim() === result.correct_answer.trim()
               const isWrongOpt = !!result && isSelected && !result.validation.is_correct
