@@ -32,6 +32,9 @@
   --card-shadow: 0 1px 0 rgba(255, 255, 255, 0.03) inset, 0 18px 40px -24px rgba(0, 0, 0, 0.7);
   --glow-a: rgba(198, 243, 107, 0.06);
   --glow-b: rgba(110, 168, 255, 0.05);
+  --graph-edge: rgba(255, 255, 255, 0.22);
+  --graph-glow: 0.1;
+  --on-status: #0b1220;
   color-scheme: dark;
 }
 
@@ -62,6 +65,9 @@
   --card-shadow: 0 1px 2px rgba(24, 34, 14, 0.04), 0 16px 36px -26px rgba(24, 34, 14, 0.22);
   --glow-a: rgba(140, 200, 70, 0.15);
   --glow-b: rgba(110, 168, 255, 0.1);
+  --graph-edge: rgba(16, 23, 10, 0.24);
+  --graph-glow: 0.06;
+  --on-status: #ffffff;
   color-scheme: light;
 }
 
@@ -521,21 +527,74 @@
   .opt-btn.correct .opt-letter {
     border-color: var(--green);
     background: var(--green);
-    color: #fff;
+    color: var(--on-status);
   }
 
   .opt-btn.wrong .opt-letter {
     border-color: var(--red);
     background: var(--red);
-    color: #fff;
+    color: var(--on-status);
   }
 
   .opt-mark {
-    @apply grid size-7 shrink-0 place-items-center rounded-full text-white;
+    @apply grid size-7 shrink-0 place-items-center rounded-full;
+    color: var(--on-status);
   }
 
   .opt-mark.correct {
     background: var(--green);
+  }
+
+  .katex {
+    font-size: 1.04em;
+  }
+
+  .g-slider {
+    -webkit-appearance: none;
+    appearance: none;
+    height: 24px;
+    background: transparent;
+    cursor: pointer;
+  }
+
+  .g-slider::-webkit-slider-runnable-track {
+    height: 6px;
+    border-radius: 999px;
+    background: var(--panel-3);
+    border: 1px solid var(--border);
+  }
+
+  .g-slider::-webkit-slider-thumb {
+    -webkit-appearance: none;
+    appearance: none;
+    margin-top: -7px;
+    width: 18px;
+    height: 18px;
+    border-radius: 50%;
+    background: var(--accent);
+    border: 2px solid var(--panel);
+    box-shadow: 0 0 0 1px var(--border-strong), 0 2px 6px rgba(0, 0, 0, 0.25);
+  }
+
+  .g-slider::-moz-range-track {
+    height: 6px;
+    border-radius: 999px;
+    background: var(--panel-3);
+    border: 1px solid var(--border);
+  }
+
+  .g-slider::-moz-range-thumb {
+    width: 16px;
+    height: 16px;
+    border-radius: 50%;
+    background: var(--accent);
+    border: 2px solid var(--panel);
+    box-shadow: 0 0 0 1px var(--border-strong);
+  }
+
+  .g-slider:focus-visible::-webkit-slider-thumb {
+    outline: 2px solid var(--accent-text);
+    outline-offset: 2px;
   }
 
   .opt-mark.wrong {

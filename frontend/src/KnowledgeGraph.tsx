@@ -128,7 +128,7 @@ export default function KnowledgeGraph({
                   <circle cx="1.5" cy="1.5" r="1" fill="var(--border-strong)" opacity="0.45" />
                 </pattern>
                 <radialGradient id="kg-glow" cx="20%" cy="10%" r="75%">
-                  <stop offset="0%" stopColor="var(--accent)" stopOpacity="0.16" />
+                  <stop offset="0%" stopColor="var(--accent)" style={{ stopOpacity: 'var(--graph-glow)' }} />
                   <stop offset="100%" stopColor="var(--accent)" stopOpacity="0" />
                 </radialGradient>
               </defs>
@@ -163,10 +163,10 @@ export default function KnowledgeGraph({
                       key={edge.id}
                       d={edge.d}
                       fill="none"
-                      stroke={active ? 'var(--accent-text)' : 'var(--border-strong)'}
+                      stroke={active ? 'var(--accent-text)' : 'var(--graph-edge)'}
                       strokeWidth={active ? 2 : 1.2}
                       strokeLinecap="round"
-                      opacity={active ? 0.95 : 0.55}
+                      opacity={active ? 1 : 0.9}
                     />
                   )
                 })}
@@ -288,7 +288,7 @@ export default function KnowledgeGraph({
             ))}
           </span>
           <span className="flex items-center gap-1.5">
-            <span className="h-px w-6 bg-border-strong" />
+            <span className="h-px w-6 rounded-full" style={{ background: 'var(--graph-edge)' }} />
             {t('kmGraphEdge')}
           </span>
         </div>

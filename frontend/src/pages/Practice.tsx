@@ -1,6 +1,8 @@
-import { useRef, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
+import { useLocation, useNavigate } from 'react-router-dom'
 import { api } from '../api'
 import { useI18n } from '../i18n'
+import { extractExpressionsFromText } from '../graph/storage'
 import { ErrorBox, Icon, fmtDecimal, fmtPercent, statusLabel, apiErrorText, STATUS_COLORS } from '../ui'
 import type { AttemptResult, Question, SkillState } from '../types'
 
@@ -8,12 +10,16 @@ interface Props {
   queue: Question[]
   skillTitle: string
   source: 'verified' | 'mine'
+  skillId?: number | null
+  topicTitle?: string | null
   onExit: () => void
   onRestart: (() => void) | null
   restartBusy?: boolean
 }
 
-export default function Practice({ queue, skillTitle, source, onExit, onRestart, restartBusy }: Props) {
+export default function Practice({ queue, skillTitle, source, skillId, topicTitle, onExit, onRestart, restartBusy }: Props) {
+  const navigate = useNavigate()
+  const location = useLocation()
   const { t } = useI18n()
   const [index, setIndex] = useState(0)
   const [answers, setAnswers] = useState<Record<number, string>>({})
@@ -29,6 +35,100 @@ export default function Practice({ queue, skillTitle, source, onExit, onRestart,
     updates: {},
   })
   const startedAt = useRef<Record<number, number>>({})
+  const snapshotKey = `astra_practice_v1:${queue.map((item) => item.id).sort((a, b) => a - b).join(',')}`
+  const clearSnapshot = () => {
+    try {
+      sessionStorage.removeItem(snapshotKey)
+    } catch {
+      /* ignore */
+    }
+  }
+  const handleExit = () => {
+    clearSnapshot()
+    onExit()
+  }
+  const handleRestart = () => {
+    clearSnapshot()
+    onRestart?.()
+  }
+
+  // Restore the practice session after a trip to the graphing calculator.
+  useEffect(() => {
+    try {
+      const raw = sessionStorage.getItem(snapshotKey)
+      if (!raw) return
+      const snap = JSON.parse(raw) as {
+        currentId?: number | null
+        answers?: Record<number, string>
+        results?: Record<number, AttemptResult>
+        solutions?: Record<number, string>
+        solutionOpen?: Record<number, boolean>
+        finished?: boolean
+        summary?: typeof summary
+      }
+      const indexById = new Map(queue.map((item, i) => [item.id, i]))
+      const byIndex = <T,>(source: Record<number, T> | undefined): Record<number, T> => {
+        const out: Record<number, T> = {}
+        if (!source) return out
+        for (const [key, value] of Object.entries(source)) {
+          const target = indexById.get(Number(key))
+          if (target !== undefined) out[target] = value
+        }
+        return out
+      }
+      if (snap.currentId !== undefined && snap.currentId !== null) {
+        const target = indexById.get(Number(snap.currentId))
+        if (target !== undefined) setIndex(target)
+      }
+      const nextAnswers = byIndex(snap.answers)
+      const nextResults = byIndex(snap.results)
+      const nextSolutions = byIndex(snap.solutions)
+      const nextOpen = byIndex(snap.solutionOpen)
+      if (Object.keys(nextAnswers).length > 0) setAnswers(nextAnswers)
+      if (Object.keys(nextResults).length > 0) setResults(nextResults)
+      if (Object.keys(nextSolutions).length > 0) setSolutions(nextSolutions)
+      if (Object.keys(nextOpen).length > 0) setSolutionOpen(nextOpen)
+      if (typeof snap.finished === 'boolean') setFinished(snap.finished || queue.length === 0)
+      if (snap.summary) setSummary(snap.summary)
+    } catch {
+      /* ignore broken snapshot */
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [])
+
+  useEffect(() => {
+    const hasProgress =
+      Object.keys(answers).length > 0 ||
+      Object.keys(results).length > 0 ||
+      index > 0 ||
+      finished ||
+      Object.keys(summary.updates).length > 0
+    if (!hasProgress) return
+    try {
+      const byQuestion = <T,>(source: Record<number, T>): Record<number, T> => {
+        const out: Record<number, T> = {}
+        for (const [key, value] of Object.entries(source)) {
+          const question = queue[Number(key)]
+          if (question) out[question.id] = value
+        }
+        return out
+      }
+      sessionStorage.setItem(
+        snapshotKey,
+        JSON.stringify({
+          currentId: queue[index]?.id ?? null,
+          answers: byQuestion(answers),
+          results: byQuestion(results),
+          solutions: byQuestion(solutions),
+          solutionOpen: byQuestion(solutionOpen),
+          finished,
+          summary,
+        }),
+      )
+    } catch {
+      /* ignore */
+    }
+  }, [index, answers, results, solutions, solutionOpen, finished, summary, snapshotKey, queue])
 
   if (queue.length === 0) {
     return (
@@ -37,7 +137,7 @@ export default function Practice({ queue, skillTitle, source, onExit, onRestart,
           <Icon name="info" size={16} /> {t('queueEmptyText')}
         </div>
         <div>
-          <button type="button" className="btn btn-soft" onClick={onExit}>
+          <button type="button" className="btn btn-soft" onClick={handleExit}>
             <Icon name="arrowLeft" size={16} />
             {t('backToSkills')}
           </button>
@@ -171,12 +271,12 @@ export default function Practice({ queue, skillTitle, source, onExit, onRestart,
         </div>
         <div className="flex flex-wrap items-center gap-2">
           {onRestart && source === 'verified' && (
-            <button type="button" className="btn btn-primary" onClick={onRestart} disabled={restartBusy}>
+            <button type="button" className="btn btn-primary" onClick={handleRestart} disabled={restartBusy}>
               <Icon name="refresh" size={16} />
               {t('continuePractice')}
             </button>
           )}
-          <button type="button" className="btn btn-soft" onClick={onExit}>
+          <button type="button" className="btn btn-soft" onClick={handleExit}>
             <Icon name="arrowLeft" size={16} />
             {t('backToSkills')}
           </button>
@@ -195,6 +295,42 @@ export default function Practice({ queue, skillTitle, source, onExit, onRestart,
 
   const setAnswer = (value: string) => {
     setAnswers((prev) => ({ ...prev, [index]: value }))
+  }
+
+  const graphExpressions = extractExpressionsFromText(question.prompt)
+  const openGraph = () => {
+    if (graphExpressions.length === 0) return
+    try {
+      const byQuestion = <T,>(source: Record<number, T>): Record<number, T> => {
+        const out: Record<number, T> = {}
+        for (const [key, value] of Object.entries(source)) {
+          const item = queue[Number(key)]
+          if (item) out[item.id] = value
+        }
+        return out
+      }
+      sessionStorage.setItem(
+        snapshotKey,
+        JSON.stringify({
+          currentId: queue[index]?.id ?? null,
+          answers: byQuestion(answers),
+          results: byQuestion(results),
+          solutions: byQuestion(solutions),
+          solutionOpen: byQuestion(solutionOpen),
+          finished,
+          summary,
+        }),
+      )
+    } catch {
+      /* ignore */
+    }
+    const params = new URLSearchParams()
+    for (const expr of graphExpressions) params.append('expr', expr)
+    params.set('return', `${location.pathname}${location.search}`)
+    if (skillId !== undefined && skillId !== null) params.set('skill', String(skillId))
+    if (skillTitle) params.set('skillTitle', skillTitle)
+    if (topicTitle) params.set('topic', topicTitle)
+    navigate(`/graph?${params.toString()}`)
   }
 
   const submit = async () => {
@@ -248,7 +384,7 @@ export default function Practice({ queue, skillTitle, source, onExit, onRestart,
           {question.type && (
             <span className="chip chip-sm">{question.type === 'single_choice' ? t('formTypeChoice') : t('formShort')}</span>
           )}
-          <button type="button" className="btn btn-ghost btn-sm" onClick={onExit}>
+          <button type="button" className="btn btn-ghost btn-sm" onClick={handleExit}>
             <Icon name="x" size={15} />
             {t('close')}
           </button>
@@ -276,6 +412,16 @@ export default function Practice({ queue, skillTitle, source, onExit, onRestart,
 
       <section className="card p-5">
         <div className="prompt-box">{question.prompt}</div>
+
+        {graphExpressions.length > 0 && (
+          <div className="mt-3 flex flex-wrap items-center gap-2">
+            <button type="button" className="btn btn-soft btn-sm" onClick={openGraph}>
+              <Icon name="graph" size={15} />
+              {t('graphOpenFromQuestion')}
+            </button>
+            <span className="text-[11.5px] text-muted">{t('graphOpenFromQuestionNote')}</span>
+          </div>
+        )}
 
         {question.type === 'single_choice' ? (
           <div className="mt-4 flex flex-col gap-2.5">

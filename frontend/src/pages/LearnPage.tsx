@@ -254,6 +254,8 @@ export default function LearnPage() {
             queue={queueData.queue}
             skillTitle={queueData.skillTitle}
             source={queueData.source}
+            skillId={queueData.skillId}
+            topicTitle={queueData.skillId !== null ? flatSkills.find((item) => item.id === queueData.skillId)?.topicTitle ?? null : null}
             onExit={exitPractice}
             restartBusy={queueLoading}
             onRestart={

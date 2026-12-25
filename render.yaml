@@ -1,0 +1,19 @@
+services:
+  - type: web
+    name: astra
+    runtime: docker
+    dockerfilePath: ./Dockerfile
+    plan: free
+    healthCheckPath: /api/health
+    autoDeploy: true
+    envVars:
+      - key: ASTRA_DATABASE_URL
+        value: sqlite:////data/astra.db
+      - key: ASTRA_AUTO_CREATE
+        value: "0"
+      - key: ASTRA_SEED_ON_START
+        value: "1"
+      - key: ASTRA_SEED_DEMO
+        value: "1"
+      - key: ASTRA_CORS_ORIGINS
+        value: "*"

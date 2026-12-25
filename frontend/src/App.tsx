@@ -1,3 +1,4 @@
+import { lazy, Suspense } from 'react'
 import { BrowserRouter, Navigate, NavLink, Outlet, Route, Routes } from 'react-router-dom'
 import { AuthProvider, useAuth } from './auth'
 import { I18nProvider, useI18n } from './i18n'
@@ -9,12 +10,15 @@ import KnowledgePage from './pages/KnowledgePage'
 import PlannerPage from './pages/PlannerPage'
 import AnalyticsPage from './pages/AnalyticsPage'
 import SettingsPage from './pages/SettingsPage'
+
+const GraphPage = lazy(() => import('./pages/GraphPage'))
 import type { MessageKey } from './i18n/ru'
 
 const NAV_LEARN: { to: string; key: MessageKey; icon: string; end?: boolean }[] = [
   { to: '/', key: 'home', icon: 'home', end: true },
   { to: '/learn', key: 'learn', icon: 'learn' },
   { to: '/knowledge', key: 'knowledge', icon: 'knowledge' },
+  { to: '/graph', key: 'graphCalc', icon: 'graph' },
 ]
 const NAV_WORK: { to: string; key: MessageKey; icon: string }[] = [
   { to: '/planner', key: 'planner', icon: 'planner' },
@@ -136,6 +140,14 @@ function AppRoutes() {
         <Route path="/" element={<DashboardPage />} />
         <Route path="/learn" element={<LearnPage />} />
         <Route path="/knowledge" element={<KnowledgePage />} />
+        <Route
+          path="/graph"
+          element={
+            <Suspense fallback={<FullLoader />}>
+              <GraphPage />
+            </Suspense>
+          }
+        />
         <Route path="/planner" element={<PlannerPage />} />
         <Route path="/analytics" element={<AnalyticsPage />} />
         <Route path="/settings" element={<SettingsPage />} />

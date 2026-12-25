@@ -21,6 +21,7 @@ const ICONS: Record<string, ReactNode> = {
     </>
   ),
   analytics: <path d="M5 20v-8M12 20V4M19 20v-5M2.5 20h19" />,
+  graph: <path d="M3 20h18M4 4v16M6.5 15.5c1.8-5.4 3.8-8.5 5.5-8.5s2.7 2.3 3.8 5 2 3.5 3.7 3.5" />,
   settings: <path d="M4 21v-7M4 10V3M12 21v-9M12 8V3M20 21v-5M20 12V3M1.5 14h5M9.5 8h5M17.5 16h5" />,
   sun: (
     <>
