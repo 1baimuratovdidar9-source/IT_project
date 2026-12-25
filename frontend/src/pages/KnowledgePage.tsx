@@ -7,6 +7,7 @@ import {
   Icon,
   Loader,
   PageHead,
+  Skeleton,
   STATUS_COLORS,
   topicIcon,
   StatusBar,
@@ -305,7 +306,12 @@ export default function KnowledgePage() {
     return (
       <div className="page">
         <PageHead eyebrow={t('kmEyebrow')} title={t('kmTitle')} />
-        {error ? <ErrorBox>{error}</ErrorBox> : <Loader />}
+        {error ? <ErrorBox>{error}</ErrorBox> : (
+          <div className="grid gap-4">
+            <Skeleton lines={3} />
+            <Skeleton lines={6} />
+          </div>
+        )}
       </div>
     )
   }

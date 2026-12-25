@@ -337,6 +337,24 @@
     @apply flex items-center gap-2.5 py-6 text-[13px] text-muted;
   }
 
+  .skeleton {
+    @apply relative overflow-hidden rounded-xl bg-panel-2;
+  }
+
+  .skeleton::after {
+    content: '';
+    @apply absolute inset-0 -translate-x-full bg-gradient-to-r from-transparent via-white/5 to-transparent;
+    animation: shimmer 1.4s infinite;
+  }
+
+  .skeleton-line {
+    @apply h-3 rounded-full bg-panel-3;
+  }
+
+  .skeleton-block {
+    @apply rounded-2xl border border-border bg-panel p-5;
+  }
+
   .spinner {
     @apply size-5 animate-spin rounded-full border-2 border-panel-3 border-t-accent-text;
   }
@@ -485,5 +503,11 @@
   }
   to {
     opacity: 1;
+  }
+}
+
+@keyframes shimmer {
+  100% {
+    transform: translateX(100%);
   }
 }

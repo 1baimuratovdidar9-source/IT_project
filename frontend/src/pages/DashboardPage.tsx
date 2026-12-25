@@ -14,6 +14,7 @@ import {
   Loader,
   PageHead,
   Ring,
+  Skeleton,
   STATUS_COLORS,
   fmtDateTime,
   fmtPercent,
@@ -75,7 +76,13 @@ export default function DashboardPage() {
     return (
       <div className="page">
         <PageHead eyebrow={todayLabel(locale)} title={t('greetingTitle', { name: user?.name || '' })} />
-        {error ? <ErrorBox>{error}</ErrorBox> : <Loader />}
+        {error ? <ErrorBox>{error}</ErrorBox> : (
+          <div className="grid gap-4">
+            <Skeleton lines={4} />
+            <Skeleton lines={3} />
+            <Skeleton lines={5} />
+          </div>
+        )}
       </div>
     )
   }

@@ -3,7 +3,7 @@ import { useSearchParams } from 'react-router-dom'
 import { api } from '../api'
 import { useAuth } from '../auth'
 import { useI18n } from '../i18n'
-import { EmptyState, ErrorBox, Icon, Loader, PageHead, STATUS_COLORS, apiErrorText, fmtPercent, statusLabel, topicIcon } from '../ui'
+import { EmptyState, ErrorBox, Icon, Loader, PageHead, Skeleton, STATUS_COLORS, apiErrorText, fmtPercent, statusLabel, topicIcon } from '../ui'
 import Practice from './Practice'
 import QuestionForm, { type SkillOption } from './QuestionForm'
 import TheoryView from './Theory'
@@ -226,7 +226,12 @@ export default function LearnPage() {
     return (
       <div className="page">
         <PageHead eyebrow={t('learnEyebrow')} title={t('learnTitle')} />
-        {error ? <ErrorBox>{error}</ErrorBox> : <Loader />}
+        {error ? <ErrorBox>{error}</ErrorBox> : (
+          <div className="grid gap-4">
+            <Skeleton lines={4} />
+            <Skeleton lines={6} />
+          </div>
+        )}
       </div>
     )
   }

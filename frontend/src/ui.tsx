@@ -397,6 +397,18 @@ export function Loader({ label }: { label?: string }) {
   )
 }
 
+export function Skeleton({ className = '', lines = 3 }: { className?: string; lines?: number }) {
+  return (
+    <div className={`skeleton-block ${className}`.trim()}>
+      <div className="flex flex-col gap-3">
+        {Array.from({ length: lines }).map((_, i) => (
+          <div key={i} className="skeleton skeleton-line" style={{ width: i === lines - 1 ? '60%' : '100%' }} />
+        ))}
+      </div>
+    </div>
+  )
+}
+
 export function ErrorBox({ children }: { children: ReactNode }) {
   return (
     <div className="error-box" role="alert">
