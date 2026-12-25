@@ -165,7 +165,7 @@ export default function DashboardPage() {
       {error && <ErrorBox>{error}</ErrorBox>}
 
       {firstRec ? (
-        <section className="card flex flex-col items-start gap-5 bg-gradient-to-br from-accent/12 via-panel to-panel p-5 sm:p-6 lg:flex-row lg:items-center lg:justify-between">
+        <section className="card flex flex-col items-start gap-5 border-accent/30 bg-gradient-to-br from-accent/15 via-panel to-panel p-5 sm:p-6 lg:flex-row lg:items-center lg:justify-between shadow-[0_0_0_1px_color-mix(in_srgb,var(--accent)_18%,transparent),0_20px_40px_-24px_color-mix(in_srgb,var(--accent)_30%,transparent)]">
           <div className="min-w-0 flex-1">
             <div className="eyebrow">{t('focusTitle')}</div>
             <h2 className="font-display text-[clamp(calc(var(--num-scale)*22px),2.6vw,calc(var(--num-scale)*30px))] leading-tight font-extrabold tracking-[-0.02em]">

@@ -390,6 +390,11 @@ export default function LearnPage() {
                                         <div className="mt-0.5 text-xs text-muted">
                                           {t('kmVerifiedQ', { n: skill.verified_questions })} · {t('kmMineQ', { n: skill.own_questions })}
                                         </div>
+                                        {skill.state.mastery !== null && (
+                                          <div className="bar mt-1.5 h-1 w-full max-w-40">
+                                            <span style={{ width: `${Math.round(skill.state.mastery * 100)}%`, background: STATUS_COLORS[skill.state.status] }} />
+                                          </div>
+                                        )}
                                       </div>
                                       <div className="flex flex-wrap items-center gap-2">
                                         <span className="badge">

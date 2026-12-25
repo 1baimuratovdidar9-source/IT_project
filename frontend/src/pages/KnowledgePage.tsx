@@ -590,6 +590,11 @@ export default function KnowledgePage() {
                             <span>{stats.avg === null ? t('kmAvgNoData') : t('kmAvgProgress', { pct: fmtPercent(stats.avg) })}</span>
                             <span>{t('topicSkillCount', { n: stats.count })}</span>
                           </span>
+                          {stats.avg !== null && (
+                            <div className="bar mt-1.5 h-1 w-full max-w-xs">
+                              <span style={{ width: `${Math.round(stats.avg * 100)}%`, background: 'var(--accent)' }} />
+                            </div>
+                          )}
                         </span>
                         <span className="mt-0.5 shrink-0 text-muted">
                           <Icon name={isOpen ? 'chevronDown' : 'chevronRight'} size={16} />
