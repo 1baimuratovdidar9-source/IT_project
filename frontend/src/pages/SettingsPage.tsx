@@ -3,6 +3,7 @@ import { useNavigate } from 'react-router-dom'
 import { api, downloadJson } from '../api'
 import { useAuth } from '../auth'
 import { LANGS, useI18n } from '../i18n'
+import { MOTION_KEY, applyReduceMotion, initialReduceMotion } from '../motion'
 import { ErrorBox, Icon, PageHead, apiErrorText } from '../ui'
 import type { Lang, Theme, User } from '../types'
 
@@ -32,6 +33,13 @@ export default function SettingsPage() {
     const n = saved ? Number(saved) : 0.9
     return Number.isFinite(n) ? n : 0.9
   })
+
+  const [reduceMotion, setReduceMotion] = useState<boolean>(() => initialReduceMotion())
+
+  useEffect(() => {
+    applyReduceMotion(reduceMotion)
+    localStorage.setItem(MOTION_KEY, reduceMotion ? '1' : '0')
+  }, [reduceMotion])
 
   useEffect(() => {
     api<{ community_url: string }>('/health')
@@ -311,6 +319,32 @@ export default function SettingsPage() {
                 aria-label={t('setFontSize')}
               />
               <p className="thinking mt-2">{t('setFontSizeNote')}</p>
+            </div>
+            <div className="mt-5 border-t border-border pt-4">
+              <button
+                type="button"
+                role="switch"
+                aria-checked={reduceMotion}
+                className="flex w-full cursor-pointer items-center justify-between gap-3 text-left"
+                onClick={() => setReduceMotion((v) => !v)}
+              >
+                <span>
+                  <span className="block text-[13px] font-semibold">{t('setMotion')}</span>
+                  <span className="mt-0.5 block text-[12px] text-muted">{t('setMotionHint')}</span>
+                </span>
+                <span
+                  className={`relative h-6 w-11 shrink-0 rounded-full border ${
+                    reduceMotion ? 'border-accent-text bg-accent' : 'border-border bg-panel-3'
+                  }`}
+                >
+                  <span
+                    className={`absolute top-1/2 size-4 -translate-y-1/2 rounded-full ${
+                      reduceMotion ? 'left-[calc(100%-1.15rem)] bg-accent-ink' : 'left-1 bg-muted'
+                    }`}
+                  />
+                </span>
+              </button>
+              <p className="thinking mt-2">{t('setMotionNote')}</p>
             </div>
             </>,
           )}

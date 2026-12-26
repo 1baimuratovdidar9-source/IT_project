@@ -5,6 +5,13 @@ import '@fontsource-variable/manrope'
 import 'katex/dist/katex.min.css'
 import './index.css'
 import App from './App'
+import { applyReduceMotion, initialReduceMotion } from './motion'
+
+try {
+  applyReduceMotion(initialReduceMotion())
+} catch {
+  /* ignore */
+}
 
 try {
   const saved = localStorage.getItem('astra_font_scale')

@@ -253,6 +253,52 @@
   }
 }
 
+/* ------------------------------------------------------------------ reduced effects */
+
+/* The "Reduce animations and effects" switch in Settings turns on this mode. */
+[data-reduce-motion='true'] *,
+[data-reduce-motion='true'] *::before,
+[data-reduce-motion='true'] *::after {
+  animation-duration: 0.01ms !important;
+  animation-iteration-count: 1 !important;
+  transition-duration: 0.01ms !important;
+  transition-delay: 0ms !important;
+  scroll-behavior: auto !important;
+}
+
+[data-reduce-motion='true'] {
+  --card-shadow: none;
+}
+
+/* The loader stays alive, so a slow page does not look stuck. */
+[data-reduce-motion='true'] .spinner {
+  animation-duration: 1.2s !important;
+  animation-iteration-count: infinite !important;
+}
+
+/* Fixed gradient background: expensive to repaint while scrolling. */
+[data-reduce-motion='true'] body::before {
+  display: none;
+}
+
+/* No card and button lift on hover. */
+[data-reduce-motion='true'] .card:hover,
+[data-reduce-motion='true'] .btn:hover,
+[data-reduce-motion='true'] .btn:active {
+  transform: none;
+}
+
+/* No blurred backdrops (modals, chips on the graph, the bottom menu on mobile). */
+[data-reduce-motion='true'] .modal-backdrop,
+[data-reduce-motion='true'] [class*='backdrop-blur'] {
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+}
+
+[data-reduce-motion='true'] .skeleton::after {
+  display: none;
+}
+
 /* ------------------------------------------------------------------ components */
 
 @layer components {
