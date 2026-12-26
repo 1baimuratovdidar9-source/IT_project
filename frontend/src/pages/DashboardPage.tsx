@@ -191,6 +191,10 @@ export default function DashboardPage() {
   return (
     <div className="page">
       <PageHead eyebrow={todayLabel(locale)} title={t('greetingTitle', { name: user?.name || '' })} sub={t('greetingSub')}>
+        <button type="button" className="btn btn-soft" onClick={() => navigate('/session')}>
+          <Icon name="play" size={16} />
+          {t('sessionTitle')}
+        </button>
         <button
           type="button"
           className="btn btn-primary"

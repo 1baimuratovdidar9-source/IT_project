@@ -4,17 +4,10 @@ import { api } from '../api'
 import { useI18n } from '../i18n'
 import { extractExpressionsFromText } from '../graph/storage'
 import { ErrorBox, Icon, fmtDecimal, fmtPercent, statusLabel, apiErrorText, STATUS_COLORS } from '../ui'
+import { choiceOptions, choiceText } from '../choices'
+import ErrorReason from '../ErrorReason'
 import TutorPanel, { useTutorStatus } from '../TutorPanel'
 import type { AttemptResult, Question, SkillState } from '../types'
-
-function resolveChoiceText(item: Question, raw: string): string | null {
-  if (item.type === 'single_choice') return item.options.find((opt) => opt.id === raw)?.text ?? null
-  if (raw.startsWith('c') && item.choices && item.choices.length > 0) {
-    const id = Number(raw.slice(1))
-    if (Number.isInteger(id) && item.choices[id] !== undefined) return item.choices[id]
-  }
-  return null
-}
 
 interface Props {
   queue: Question[]
@@ -199,7 +192,7 @@ export default function Practice({ queue, skillTitle, source, skillId, topicTitl
             {queue.map((item, i) => {
               const res = results[i]
               const rawAnswer = answers[i]
-              const answerText = rawAnswer ? resolveChoiceText(item, rawAnswer) ?? rawAnswer : ''
+              const answerText = rawAnswer ? choiceText(item, rawAnswer) ?? rawAnswer : ''
               const solution = solutions[i]
               return (
                 <div className="flex flex-col gap-3 rounded-xl border border-border bg-panel-2 p-4" key={item.id}>
@@ -298,11 +291,8 @@ export default function Practice({ queue, skillTitle, source, skillId, topicTitl
 
   const result = results[index]
   const isLast = index + 1 >= queue.length
-  const choiceOptions =
-    question.type === 'single_choice'
-      ? question.options
-      : (question.choices ?? []).map((text, i) => ({ id: `c${i}`, text }))
-  const isChoice = choiceOptions.length > 0
+  const options = choiceOptions(question)
+  const isChoice = options.length > 0
   const selected = isChoice ? answers[index] || '' : ''
   const text = isChoice ? '' : answers[index] || ''
 
@@ -351,7 +341,7 @@ export default function Practice({ queue, skillTitle, source, skillId, topicTitl
     if (result) return
     let answer = (isChoice ? selected : text).trim()
     if (isChoice && question.type !== 'single_choice') {
-      answer = choiceOptions.find((opt) => opt.id === answer)?.text.trim() ?? ''
+      answer = options.find((opt) => opt.id === answer)?.text.trim() ?? ''
     }
     if (!answer) {
       setError(t('err_invalid_answer_format'))
@@ -467,7 +457,7 @@ export default function Practice({ queue, skillTitle, source, skillId, topicTitl
 
         {isChoice ? (
           <div className="mt-4 flex flex-col gap-2.5">
-            {choiceOptions.map((opt, optIndex) => {
+            {options.map((opt, optIndex) => {
               const isSelected = selected === opt.id
               const isCorrectOpt = !!result && opt.text.trim() === result.correct_answer.trim()
               const isWrongOpt = !!result && isSelected && !result.validation.is_correct
@@ -569,6 +559,13 @@ export default function Practice({ queue, skillTitle, source, skillId, topicTitl
                   <div className="solution-box">{solutions[index]}</div>
                   <div className="thinking">{t('solutionShownNote')}</div>
                 </div>
+              )}
+              {!result.validation.is_correct && result.attempt.id > 0 && (
+                <ErrorReason
+                  key={result.attempt.id}
+                  attemptId={result.attempt.id}
+                  suggested={result.attempt.suggested_error_type}
+                />
               )}
             </div>
 

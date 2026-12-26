@@ -8,11 +8,11 @@ from sqlalchemy.orm import Session
 from ..core.database import get_db
 from ..core.timeutil import iso
 from ..deps import get_current_user
-from ..domain import validators
+from ..domain.errors import ERROR_TYPES, MAX_NOTE_LENGTH, NOTE_REQUIRED
 from ..models import Attempt, Question, QuestionSkill, Skill, User
-from ..schemas import AttemptIn
+from ..schemas import AttemptIn, ErrorReasonIn
 from ..services.attempt_service import AttemptError, record_attempt
-from ..services.localization import translator
+from ..services.localization import correct_answer_text, translator
 from ..services.question_access import get_accessible_question
 from ..services.views import state_view
 
@@ -30,6 +30,9 @@ def attempt_view(attempt: Attempt) -> dict:
         "solution_seen": attempt.solution_seen,
         "confidence": attempt.confidence,
         "time_spent_seconds": attempt.time_spent_seconds,
+        "suggested_error_type": attempt.suggested_error_type,
+        "error_type": attempt.error_type,
+        "error_note": attempt.error_note,
         "created_at": iso(attempt.created_at),
     }
 
@@ -57,17 +60,41 @@ def submit_attempt(
         raise HTTPException(status_code=exc.status_code, detail=exc.message)
 
     tr = translator(current)
-    localized = tr.question(question)
-    correct_answer = validators.display_answer(question.type, question.answer_spec, localized["options"])
-    if tr.en:
-        correct_answer = correct_answer.replace(",", ".")
     return {
         "attempt": attempt_view(attempt),
         "validation": {"code": result.code, "is_correct": result.is_correct},
-        "correct_answer": correct_answer,
-        "explanation": localized["explanation"],
+        "correct_answer": correct_answer_text(question, tr),
+        "explanation": tr.question(question)["explanation"],
         "skill_updates": updates,
+        "needs_reason": not result.is_correct,
     }
+
+
+@router.post("/attempts/{attempt_id}/reason")
+def set_error_reason(
+    attempt_id: int,
+    body: ErrorReasonIn,
+    current: User = Depends(get_current_user),
+    db: Session = Depends(get_db),
+):
+    """Save the learner's own reason for a wrong answer. A reason is optional."""
+    attempt = db.execute(
+        select(Attempt).where(Attempt.id == attempt_id, Attempt.user_id == current.id)
+    ).scalar_one_or_none()
+    if attempt is None:
+        raise HTTPException(status_code=404, detail="attempt_not_found")
+    if attempt.is_correct:
+        raise HTTPException(status_code=422, detail="attempt_is_correct")
+    if body.error_type not in ERROR_TYPES:
+        raise HTTPException(status_code=422, detail="validation")
+    note = (body.note or "").strip()[:MAX_NOTE_LENGTH]
+    if body.error_type == NOTE_REQUIRED and not note:
+        raise HTTPException(status_code=422, detail="validation")
+    attempt.error_type = body.error_type
+    attempt.error_note = note or None
+    db.commit()
+    db.refresh(attempt)
+    return {"attempt": attempt_view(attempt)}
 
 
 @router.get("/attempts")
@@ -101,17 +128,13 @@ def list_attempts(
 
     items = []
     for attempt, question in rows:
-        localized = tr.question(question)
-        correct_answer = validators.display_answer(question.type, question.answer_spec, localized["options"])
-        if tr.en:
-            correct_answer = correct_answer.replace(",", ".")
         data = attempt_view(attempt)
         data.update(
             {
-                "prompt": localized["prompt"],
+                "prompt": tr.question(question)["prompt"],
                 "question_type": question.type,
                 "skill_title": titles.get(question.id, ""),
-                "correct_answer": correct_answer,
+                "correct_answer": correct_answer_text(question, tr),
             }
         )
         items.append(data)

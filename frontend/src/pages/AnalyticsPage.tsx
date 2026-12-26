@@ -18,21 +18,36 @@ import {
   statusLabel,
   timeAgo,
 } from '../ui'
-import type { AnalyticsOverview, Status } from '../types'
+import { ERROR_TYPE_CODES } from '../types'
+import type { AnalyticsOverview, ErrorsReport, Status } from '../types'
 
 const STATUS_ORDER: Status[] = ['ESTABLISHED', 'DEVELOPING', 'PROVISIONAL', 'UNASSESSED', 'REQUIRES_REASSESSMENT']
+const FILTER_CODES = [...ERROR_TYPE_CODES, 'unknown']
 
 export default function AnalyticsPage() {
   const { t, locale } = useI18n()
   const navigate = useNavigate()
   const [data, setData] = useState<AnalyticsOverview | null>(null)
   const [error, setError] = useState('')
+  const [errors, setErrors] = useState<ErrorsReport | null>(null)
+  const [errorsError, setErrorsError] = useState('')
+  const [errorFilter, setErrorFilter] = useState('all')
 
   useEffect(() => {
     api<AnalyticsOverview>('/analytics/overview')
       .then(setData)
       .catch((err) => setError(apiErrorText(err, t as never)))
   }, [t])
+
+  useEffect(() => {
+    const query = errorFilter !== 'all' ? `?error_type=${encodeURIComponent(errorFilter)}` : ''
+    api<ErrorsReport>(`/analytics/errors${query}`)
+      .then((res) => {
+        setErrors(res)
+        setErrorsError('')
+      })
+      .catch((err) => setErrorsError(apiErrorText(err, t as never)))
+  }, [errorFilter, t])
 
   if (!data) {
     return (
@@ -289,6 +304,147 @@ export default function AnalyticsPage() {
           )}
         </section>
       </div>
+
+      <section className="card p-5">
+        <div className="card-head">
+          <div>
+            <h2 className="card-title">{t('anErrors')}</h2>
+            <div className="card-sub">{t('anErrorsSub')}</div>
+          </div>
+          <label className="flex items-center gap-2 text-xs text-muted">
+            <span>{t('anErrorsFilter')}</span>
+            <select
+              className="input w-auto py-1.5 text-sm"
+              value={errorFilter}
+              onChange={(e) => setErrorFilter(e.target.value)}
+              aria-label={t('anErrorsFilter')}
+            >
+              <option value="all">{t('anErrorsAll')}</option>
+              {FILTER_CODES.map((code) => (
+                <option key={code} value={code}>
+                  {t(`errorType_${code}` as never)}
+                </option>
+              ))}
+            </select>
+          </label>
+        </div>
+        {errorsError && <ErrorBox>{errorsError}</ErrorBox>}
+        {!errors ? (
+          <Loader />
+        ) : errors.total_wrong === 0 ? (
+          <div className="mini-empty mt-3">
+            <Icon name="check" size={16} /> {t('anErrorsEmpty')}
+          </div>
+        ) : (
+          <>
+            <div className="mt-4 grid grid-cols-1 gap-4 lg:grid-cols-2">
+              <div>
+                <div className="flex flex-wrap items-baseline gap-2">
+                  <span className="font-display text-[calc(var(--num-scale)*22px)] leading-none font-extrabold">
+                    {errors.total_wrong}
+                  </span>
+                  <span className="text-xs text-muted">
+                    {t('anErrorsTotal')} · {t('anErrorsUnclassified')}:{' '}
+                    {errors.types.find((item) => item.code === 'unknown')?.count ?? 0}
+                  </span>
+                </div>
+                <div className="mt-3 flex flex-col gap-2">
+                  {errors.types
+                    .filter((item) => item.count > 0)
+                    .map((item) => (
+                      <div key={item.code} className="flex items-center gap-2 text-[13px]">
+                        <span className="w-44 shrink-0 truncate">{t(`errorType_${item.code}` as never)}</span>
+                        <div className="bar flex-1">
+                          <span
+                            style={{
+                              width: `${Math.round((item.count / errors.total_wrong) * 100)}%`,
+                              background: 'var(--red)',
+                            }}
+                          />
+                        </div>
+                        <b className="w-6 text-right">{item.count}</b>
+                      </div>
+                    ))}
+                </div>
+              </div>
+              <div>
+                <div className="rec-meta">{t('anErrorsWeeks')}</div>
+                <div className="mt-3 overflow-x-auto">
+                  <table className="data-table min-w-[420px]">
+                    <thead>
+                      <tr>
+                        <th>{t('anErrorsWeeks')}</th>
+                        <th>{t('anErrorsTotal')}</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      {errors.weeks.map((week) => (
+                        <tr key={week.week_start}>
+                          <td className="whitespace-nowrap">
+                            {new Date(`${week.week_start}T00:00:00`).toLocaleDateString(locale, {
+                              day: 'numeric',
+                              month: 'short',
+                            })}
+                          </td>
+                          <td>
+                            <b>{week.total}</b>
+                            {week.total > 0 && (
+                              <span className="ml-2 text-xs text-muted">
+                                {Object.entries(week.counts)
+                                  .map(([code, n]) => `${t(`errorType_${code}` as never)}: ${n}`)
+                                  .join(' · ')}
+                              </span>
+                            )}
+                          </td>
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
+                </div>
+              </div>
+            </div>
+            <div className="mt-5">
+              <div className="rec-meta">{t('anErrorsRecent')}</div>
+              {errors.recent.length === 0 ? (
+                <div className="mini-empty mt-3">
+                  <Icon name="info" size={16} /> {t('noData')}
+                </div>
+              ) : (
+                <div className="mt-3 overflow-x-auto">
+                  <table className="data-table min-w-[600px]">
+                    <thead>
+                      <tr>
+                        <th>{t('anColTime')}</th>
+                        <th>{t('anColQuestion')}</th>
+                        <th>{t('anColSkill')}</th>
+                        <th>{t('anColErrorType')}</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      {errors.recent.map((item) => (
+                        <tr key={item.id}>
+                          <td className="whitespace-nowrap" title={fmtDateTime(item.created_at, locale)}>
+                            {timeAgo(item.created_at, t as never)}
+                          </td>
+                          <td className="max-w-80">{item.prompt}</td>
+                          <td>{item.skill_title}</td>
+                          <td>
+                            <span className="chip chip-sm">
+                              <Icon name="x" size={13} />
+                              {t(`errorType_${item.error_type}` as never)}
+                            </span>
+                            {item.error_note && <div className="thinking mt-1">{item.error_note}</div>}
+                          </td>
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
+                </div>
+              )}
+            </div>
+          </>
+        )}
+      </section>
 
       <section className="card p-5">
         <div className="card-head">

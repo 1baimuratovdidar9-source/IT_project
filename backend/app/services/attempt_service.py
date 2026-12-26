@@ -8,6 +8,7 @@ from sqlalchemy.orm import Session
 
 from ..core.timeutil import as_utc, utcnow
 from ..domain import validators
+from ..domain.errors import suggest_error_type
 from ..domain.mastery import recompute_skill_state
 from ..models import Attempt, LearnerSkillState, Question, QuestionSkill, User
 from .views import state_view
@@ -52,6 +53,11 @@ def record_attempt(
         solution_seen=bool(solution_seen),
         confidence=confidence,
         time_spent_seconds=time_spent_seconds,
+        suggested_error_type=(
+            None
+            if result.is_correct
+            else suggest_error_type(time_spent_seconds, bool(hints_used), bool(solution_seen))
+        ),
         created_at=at,
     )
     db.add(attempt)

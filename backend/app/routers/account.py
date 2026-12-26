@@ -144,6 +144,9 @@ def export_data(current: User = Depends(get_current_user), db: Session = Depends
             "solution_seen": a.solution_seen,
             "confidence": a.confidence,
             "time_spent_seconds": a.time_spent_seconds,
+            "suggested_error_type": a.suggested_error_type,
+            "error_type": a.error_type,
+            "error_note": a.error_note,
             "created_at": iso(a.created_at),
         }
         for a in db.execute(

@@ -135,6 +135,8 @@ export interface Question {
   answer_spec?: Record<string, unknown>
 }
 
+export const ERROR_TYPE_CODES = ['inattention', 'concept', 'calculation', 'formula', 'knowledge_gap', 'other'] as const
+
 export interface AttemptResult {
   attempt: {
     id: number
@@ -146,12 +148,16 @@ export interface AttemptResult {
     solution_seen: boolean
     confidence: string | null
     time_spent_seconds: number | null
+    suggested_error_type?: string | null
+    error_type?: string | null
+    error_note?: string | null
     created_at: string
   }
   validation: { code: string; is_correct: boolean }
   correct_answer: string
   explanation: string
   skill_updates: SkillState[]
+  needs_reason?: boolean
 }
 
 export interface AttemptHistoryItem {
@@ -164,6 +170,9 @@ export interface AttemptHistoryItem {
   solution_seen: boolean
   confidence: string | null
   time_spent_seconds: number | null
+  suggested_error_type?: string | null
+  error_type?: string | null
+  error_note?: string | null
   created_at: string
   prompt: string
   question_type: string
@@ -191,10 +200,44 @@ export interface SkillDetail {
   state: SkillState
   review: ReviewView | null
   prerequisites: { skill_id: number; title: string; type: string }[]
+  unlocks: { skill_id: number; title: string; type: string }[]
   verified_questions: number
   own_questions: number
   questions: Question[]
   model_version: string
+}
+
+export interface SessionItem {
+  step: 'review' | 'weak' | 'new' | 'check'
+  reason: string
+  skill_id: number
+  skill_title: string
+  topic_title: string
+  question: Question
+}
+
+export interface SessionToday {
+  date: string
+  items: SessionItem[]
+  generated_at: string
+}
+
+export interface ErrorsReport {
+  total_wrong: number
+  total_classified: number
+  types: { code: string; count: number }[]
+  weeks: { week_start: string; total: number; counts: Record<string, number> }[]
+  recent: {
+    id: number
+    question_id: number
+    prompt: string
+    skill_title: string
+    submitted_answer: string
+    correct_answer: string
+    error_type: string
+    error_note: string | null
+    created_at: string
+  }[]
 }
 
 export interface PlanReview {

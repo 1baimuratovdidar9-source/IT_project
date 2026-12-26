@@ -6,13 +6,20 @@ export const setToken = (token: string | null): void => {
   else localStorage.removeItem(TOKEN_KEY)
 }
 
+export interface ApiFieldError {
+  index: number
+  message: string
+}
+
 export class ApiError extends Error {
   status: number
   code: string
-  constructor(message: string, status = 0, code = '') {
+  errors: ApiFieldError[]
+  constructor(message: string, status = 0, code = '', errors: ApiFieldError[] = []) {
     super(message)
     this.status = status
     this.code = code
+    this.errors = errors
   }
 }
 
@@ -47,10 +54,11 @@ export async function api<T>(path: string, { method = 'GET', body, auth = true }
   }
   if (!res.ok) {
     const detail = (data as { detail?: unknown } | null)?.detail
+    const errors = (data as { errors?: ApiFieldError[] } | null)?.errors
     let code = 'generic'
     if (typeof detail === 'string') code = detail
     else if (Array.isArray(detail) && detail.length > 0) code = 'validation'
-    throw new ApiError(code, res.status, code)
+    throw new ApiError(code, res.status, code, Array.isArray(errors) ? errors : [])
   }
   return data as T
 }

@@ -9,6 +9,7 @@ from ..core.database import get_db
 from ..deps import get_current_user
 from ..domain.planner import today_plan
 from ..domain.recommendations import build_recommendations
+from ..domain.session import today_session
 from ..models import Goal, RecommendationFeedback, Subject, User
 from ..schemas import FeedbackIn, GoalCreate, GoalUpdate
 from ..services.localization import translator
@@ -66,6 +67,11 @@ def recommendation_feedback(
 @router.get("/planner/today")
 def planner_today(current: User = Depends(get_current_user), db: Session = Depends(get_db)):
     return today_plan(db, current)
+
+
+@router.get("/session/today")
+def session_today(current: User = Depends(get_current_user), db: Session = Depends(get_db)):
+    return today_session(db, current)
 
 
 @router.get("/goals")

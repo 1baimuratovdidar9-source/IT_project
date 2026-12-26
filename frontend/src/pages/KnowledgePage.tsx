@@ -538,6 +538,27 @@ export default function KnowledgePage() {
                 )}
               </div>
 
+              <div>
+                <div className="rec-meta">{t('kmUnlocks')}</div>
+                {detail.unlocks.length === 0 ? (
+                  <div className="thinking mt-3">{t('kmNoUnlocks')}</div>
+                ) : (
+                  <div className="mt-2 flex flex-wrap gap-2">
+                    {detail.unlocks.map((rel) => (
+                      <button
+                        key={`${rel.skill_id}-${rel.type}`}
+                        type="button"
+                        className="inline-flex cursor-pointer items-center gap-1.5 rounded-xl border border-border bg-panel-2 px-3 py-2 text-left text-[13px] font-semibold text-text-2 transition hover:border-accent-text hover:text-text"
+                        onClick={() => openSkill(rel.skill_id)}
+                      >
+                        <Icon name="arrowRight" size={14} />
+                        {rel.title}
+                      </button>
+                    ))}
+                  </div>
+                )}
+              </div>
+
               {detail.questions.length > 0 && (
                 <div>
                   <div className="rec-meta">{t('kmQuestionsTitle')}</div>
