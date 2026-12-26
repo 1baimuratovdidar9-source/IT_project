@@ -6,12 +6,12 @@ const AuthContext = createContext(null)
 export function AuthProvider({ children }) {
   const [user, setUser] = useState(null)
   const [loading, setLoading] = useState(true)
-  const [theme, setThemeState] = useState(() => localStorage.getItem('axiom_theme') || 'dark')
+  const [theme, setThemeState] = useState(() => localStorage.getItem('astra_theme') || 'dark')
 
   const applyTheme = useCallback((value) => {
     if (value === 'dark' || value === 'light') {
       setThemeState(value)
-      localStorage.setItem('axiom_theme', value)
+      localStorage.setItem('astra_theme', value)
     }
   }, [])
 

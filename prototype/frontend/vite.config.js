@@ -2,7 +2,7 @@ import { defineConfig } from 'vite'
 import react from '@vitejs/plugin-react'
 
 // Allowed preview hosts come from the environment of this process, not from a tracked file.
-const allowedHosts = (process.env.AXIOM_ALLOWED_HOSTS || '')
+const allowedHosts = (process.env.ASTRA_ALLOWED_HOSTS || '')
   .split(',')
   .map((h) => h.trim())
   .filter(Boolean)

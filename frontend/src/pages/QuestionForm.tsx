@@ -146,12 +146,13 @@ export default function QuestionForm({ skills, initialSkillId, defaultLanguage, 
           {kind === 'single_choice' && (
             <div className="field">
               <span>{t('formTypeChoice')}</span>
-              <div className="stack">
+              <div className="flex flex-col gap-3">
                 {options.map((opt, i) => (
-                  <div className="option-edit-row" key={i}>
+                  <div className="grid grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-2" key={i}>
                     <input
                       type="radio"
                       name="correct-option"
+                      className="size-4 accent-[var(--accent)]"
                       checked={opt.correct}
                       onChange={() => setCorrect(i)}
                       aria-label={`${t('formCorrect')} ${i + 1}`}
@@ -176,7 +177,7 @@ export default function QuestionForm({ skills, initialSkillId, defaultLanguage, 
                   </div>
                 ))}
                 <div>
-                  <button type="button" className="btn soft sm" onClick={addOption} disabled={options.length >= 8}>
+                  <button type="button" className="btn btn-soft btn-sm" onClick={addOption} disabled={options.length >= 8}>
                     <Icon name="plus" size={14} />
                     {t('add')}
                   </button>
@@ -202,7 +203,7 @@ export default function QuestionForm({ skills, initialSkillId, defaultLanguage, 
           {kind === 'text' && (
             <label className="field">
               <span>{t('formTextAnswer')}</span>
-              <input className="input" value={acceptedText} onChange={(e) => setAcceptedText(e.target.value)} placeholder="да; верно" />
+              <input className="input" value={acceptedText} onChange={(e) => setAcceptedText(e.target.value)} placeholder={t('formAcceptedPlaceholder')} />
               <span className="thinking">{t('formAcceptedHint')}</span>
             </label>
           )}
@@ -252,10 +253,10 @@ export default function QuestionForm({ skills, initialSkillId, defaultLanguage, 
           {error && <ErrorBox>{error}</ErrorBox>}
 
           <div className="modal-actions">
-            <button type="button" className="btn ghost" onClick={onClose}>
+            <button type="button" className="btn btn-ghost" onClick={onClose}>
               {t('cancel')}
             </button>
-            <button type="submit" className="btn primary" disabled={busy}>
+            <button type="submit" className="btn btn-primary" disabled={busy}>
               <Icon name="check" size={16} />
               {t('formSave')}
             </button>

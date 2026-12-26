@@ -37,7 +37,7 @@ export default function MistakesPage() {
       <PageHead
         eyebrow="Error Intelligence"
         title="История ошибок"
-        sub="Ошибки — это данные. Axiom определяет тип причины и следит, как меняется их структура со временем."
+        sub="Ошибки — это данные. Astra определяет тип причины и следит, как меняется их структура со временем."
       />
 
       <div className="ms-stats">

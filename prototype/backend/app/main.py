@@ -1,4 +1,4 @@
-"""Axiom API — adaptive learning platform."""
+"""Astra API — adaptive learning platform."""
 import secrets
 from contextlib import asynccontextmanager
 from typing import List, Optional
@@ -18,7 +18,7 @@ async def lifespan(app):
     yield
 
 
-app = FastAPI(title="Axiom API", version="1.0.0", lifespan=lifespan)
+app = FastAPI(title="Astra API", version="1.0.0", lifespan=lifespan)
 app.add_middleware(
     CORSMiddleware, allow_origins=["*"], allow_credentials=False, allow_methods=["*"], allow_headers=["*"],
 )
@@ -305,4 +305,4 @@ def analytics(user=Depends(get_current_user), conn=Depends(get_db)):
 
 @app.get("/api/health")
 def health():
-    return {"status": "ok", "service": "axiom"}
+    return {"status": "ok", "service": "astra"}

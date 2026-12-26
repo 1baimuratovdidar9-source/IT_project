@@ -1,5 +1,5 @@
 export type Lang = 'ru' | 'en' | 'kk'
-export type Theme = 'light' | 'dark'
+export type Theme = 'light' | 'dark' | 'ocean' | 'sunset'
 export type Status = 'UNASSESSED' | 'PROVISIONAL' | 'DEVELOPING' | 'ESTABLISHED' | 'REQUIRES_REASSESSMENT'
 export type Sufficiency = 'insufficient' | 'limited' | 'sufficient'
 export type ActionCode = 'review' | 'practice' | 'diagnostic' | 'recheck'
@@ -57,6 +57,7 @@ export interface TreeTopic {
   id: number
   title: string
   description: string
+  grade: number | null
   concepts: TreeConcept[]
 }
 
@@ -125,6 +126,7 @@ export interface Question {
   type: 'single_choice' | 'short_answer' | string
   prompt: string
   options: QuestionOption[]
+  choices?: string[]
   difficulty: number
   language: Lang
   skills: QuestionSkillRef[]
@@ -241,6 +243,8 @@ export interface AnalyticsOverview {
     correct_total: number
     accuracy: number | null
     active_days: number
+    active_streak: number
+    active_history: { date: string; active: boolean; attempts: number }[]
     last_attempt_at: string | null
   }
   estimated: {

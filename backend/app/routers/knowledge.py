@@ -20,6 +20,7 @@ from ..models import (
     Skill,
     SkillGroup,
     Subject,
+    TheoryCard,
     Topic,
     User,
 )
@@ -31,8 +32,11 @@ from ..schemas import (
     SkillUpdate,
     SubjectCreate,
     SubjectUpdate,
+    TheoryCreate,
+    TheoryUpdate,
     TopicCreate,
 )
+from ..services.localization import translator
 from ..services.question_access import require_accessible_skill, serialize_question
 from ..services.views import state_view
 
@@ -90,6 +94,10 @@ def _require_owned(subject: Subject | None, user: User) -> Subject:
     if subject.is_builtin or subject.owner_id != user.id:
         raise HTTPException(status_code=403, detail="built_in_content_is_read_only")
     return subject
+
+
+def _can_read_subject(subject: Subject | None, user: User) -> bool:
+    return subject is not None and (subject.is_builtin or subject.owner_id == user.id)
 
 
 def _next_position(db: Session, model, parent_field, parent_id: int) -> int:
@@ -180,6 +188,7 @@ def _question_counts(db: Session, user_id: int) -> tuple[dict[int, int], dict[in
 @router.get("/tree")
 def tree(current: User = Depends(get_current_user), db: Session = Depends(get_db)):
     now = utcnow()
+    tr = translator(current)
     verified_counts, own_counts = _question_counts(db, current.id)
     states = {
         st.skill_id: st
@@ -197,14 +206,17 @@ def tree(current: User = Depends(get_current_user), db: Session = Depends(get_db
     )
     subjects_out = []
     for subject in subject_rows:
+        subject_title, subject_description = tr.subject(subject)
         topics_out = []
         for topic in db.execute(
             select(Topic).where(Topic.subject_id == subject.id).order_by(Topic.position, Topic.id)
         ).scalars():
+            topic_title, topic_description = tr.topic(topic)
             concepts_out = []
             for concept in db.execute(
                 select(Concept).where(Concept.topic_id == topic.id).order_by(Concept.position, Concept.id)
             ).scalars():
+                concept_title, concept_description = tr.concept(concept)
                 groups_out = []
                 for group in db.execute(
                     select(SkillGroup)
@@ -217,39 +229,41 @@ def tree(current: User = Depends(get_current_user), db: Session = Depends(get_db
                         .where(Skill.skill_group_id == group.id)
                         .order_by(Skill.position, Skill.id)
                     ).scalars():
+                        skill_title, skill_description = tr.skill(skill)
                         skills_out.append(
                             {
                                 "id": skill.id,
-                                "title": skill.title,
-                                "description": skill.description,
+                                "title": skill_title,
+                                "description": skill_description,
                                 "parent_skill_id": skill.parent_skill_id,
                                 "verified_questions": int(verified_counts.get(skill.id, 0)),
                                 "own_questions": int(own_counts.get(skill.id, 0)),
                                 "state": state_view(skill.id, states.get(skill.id), now),
                             }
                         )
-                    groups_out.append({"id": group.id, "title": group.title, "skills": skills_out})
+                    groups_out.append({"id": group.id, "title": tr.group(group), "skills": skills_out})
                 concepts_out.append(
                     {
                         "id": concept.id,
-                        "title": concept.title,
-                        "description": concept.description,
+                        "title": concept_title,
+                        "description": concept_description,
                         "skill_groups": groups_out,
                     }
                 )
             topics_out.append(
                 {
                     "id": topic.id,
-                    "title": topic.title,
-                    "description": topic.description,
+                    "title": topic_title,
+                    "description": topic_description,
+                    "grade": topic.grade,
                     "concepts": concepts_out,
                 }
             )
         subjects_out.append(
             {
                 "id": subject.id,
-                "title": subject.title,
-                "description": subject.description,
+                "title": subject_title,
+                "description": subject_description,
                 "language": subject.language,
                 "is_builtin": subject.is_builtin,
                 "editable": (not subject.is_builtin) and subject.owner_id == current.id,
@@ -262,16 +276,15 @@ def tree(current: User = Depends(get_current_user), db: Session = Depends(get_db
 
 @router.get("/relations")
 def relations(current: User = Depends(get_current_user), db: Session = Depends(get_db)):
+    tr = translator(current)
     rows = db.execute(
-        select(KnowledgeRelation, Skill.title, Skill.id)
-        .join(Skill, Skill.id == KnowledgeRelation.skill_id)
-        .where(KnowledgeRelation.is_confirmed.is_(True))
-    ).all()
-    titles = {row[2]: row[1] for row in rows}
-    related_ids = [r.related_skill_id for r, *_ in rows]
-    if related_ids:
-        for skill_id, title in db.execute(select(Skill.id, Skill.title).where(Skill.id.in_(related_ids))).all():
-            titles[skill_id] = title
+        select(KnowledgeRelation).where(KnowledgeRelation.is_confirmed.is_(True))
+    ).scalars().all()
+    skill_ids = {r.skill_id for r in rows} | {r.related_skill_id for r in rows}
+    titles = {
+        s.id: tr.skill_title(s)
+        for s in db.execute(select(Skill).where(Skill.id.in_(skill_ids))).scalars()
+    } if skill_ids else {}
     return {
         "relations": [
             {
@@ -282,7 +295,7 @@ def relations(current: User = Depends(get_current_user), db: Session = Depends(g
                 "related_skill_title": titles.get(relation.related_skill_id, ""),
                 "type": relation.relation_type,
             }
-            for relation, _title, _id in rows
+            for relation in rows
         ]
     }
 
@@ -290,6 +303,7 @@ def relations(current: User = Depends(get_current_user), db: Session = Depends(g
 @router.get("/skills/{skill_id}")
 def skill_detail(skill_id: int, current: User = Depends(get_current_user), db: Session = Depends(get_db)):
     skill, group, concept, topic, subject = require_accessible_skill(db, skill_id, current)
+    tr = translator(current)
     now = utcnow()
     state = db.execute(
         select(LearnerSkillState).where(
@@ -301,16 +315,18 @@ def skill_detail(skill_id: int, current: User = Depends(get_current_user), db: S
     ).scalar_one_or_none()
     verified_count, own_count = _question_counts(db, current.id)
 
+    # A relation points from a prerequisite skill to the skill that relies on it.
+    # For this skill we return the skills it depends on (incoming relations).
     relation_rows = db.execute(
         select(KnowledgeRelation).where(
-            KnowledgeRelation.skill_id == skill_id, KnowledgeRelation.is_confirmed.is_(True)
+            KnowledgeRelation.related_skill_id == skill_id, KnowledgeRelation.is_confirmed.is_(True)
         )
     ).scalars().all()
     prerequisites = []
     for rel in relation_rows:
-        target = db.get(Skill, rel.related_skill_id)
+        target = db.get(Skill, rel.skill_id)
         if target is not None:
-            prerequisites.append({"skill_id": target.id, "title": target.title, "type": rel.relation_type})
+            prerequisites.append({"skill_id": target.id, "title": tr.skill_title(target), "type": rel.relation_type})
 
     questions = list(
         db.execute(
@@ -334,25 +350,31 @@ def skill_detail(skill_id: int, current: User = Depends(get_current_user), db: S
             "last_reviewed_at": iso(review.last_reviewed_at),
         }
 
+    skill_title, skill_description = tr.skill(skill)
+    subject_title, _ = tr.subject(subject)
+    topic_title, _ = tr.topic(topic)
+    concept_title, _ = tr.concept(concept)
     return {
         "skill": {
             "id": skill.id,
-            "title": skill.title,
-            "description": skill.description,
+            "title": skill_title,
+            "description": skill_description,
             "parent_skill_id": skill.parent_skill_id,
         },
         "path": {
-            "subject": {"id": subject.id, "title": subject.title, "is_builtin": subject.is_builtin},
-            "topic": {"id": topic.id, "title": topic.title},
-            "concept": {"id": concept.id, "title": concept.title},
-            "skill_group": {"id": group.id, "title": group.title},
+            "subject": {"id": subject.id, "title": subject_title, "is_builtin": subject.is_builtin},
+            "topic": {"id": topic.id, "title": topic_title},
+            "concept": {"id": concept.id, "title": concept_title},
+            "skill_group": {"id": group.id, "title": tr.group(group)},
         },
         "state": state_view(skill.id, state, now),
         "review": review_view,
         "prerequisites": prerequisites,
         "verified_questions": int(verified_count.get(skill.id, 0)),
         "own_questions": int(own_count.get(skill.id, 0)),
-        "questions": [serialize_question(q, db, include_answer=q.owner_id == current.id) for q in questions],
+        "questions": [
+            serialize_question(q, db, include_answer=q.owner_id == current.id, tr=tr) for q in questions
+        ],
         "model_version": MODEL_VERSION,
     }
 
@@ -617,5 +639,193 @@ def delete_skill(skill_id: int, current: User = Depends(get_current_user), db: S
     if child is not None:
         raise HTTPException(status_code=409, detail="skill_has_subskills")
     db.delete(skill)
+    db.commit()
+    return None
+
+
+# --- theory cards ----------------------------------------------------------------------------
+
+def _theory_view(card: TheoryCard, current: User, tr=None, topic_slug: str | None = None) -> dict:
+    localized = tr.theory(topic_slug) if (tr is not None and card.owner_id is None) else None
+    return {
+        "id": card.id,
+        "topic_id": card.topic_id,
+        "skill_id": card.skill_id,
+        "title": localized["title"] if localized else card.title,
+        "body": localized["body"] if localized else card.body,
+        "formulas": (localized.get("formulas") or []) if localized else (card.formulas or []),
+        "examples": (localized.get("examples") or []) if localized else (card.examples or []),
+        "diagrams": (localized.get("diagrams") or []) if localized else (card.diagrams or []),
+        "position": card.position,
+        "editable": card.owner_id is not None and card.owner_id == current.id,
+    }
+
+
+def _topic_of_skill(db: Session, skill: Skill) -> Topic | None:
+    row = db.execute(
+        select(Topic)
+        .join(Concept, Concept.topic_id == Topic.id)
+        .join(SkillGroup, SkillGroup.concept_id == Concept.id)
+        .where(SkillGroup.id == skill.skill_group_id)
+    ).first()
+    return row[0] if row else None
+
+
+@router.get("/theory")
+def theory(
+    topic_id: int | None = None,
+    skill_id: int | None = None,
+    current: User = Depends(get_current_user),
+    db: Session = Depends(get_db),
+):
+    if topic_id is None and skill_id is None:
+        raise HTTPException(status_code=422, detail="topic_id_or_skill_id_required")
+
+    topic: Topic | None = None
+    skill: Skill | None = None
+    subject: Subject | None = None
+
+    if topic_id is not None:
+        topic = db.get(Topic, topic_id)
+        if topic is None:
+            raise HTTPException(status_code=404, detail="not_found")
+        subject = _subject_of_topic(db, topic.id)
+        if not _can_read_subject(subject, current):
+            raise HTTPException(status_code=404, detail="not_found")
+
+    if skill_id is not None:
+        skill = db.get(Skill, skill_id)
+        if skill is None:
+            raise HTTPException(status_code=404, detail="not_found")
+        skill_subject = _subject_of_skill(db, skill.id)
+        if not _can_read_subject(skill_subject, current):
+            raise HTTPException(status_code=404, detail="not_found")
+        if skill_subject is not None and subject is not None and skill_subject.id != subject.id:
+            raise HTTPException(status_code=404, detail="not_found")
+        if topic is None:
+            topic = _topic_of_skill(db, skill)
+        if subject is None:
+            subject = skill_subject
+
+    topic_cards: list[TheoryCard] = []
+    skill_cards: list[TheoryCard] = []
+    if topic is not None:
+        topic_cards = list(
+            db.execute(
+                select(TheoryCard)
+                .where(
+                    TheoryCard.topic_id == topic.id,
+                    TheoryCard.skill_id.is_(None),
+                    (TheoryCard.owner_id.is_(None)) | (TheoryCard.owner_id == current.id),
+                )
+                .order_by(TheoryCard.position, TheoryCard.id)
+            ).scalars()
+        )
+        skill_query = (
+            select(TheoryCard)
+            .join(Skill, Skill.id == TheoryCard.skill_id)
+            .join(SkillGroup, SkillGroup.id == Skill.skill_group_id)
+            .join(Concept, Concept.id == SkillGroup.concept_id)
+            .where(
+                Concept.topic_id == topic.id,
+                (TheoryCard.owner_id.is_(None)) | (TheoryCard.owner_id == current.id),
+            )
+            .order_by(TheoryCard.position, TheoryCard.id)
+        )
+        if skill is not None:
+            skill_query = skill_query.where(TheoryCard.skill_id == skill.id)
+        skill_cards = list(db.execute(skill_query).scalars())
+
+    editable = subject is not None and (not subject.is_builtin) and subject.owner_id == current.id
+    tr = translator(current)
+    topic_slug = topic.slug if topic is not None else None
+    topic_title, topic_description = tr.topic(topic) if topic is not None else (None, None)
+    return {
+        "topic": {"id": topic.id, "title": topic_title, "description": topic_description, "grade": topic.grade} if topic else None,
+        "skill": {"id": skill.id, "title": tr.skill_title(skill)} if skill else None,
+        "editable": editable,
+        "cards": [_theory_view(card, current, tr, topic_slug) for card in [*topic_cards, *skill_cards]],
+    }
+
+
+def _resolve_theory_target(
+    db: Session, topic_id: int | None, skill_id: int | None
+) -> tuple[Topic | None, Skill | None, Subject]:
+    if (topic_id is None) == (skill_id is None):
+        raise HTTPException(status_code=422, detail="exactly_one_of_topic_or_skill_required")
+    topic: Topic | None = None
+    skill: Skill | None = None
+    if topic_id is not None:
+        topic = db.get(Topic, topic_id)
+        if topic is None:
+            raise HTTPException(status_code=404, detail="not_found")
+        subject = _subject_of_topic(db, topic.id)
+    else:
+        skill = db.get(Skill, skill_id)
+        if skill is None:
+            raise HTTPException(status_code=404, detail="not_found")
+        topic = _topic_of_skill(db, skill)
+        subject = _subject_of_skill(db, skill.id)
+    if subject is None:
+        raise HTTPException(status_code=404, detail="not_found")
+    return topic, skill, subject
+
+
+@router.post("/theory", status_code=status.HTTP_201_CREATED)
+def create_theory(body: TheoryCreate, current: User = Depends(get_current_user), db: Session = Depends(get_db)):
+    topic, skill, subject = _resolve_theory_target(db, body.topic_id, body.skill_id)
+    _require_owned(subject, current)
+    card = TheoryCard(
+        owner_id=current.id,
+        topic_id=body.topic_id,
+        skill_id=body.skill_id,
+        title=body.title.strip(),
+        body=body.body.strip(),
+        formulas=body.formulas,
+        examples=body.examples,
+        diagrams=body.diagrams,
+        position=body.position,
+    )
+    db.add(card)
+    db.commit()
+    db.refresh(card)
+    return {"card": _theory_view(card, current)}
+
+
+def _require_editable_card(db: Session, card_id: int, current: User) -> TheoryCard:
+    card = db.get(TheoryCard, card_id)
+    if card is None:
+        raise HTTPException(status_code=404, detail="not_found")
+    if card.owner_id is None:
+        raise HTTPException(status_code=403, detail="built_in_content_is_read_only")
+    if card.owner_id != current.id:
+        raise HTTPException(status_code=403, detail="built_in_content_is_read_only")
+    return card
+
+
+@router.patch("/theory/{card_id}")
+def update_theory(
+    card_id: int, body: TheoryUpdate, current: User = Depends(get_current_user), db: Session = Depends(get_db)
+):
+    card = _require_editable_card(db, card_id, current)
+    data = body.model_dump(exclude_unset=True, exclude_none=True)
+    for field in ("title", "body"):
+        if field in data:
+            value = str(data[field]).strip()
+            if not value:
+                raise HTTPException(status_code=422, detail="validation")
+            setattr(card, field, value)
+    for field in ("formulas", "examples", "diagrams", "position"):
+        if field in data:
+            setattr(card, field, data[field])
+    db.commit()
+    db.refresh(card)
+    return {"card": _theory_view(card, current)}
+
+
+@router.delete("/theory/{card_id}", status_code=status.HTTP_204_NO_CONTENT)
+def delete_theory(card_id: int, current: User = Depends(get_current_user), db: Session = Depends(get_db)):
+    card = _require_editable_card(db, card_id, current)
+    db.delete(card)
     db.commit()
     return None

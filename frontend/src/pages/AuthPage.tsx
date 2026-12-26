@@ -47,7 +47,7 @@ export default function AuthPage() {
     setError('')
     setBusy('demo')
     try {
-      await login('demo@axiom.app', 'axiom123')
+      await login('demo@astra.app', 'astra123')
       navigate('/', { replace: true })
     } catch (err) {
       setError(apiErrorText(err, t as never))
@@ -62,58 +62,60 @@ export default function AuthPage() {
     { icon: 'lightbulb', title: t('authFeature3T'), text: t('authFeature3X') },
   ]
 
+  const tab = (active: boolean) =>
+    `cursor-pointer rounded-lg px-3 py-2 text-[13.5px] font-semibold transition ${active ? 'bg-panel text-text shadow-sm' : 'text-muted hover:text-text'}`
+
   return (
-    <div className="auth">
-      <section className="auth-art">
-        <div className="auth-orbit orbit-a" />
-        <div className="auth-orbit orbit-b" />
-        <div className="auth-grid" />
-        <div className="auth-logo">
+    <div className="grid min-h-screen grid-cols-1 lg:grid-cols-[minmax(0,1.05fr)_minmax(0,0.95fr)]">
+      <section className="relative flex flex-col justify-between gap-8 overflow-hidden border-b border-border bg-bg-soft p-7 lg:border-r lg:border-b-0 lg:p-12">
+        <div className="pointer-events-none absolute -top-40 -right-32 size-105 rounded-full bg-accent/10 blur-3xl" aria-hidden="true" />
+        <div className="pointer-events-none absolute -bottom-44 -left-24 size-96 rounded-full bg-blue/10 blur-3xl" aria-hidden="true" />
+        <div className="relative flex items-center gap-3">
           <BrandMark size={40} />
           <div>
-            <div className="brand-name">Axiom</div>
-            <div className="brand-sub">Learning Intelligence</div>
+            <div className="font-display text-[19px] leading-none font-extrabold tracking-[-0.02em]">Astra</div>
+            <div className="mt-0.5 text-[10px] tracking-[0.07em] text-muted uppercase">Learning Intelligence</div>
           </div>
         </div>
 
-        <div className="auth-copy">
+        <div className="relative">
           <div className="eyebrow">{t('authEyebrow')}</div>
-          <h1>
+          <h1 className="font-display text-[clamp(calc(var(--num-scale)*30px),5vw,calc(var(--num-scale)*46px))] leading-[1.06] font-extrabold tracking-[-0.03em]">
             {t('authTitle')}
             <br />
-            <span className="accent-text">{t('authAccent')}</span>
+            <span className="text-accent-text">{t('authAccent')}</span>
           </h1>
-          <p>{t('authSub')}</p>
-          <ul className="feature-list">
+          <p className="mt-4 max-w-lg text-[15px] leading-relaxed text-text-2">{t('authSub')}</p>
+          <ul className="mt-8 flex flex-col gap-4 max-lg:hidden">
             {features.map((f) => (
-              <li key={f.title}>
-                <span className="feature-ico">
+              <li className="flex items-start gap-3" key={f.title}>
+                <span className="grid size-10 shrink-0 place-items-center rounded-xl bg-accent-soft text-accent-text">
                   <Icon name={f.icon} size={18} />
                 </span>
                 <div>
-                  <div className="feature-title">{f.title}</div>
-                  <div className="feature-text">{f.text}</div>
+                  <div className="text-sm font-semibold">{f.title}</div>
+                  <div className="text-[12.5px] leading-relaxed text-muted">{f.text}</div>
                 </div>
               </li>
             ))}
           </ul>
         </div>
 
-        <div className="auth-foot">{t('authFoot')}</div>
+        <div className="relative text-xs text-muted max-lg:hidden">{t('authFoot')}</div>
       </section>
 
-      <section className="auth-form-wrap">
-        <div className="auth-card">
-          <div className="auth-lang">
+      <section className="flex items-center justify-center px-4 py-10 sm:px-6 lg:px-10">
+        <div className="w-full max-w-105">
+          <div className="mb-4 flex justify-end">
             <LangMenu />
           </div>
 
-          <div className="tabs" role="tablist">
+          <div className="grid grid-cols-2 gap-1 rounded-xl border border-border bg-panel-2 p-1" role="tablist">
             <button
               type="button"
               role="tab"
               aria-selected={mode === 'login'}
-              className={mode === 'login' ? 'tab active' : 'tab'}
+              className={tab(mode === 'login')}
               onClick={() => {
                 setMode('login')
                 setError('')
@@ -125,7 +127,7 @@ export default function AuthPage() {
               type="button"
               role="tab"
               aria-selected={mode === 'register'}
-              className={mode === 'register' ? 'tab active' : 'tab'}
+              className={tab(mode === 'register')}
               onClick={() => {
                 setMode('register')
                 setError('')
@@ -135,8 +137,10 @@ export default function AuthPage() {
             </button>
           </div>
 
-          <h2 className="auth-title">{mode === 'login' ? t('loginTitle') : t('registerTitle')}</h2>
-          <p className="auth-sub">{mode === 'login' ? t('loginSub') : t('registerSub')}</p>
+          <h2 className="mt-5 font-display text-2xl font-extrabold tracking-[-0.02em]">
+            {mode === 'login' ? t('loginTitle') : t('registerTitle')}
+          </h2>
+          <p className="mt-1 mb-5 text-[13.5px] text-muted">{mode === 'login' ? t('loginSub') : t('registerSub')}</p>
 
           <form onSubmit={submit} className="form">
             {mode === 'register' && (
@@ -170,21 +174,21 @@ export default function AuthPage() {
 
             {error && <ErrorBox>{error}</ErrorBox>}
 
-            <button type="submit" className="btn primary lg full" disabled={!!busy}>
+            <button type="submit" className="btn btn-primary btn-lg btn-full" disabled={!!busy}>
               {busy === 'form' ? '…' : mode === 'login' ? t('loginBtn') : t('registerBtn')}
               {busy !== 'form' && <Icon name="arrowRight" size={18} />}
             </button>
           </form>
 
-          <div className="auth-divider">
+          <div className="my-4 flex items-center gap-3 text-[11px] font-semibold tracking-[0.1em] text-muted uppercase before:h-px before:flex-1 before:bg-border after:h-px after:flex-1 after:bg-border">
             <span>{t('orLabel')}</span>
           </div>
 
-          <button type="button" className="btn soft full" onClick={() => void demo()} disabled={!!busy}>
+          <button type="button" className="btn btn-soft btn-full" onClick={() => void demo()} disabled={!!busy}>
             <Icon name="sparkles" size={18} />
             {t('demoBtn')}
           </button>
-          <p className="auth-hint">{t('demoNote')}</p>
+          <p className="mt-2.5 text-center text-xs text-muted">{t('demoNote')}</p>
         </div>
       </section>
     </div>

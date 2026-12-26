@@ -8,12 +8,25 @@ from pathlib import Path
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.staticfiles import StaticFiles
+from starlette.exceptions import HTTPException as StarletteHTTPException
 
 from .core.config import BASE_DIR, settings
 from .core.database import Base, SessionLocal, engine
 from .domain.mastery import MODEL_VERSION
 from .routers import account, analytics, attempts, auth, knowledge, planning, questions
 from .services.seed import init_seed
+
+
+class SPAStaticFiles(StaticFiles):
+    """Serve index.html for client-side routes such as /graph and /knowledge."""
+
+    async def get_response(self, path, scope):  # type: ignore[override]
+        try:
+            return await super().get_response(path, scope)
+        except StarletteHTTPException as exc:
+            if exc.status_code == 404 and not path.startswith("api/"):
+                return await super().get_response("index.html", scope)
+            raise
 
 
 def _prepare_database() -> None:
@@ -31,9 +44,9 @@ async def lifespan(_app: FastAPI):
 
 
 def create_app() -> FastAPI:
-    app = FastAPI(title="Axiom MVP API", version="0.1.0", lifespan=lifespan)
+    app = FastAPI(title="Astra MVP API", version="0.1.0", lifespan=lifespan)
 
-    origins = os.getenv("AXIOM_CORS_ORIGINS", "*")
+    origins = os.getenv("ASTRA_CORS_ORIGINS", "*")
     allow_origins = [o.strip() for o in origins.split(",") if o.strip()] or ["*"]
     app.add_middleware(
         CORSMiddleware,
@@ -64,7 +77,7 @@ def create_app() -> FastAPI:
     # Serve the built frontend in production (Docker). In dev, Vite proxies /api.
     dist_dir = Path(BASE_DIR).parent / "frontend" / "dist"
     if dist_dir.is_dir():
-        app.mount("/", StaticFiles(directory=str(dist_dir), html=True), name="frontend")
+        app.mount("/", SPAStaticFiles(directory=str(dist_dir), html=True), name="frontend")
 
     return app
 

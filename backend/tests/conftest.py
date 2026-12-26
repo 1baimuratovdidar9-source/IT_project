@@ -4,8 +4,8 @@ from __future__ import annotations
 import os
 import tempfile
 
-os.environ.setdefault("AXIOM_AUTO_CREATE", "false")
-os.environ.setdefault("AXIOM_SEED_DEMO", "false")
+os.environ.setdefault("ASTRA_AUTO_CREATE", "false")
+os.environ.setdefault("ASTRA_SEED_DEMO", "false")
 
 import pytest
 from fastapi.testclient import TestClient

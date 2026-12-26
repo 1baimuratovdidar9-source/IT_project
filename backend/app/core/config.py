@@ -32,15 +32,15 @@ class Settings:
 
 
 def load_settings() -> Settings:
-    db_url = os.getenv("AXIOM_DATABASE_URL", "sqlite:///./axiom_mvp.db")
+    db_url = os.getenv("ASTRA_DATABASE_URL", "sqlite:///./astra_mvp.db")
     return Settings(
         database_url=db_url,
-        app_name="Axiom",
-        token_ttl_days=int(os.getenv("AXIOM_TOKEN_TTL_DAYS", "30")),
-        auto_create=_bool("AXIOM_AUTO_CREATE", True),
-        seed_demo=_bool("AXIOM_SEED_DEMO", True),
-        seed_on_start=_bool("AXIOM_SEED_ON_START", False),
-        community_url=os.getenv("AXIOM_COMMUNITY_URL", "").strip(),
+        app_name="Astra",
+        token_ttl_days=int(os.getenv("ASTRA_TOKEN_TTL_DAYS", "30")),
+        auto_create=_bool("ASTRA_AUTO_CREATE", True),
+        seed_demo=_bool("ASTRA_SEED_DEMO", True),
+        seed_on_start=_bool("ASTRA_SEED_ON_START", False),
+        community_url=os.getenv("ASTRA_COMMUNITY_URL", "").strip(),
         content_path=BASE_DIR / "app" / "content" / "math.json",
     )
 

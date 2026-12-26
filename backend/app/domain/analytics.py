@@ -20,6 +20,7 @@ from ..models import (
     Topic,
     User,
 )
+from ..services.localization import translator
 from .mastery import blank_state, effective_status
 from .recommendations import accessible_subject_filter, build_recommendations, skill_contexts
 
@@ -31,9 +32,10 @@ def _day_start(day) -> datetime:
 def overview(db: Session, user: User, days: int = 14, now: datetime | None = None) -> dict:
     now = as_utc(now or utcnow())
     today = now.date()
+    tr = translator(user)
 
     attempt_rows = db.execute(
-        select(Attempt, Question.id, Question.prompt, Question.difficulty)
+        select(Attempt, Question.id, Question.prompt, Question.difficulty, Question.external_key)
         .join(Question, Question.id == Attempt.question_id)
         .where(Attempt.user_id == user.id)
         .order_by(Attempt.created_at.desc(), Attempt.id.desc())
@@ -87,8 +89,8 @@ def overview(db: Session, user: User, days: int = 14, now: datetime | None = Non
     for ctx in contexts:
         data = state_data(ctx.skill.id)
         for bucket, key, title in (
-            (by_subject, ctx.subject.id, ctx.subject.title),
-            (by_topic, ctx.topic.id, ctx.topic.title),
+            (by_subject, ctx.subject.id, tr.subject_title(ctx.subject)),
+            (by_topic, ctx.topic.id, tr.topic_title(ctx.topic)),
         ):
             entry = bucket.setdefault(
                 key,
@@ -96,7 +98,7 @@ def overview(db: Session, user: User, days: int = 14, now: datetime | None = Non
                     "id": key,
                     "title": title,
                     "subject_id": ctx.subject.id,
-                    "subject_title": ctx.subject.title,
+                    "subject_title": tr.subject_title(ctx.subject),
                     "skills_total": 0,
                     "skills_assessed": 0,
                     "mastery_sum": 0.0,
@@ -153,21 +155,21 @@ def overview(db: Session, user: User, days: int = 14, now: datetime | None = Non
     question_ids = [row[1] for row in attempt_rows[:15]]
     if question_ids:
         mapping_rows = db.execute(
-            select(QuestionSkill.question_id, Skill.title, QuestionSkill.is_primary)
+            select(QuestionSkill.question_id, Skill.title, QuestionSkill.is_primary, Skill.slug)
             .join(Skill, Skill.id == QuestionSkill.skill_id)
             .where(QuestionSkill.question_id.in_(question_ids))
             .order_by(QuestionSkill.is_primary.desc(), QuestionSkill.weight.desc())
         ).all()
-        for qid, title, _primary in mapping_rows:
-            primary_titles.setdefault(qid, title)
+        for qid, title, _primary, slug in mapping_rows:
+            primary_titles.setdefault(qid, tr.skill_title_by_slug(slug, title))
 
     recent = []
-    for attempt, qid, prompt, difficulty in attempt_rows[:15]:
+    for attempt, qid, prompt, difficulty, external_key in attempt_rows[:15]:
         recent.append(
             {
                 "id": attempt.id,
                 "question_id": qid,
-                "prompt": prompt,
+                "prompt": tr.question_text(external_key, prompt),
                 "skill_title": primary_titles.get(qid, ""),
                 "is_correct": attempt.is_correct,
                 "hints_used": attempt.hints_used,
@@ -192,12 +194,32 @@ def overview(db: Session, user: User, days: int = 14, now: datetime | None = Non
         for rec in build_recommendations(db, user, limit=5, now=now)
     ]
 
+    # Current streak: consecutive active days ending today (or yesterday).
+    streak_cursor = today if today in active_days else today - timedelta(days=1)
+    active_streak = 0
+    while streak_cursor in active_days:
+        active_streak += 1
+        streak_cursor -= timedelta(days=1)
+
+    # Fixed 120-day history for the active-day strip. The count gives the colour shade.
+    attempt_counts: dict = defaultdict(int)
+    for attempt, *_ in attempt_rows:
+        attempt_counts[as_utc(attempt.created_at).date()] += 1
+    active_history = []
+    for offset in range(120):
+        day = today - timedelta(days=119 - offset)
+        active_history.append(
+            {"date": day.isoformat(), "active": day in active_days, "attempts": attempt_counts.get(day, 0)}
+        )
+
     return {
         "observed": {
             "attempts_total": total,
             "correct_total": correct,
             "accuracy": round(correct / total, 4) if total else None,
             "active_days": len(active_days),
+            "active_streak": active_streak,
+            "active_history": active_history,
             "last_attempt_at": iso(as_utc(attempt_rows[0][0].created_at)) if attempt_rows else None,
         },
         "estimated": {

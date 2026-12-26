@@ -7,7 +7,7 @@ from typing import Literal
 from pydantic import BaseModel, Field
 
 Lang = Literal["ru", "en", "kk"]
-Theme = Literal["light", "dark"]
+Theme = Literal["light", "dark", "ocean", "sunset"]
 Confidence = Literal["low", "medium", "high"]
 
 
@@ -98,6 +98,26 @@ class SkillMappingIn(BaseModel):
     skill_id: int
     weight: float = Field(default=1.0, gt=0, le=1)
     is_primary: bool = False
+
+
+class TheoryCreate(BaseModel):
+    topic_id: int | None = None
+    skill_id: int | None = None
+    title: str = Field(min_length=1, max_length=200)
+    body: str = Field(min_length=1, max_length=20000)
+    formulas: list[str] = Field(default_factory=list, max_length=30)
+    examples: list[dict] = Field(default_factory=list, max_length=30)
+    diagrams: list[dict] = Field(default_factory=list, max_length=20)
+    position: int = 0
+
+
+class TheoryUpdate(BaseModel):
+    title: str | None = Field(default=None, min_length=1, max_length=200)
+    body: str | None = Field(default=None, min_length=1, max_length=20000)
+    formulas: list[str] | None = Field(default=None, max_length=30)
+    examples: list[dict] | None = Field(default=None, max_length=30)
+    diagrams: list[dict] | None = Field(default=None, max_length=20)
+    position: int | None = None
 
 
 class QuestionCreate(BaseModel):

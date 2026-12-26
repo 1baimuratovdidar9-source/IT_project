@@ -10,6 +10,8 @@ import {
   Loader,
   PageHead,
   STATUS_COLORS,
+  topicIcon,
+  StatusBar,
   apiErrorText,
   fmtDateTime,
   fmtPercent,
@@ -43,6 +45,14 @@ export default function AnalyticsPage() {
 
   const { observed, estimated } = data
   const coveragePct = Math.round(estimated.evidence_coverage * 100)
+  const activeHistory = observed.active_history ?? []
+  const activeStreak = observed.active_streak ?? 0
+  const activity = data.activity ?? []
+  const actTotal = activity.reduce((sum, day) => sum + day.attempts, 0)
+  const actCorrect = activity.reduce((sum, day) => sum + day.correct, 0)
+  const actActiveDays = activity.filter((day) => day.attempts > 0).length
+  const actAccuracy = actTotal ? Math.round((actCorrect / actTotal) * 100) : null
+  const sq = (level: number) => (level > 0 ? `day-sq day-sq-${Math.min(4, level)}` : 'day-sq')
 
   return (
     <div className="page">
@@ -50,88 +60,154 @@ export default function AnalyticsPage() {
 
       {error && <ErrorBox>{error}</ErrorBox>}
 
-      <div className="two-col">
-        <section className="card pad">
+      <div className="grid grid-cols-1 items-start gap-4 lg:grid-cols-2">
+        <section className="card p-5">
           <div className="card-head">
             <div>
               <h2 className="card-title">{t('anObserved')}</h2>
               <div className="card-sub">{t('anObservedSub')}</div>
             </div>
           </div>
-          <div className="stat-grid mt-12">
-            <div className="fact">
-              <span className="fact-label">{t('anAttempts')}</span>
-              <span className="fact-value">{observed.attempts_total}</span>
-              <span className="fact-sub">{t('anCorrectN', { n: observed.correct_total })}</span>
+          <div className="mt-4 grid gap-3 sm:grid-cols-2">
+            <div className="flex flex-col gap-1 rounded-xl border border-border bg-panel-2 p-4">
+              <span className="text-xs font-medium text-muted">{t('anAttempts')}</span>
+              <span className="font-display text-[calc(var(--num-scale)*26px)] leading-none font-extrabold">{observed.attempts_total}</span>
+              <span className="text-xs text-muted">{t('anCorrectN', { n: observed.correct_total })}</span>
             </div>
-            <div className="fact">
-              <span className="fact-label">{t('anAccuracy')}</span>
-              <span className="fact-value">{observed.accuracy === null ? '—' : `${Math.round(observed.accuracy * 100)}%`}</span>
-              <span className="fact-sub">{t('statAccuracyCap')}</span>
-            </div>
-            <div className="fact">
-              <span className="fact-label">{t('anActiveDays')}</span>
-              <span className="fact-value">{observed.active_days}</span>
-              <span className="fact-sub">
-                {observed.last_attempt_at ? fmtDateTime(observed.last_attempt_at, locale) : t('noData')}
+            <div className="flex flex-col gap-1 rounded-xl border border-border bg-panel-2 p-4">
+              <span className="text-xs font-medium text-muted">{t('anAccuracy')}</span>
+              <span className="font-display text-[calc(var(--num-scale)*26px)] leading-none font-extrabold">
+                {observed.accuracy === null ? '—' : `${Math.round(observed.accuracy * 100)}%`}
               </span>
+              <span className="text-xs text-muted">{t('statAccuracyCap')}</span>
+            </div>
+          </div>
+          <div className="mt-5">
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <span className="font-display text-[15.5px] font-bold">
+                {t('anActiveDays')} <span className="font-sans text-[13px] font-normal text-muted">· {t('anLastDays', { n: activeHistory.length })}</span>
+              </span>
+              <span className="flex flex-wrap gap-1.5">
+                <span className="chip chip-sm">{t('anActiveTotal', { n: observed.active_days })}</span>
+                <span className="chip chip-sm">{t('anStreakN', { n: activeStreak })}</span>
+              </span>
+            </div>
+            <div className="mt-3 overflow-x-auto pb-1">
+              <div className="grid w-max grid-flow-col grid-rows-[repeat(5,14px)] gap-[3px]" aria-label={t('anStreakTitle')}>
+                {activeHistory.map((day) => {
+                  const attempts = day.attempts ?? (day.active ? 1 : 0)
+                  const level = Math.min(4, attempts)
+                  const dateLabel = new Date(`${day.date}T00:00:00`).toLocaleDateString(locale, { day: 'numeric', month: 'short' })
+                  return <span key={day.date} className={sq(level)} title={`${dateLabel} · ${t('anDayAttempts', { n: attempts })}`} />
+                })}
+              </div>
+            </div>
+            <div className="mt-3 flex items-center gap-1.5 text-xs text-muted">
+              <span>{t('anLegendLess')}</span>
+              {[0, 1, 2, 3, 4].map((level) => (
+                <span key={level} className={sq(level)} aria-hidden="true" />
+              ))}
+              <span>{t('anLegendMore')}</span>
+            </div>
+            <div className="thinking mt-3">{t('anStreakHint')}</div>
+            <div className="thinking mt-3">
+              {observed.last_attempt_at ? fmtDateTime(observed.last_attempt_at, locale) : t('noData')}
             </div>
           </div>
         </section>
 
-        <section className="card pad">
+        <section className="card p-5">
           <div className="card-head">
             <div>
               <h2 className="card-title">{t('anEstimated')}</h2>
               <div className="card-sub">{t('anEstimatedSub')}</div>
             </div>
           </div>
-          <div className="mt-12">
-            <div className="rec-row-head">
-              <span className="rec-title">{t('anCoverage')}</span>
+          <div className="mt-4">
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <span className="font-display text-[15.5px] font-bold">{t('anCoverage')}</span>
               <span className="rec-meta">
                 {t('anAssessed')}: {estimated.skills_assessed} {t('anOf', { n: estimated.skills_total })} · {coveragePct}%
               </span>
             </div>
-            <div className="bar mt-12">
+            <div className="bar mt-3">
               <span style={{ width: `${coveragePct}%`, background: 'var(--accent)' }} />
             </div>
           </div>
-          <div className="chip-list mt-16">
+          <div className="mt-5">
+            <StatusBar
+              segments={STATUS_ORDER.map((status) => ({
+                key: status,
+                value: estimated.status_counts[status] || 0,
+                label: statusLabel(status, t as never),
+                color: STATUS_COLORS[status],
+              }))}
+            />
+          </div>
+          <div className="mt-3 flex flex-wrap gap-1.5">
             {STATUS_ORDER.map((status) => (
-              <span className="chip km-chip" key={status}>
+              <span className="chip chip-sm" key={status}>
                 <span className="type-dot" style={{ background: STATUS_COLORS[status] }} />
                 {statusLabel(status, t as never)} <b>{estimated.status_counts[status] || 0}</b>
               </span>
             ))}
           </div>
-          <p className="thinking mt-12">{t('anSeparateNote')}</p>
-          <p className="thinking mt-12">{t('anModel', { model: estimated.model_version })}</p>
+          <p className="thinking mt-3">{t('anSeparateNote')}</p>
+          <p className="thinking mt-3">{t('anModel', { model: estimated.model_version })}</p>
         </section>
       </div>
 
-      <section className="card pad mt-16">
+      <section className="card p-5">
         <div className="card-head">
           <div>
             <h2 className="card-title">{t('anActivity')}</h2>
             <div className="card-sub">{t('anActivitySub')}</div>
           </div>
+          <div className="flex flex-wrap items-center gap-3 text-xs text-muted">
+            <span className="inline-flex items-center gap-1.5">
+              <span className="h-2.5 w-3.5 rounded-sm bg-gradient-to-b from-blue to-blue/40" />
+              {t('anLegendAttempts')}
+            </span>
+            <span className="inline-flex items-center gap-1.5">
+              <span className="h-0.5 w-4 rounded bg-green" />
+              {t('anLegendAccuracy')}
+            </span>
+            <span className="chip chip-sm">{t('anLegendToday')}</span>
+          </div>
         </div>
-        <div className="table-wrap mt-12">
-          <ActivityChart daily={data.activity} locale={locale} />
+        <div className="mt-4 grid grid-cols-3 gap-3 max-[560px]:grid-cols-1">
+          <div className="flex flex-col gap-0.5 rounded-xl border border-border bg-panel-2 px-4 py-3">
+            <span className="font-display text-xl leading-none font-extrabold">{actTotal}</span>
+            <span className="text-xs text-muted">{t('anActAttempts')}</span>
+          </div>
+          <div className="flex flex-col gap-0.5 rounded-xl border border-border bg-panel-2 px-4 py-3">
+            <span className="font-display text-xl leading-none font-extrabold">{actActiveDays}</span>
+            <span className="text-xs text-muted">{t('anActActive')}</span>
+          </div>
+          <div className="flex flex-col gap-0.5 rounded-xl border border-border bg-panel-2 px-4 py-3">
+            <span className="font-display text-xl leading-none font-extrabold">{actAccuracy === null ? '—' : `${actAccuracy}%`}</span>
+            <span className="text-xs text-muted">{t('anActAccuracy')}</span>
+          </div>
+        </div>
+        <div className="mt-3 overflow-x-auto">
+          <ActivityChart
+            daily={activity}
+            locale={locale}
+            labels={{ attempts: t('anLegendAttempts'), accuracy: t('anLegendAccuracy'), today: t('anLegendToday') }}
+          />
         </div>
       </section>
 
-      <div className="two-col mt-16">
-        <section className="card pad">
+      <div className="grid grid-cols-1 items-start gap-4 lg:grid-cols-2">
+        <section className="card p-5">
           <div className="card-head">
             <div>
               <h2 className="card-title">{t('anTopics')}</h2>
               <div className="card-sub">{t('anTopicsSub')}</div>
             </div>
           </div>
-          <div className="table-wrap mt-12">
-            <table className="data-table">
+          <div className="mt-3 overflow-x-auto">
+            <table className="data-table min-w-[520px]">
               <thead>
                 <tr>
                   <th>{t('anColTopic')}</th>
@@ -143,21 +219,26 @@ export default function AnalyticsPage() {
                 {data.topics.map((topic) => (
                   <tr key={topic.id}>
                     <td>
-                      <b>{topic.title}</b>
+                      <span className="inline-flex items-center gap-2">
+                        <span className="grid size-6 shrink-0 place-items-center rounded-md bg-accent-soft text-accent-text">
+                          <Icon name={topicIcon(topic.title)} size={13} />
+                        </span>
+                        <b className="text-text">{topic.title}</b>
+                      </span>
                     </td>
                     <td>
                       {topic.skills_assessed} / {topic.skills_total}
-                      <div className="bar mt-12" style={{ minWidth: 70 }}>
+                      <div className="bar mt-2" style={{ minWidth: 70 }}>
                         <span style={{ width: `${Math.round(topic.coverage * 100)}%`, background: 'var(--blue)' }} />
                       </div>
                     </td>
                     <td>
                       {topic.avg_mastery === null ? (
-                        <span className="muted">{t('anNoMastery')}</span>
+                        <span className="text-muted">{t('anNoMastery')}</span>
                       ) : (
                         <>
-                          <b>{fmtPercent(topic.avg_mastery)}</b>
-                          <div className="bar mt-12" style={{ minWidth: 70 }}>
+                          <b className="text-text">{fmtPercent(topic.avg_mastery)}</b>
+                          <div className="bar mt-2" style={{ minWidth: 70 }}>
                             <span style={{ width: `${Math.round(topic.avg_mastery * 100)}%`, background: 'var(--accent)' }} />
                           </div>
                         </>
@@ -170,7 +251,7 @@ export default function AnalyticsPage() {
           </div>
         </section>
 
-        <section className="card pad">
+        <section className="card p-5">
           <div className="card-head">
             <div>
               <h2 className="card-title">{t('anAttention')}</h2>
@@ -178,26 +259,26 @@ export default function AnalyticsPage() {
             </div>
           </div>
           {data.needing_attention.length === 0 ? (
-            <div className="mini-empty mt-12">
+            <div className="mini-empty mt-3">
               <Icon name="check" size={16} /> {t('anAttentionEmpty')}
             </div>
           ) : (
-            <div className="stack mt-12">
+            <div className="rec-list">
               {data.needing_attention.map((item) => (
-                <div className="rec-row" key={item.skill_id}>
-                  <div className="rec-row-head">
-                    <span className="rec-ico">
+                <div className="flex flex-col gap-2.5" key={item.skill_id}>
+                  <div className="flex flex-wrap items-center gap-2">
+                    <span className="grid size-9 shrink-0 place-items-center rounded-xl bg-accent-soft text-accent-text">
                       <Icon name={ACTION_ICONS[item.action]} size={18} />
                     </span>
-                    <span className="rec-title">{item.skill_title}</span>
-                    <span className="chip sm">{t(`action_${item.action}` as never)}</span>
+                    <span className="font-display text-[15.5px] font-bold">{item.skill_title}</span>
+                    <span className="chip chip-sm">{t(`action_${item.action}` as never)}</span>
                     <span className="rec-meta">
                       {item.topic_title} · {fmtPercent(item.mastery)}
                     </span>
                   </div>
-                  <div className="rec-reason">{item.explanation_short}</div>
-                  <div className="rec-actions">
-                    <button type="button" className="btn primary sm" onClick={() => navigate(`/learn?skill=${item.skill_id}`)}>
+                  <div className="text-sm text-text-2">{item.explanation_short}</div>
+                  <div className="flex flex-wrap items-center gap-2">
+                    <button type="button" className="btn btn-primary btn-sm" onClick={() => navigate(`/learn?skill=${item.skill_id}`)}>
                       <Icon name="play" size={14} />
                       {t('accept')}
                     </button>
@@ -209,7 +290,7 @@ export default function AnalyticsPage() {
         </section>
       </div>
 
-      <section className="card pad mt-16">
+      <section className="card p-5">
         <div className="card-head">
           <div>
             <h2 className="card-title">{t('anRecent')}</h2>
@@ -217,12 +298,12 @@ export default function AnalyticsPage() {
           </div>
         </div>
         {data.recent_attempts.length === 0 ? (
-          <div className="mini-empty mt-12">
+          <div className="mini-empty mt-3">
             <Icon name="info" size={16} /> {t('recentEmpty')}
           </div>
         ) : (
-          <div className="table-wrap mt-12">
-            <table className="data-table">
+          <div className="mt-3 overflow-x-auto">
+            <table className="data-table min-w-[560px]">
               <thead>
                 <tr>
                   <th>{t('anColTime')}</th>
@@ -234,18 +315,18 @@ export default function AnalyticsPage() {
               <tbody>
                 {data.recent_attempts.map((a) => (
                   <tr key={a.id}>
-                    <td className="cell-time" title={fmtDateTime(a.created_at, locale)}>
+                    <td className="whitespace-nowrap" title={fmtDateTime(a.created_at, locale)}>
                       {timeAgo(a.created_at, t as never)}
                     </td>
-                    <td className="cell-prompt">{a.prompt}</td>
+                    <td className="max-w-80">{a.prompt}</td>
                     <td>{a.skill_title}</td>
                     <td>
-                      <span className="chip sm" style={{ color: a.is_correct ? 'var(--green)' : 'var(--red)' }}>
+                      <span className="chip chip-sm" style={{ color: a.is_correct ? 'var(--green)' : 'var(--red)' }}>
                         <Icon name={a.is_correct ? 'check' : 'x'} size={13} />
                         {a.is_correct ? t('anCorrect') : t('anWrong')}
                       </span>
-                      {a.hints_used && <div className="thinking">{t('anHints')}</div>}
-                      {a.solution_seen && <div className="thinking">{t('anSolution')}</div>}
+                      {a.hints_used && <div className="thinking mt-1">{t('anHints')}</div>}
+                      {a.solution_seen && <div className="thinking mt-1">{t('anSolution')}</div>}
                     </td>
                   </tr>
                 ))}

@@ -1,4 +1,4 @@
-"""Alembic environment. The database URL comes from AXIOM_DATABASE_URL."""
+"""Alembic environment. The database URL comes from ASTRA_DATABASE_URL."""
 from __future__ import annotations
 
 from logging.config import fileConfig

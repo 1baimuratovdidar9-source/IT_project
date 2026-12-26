@@ -5,8 +5,8 @@ from datetime import datetime, timedelta, timezone
 
 from .db import hash_password
 
-DEMO_EMAIL = "demo@axiom.app"
-DEMO_PASSWORD = "axiom123"
+DEMO_EMAIL = "demo@astra.app"
+DEMO_PASSWORD = "astra123"
 DEMO_NAME = "Алия"
 
 TOPICS = [

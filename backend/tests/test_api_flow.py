@@ -127,7 +127,7 @@ def test_vertical_slice_practice_attempt_and_history(client, register):
     headers, _ = register("flow@example.com")
     tree = get_tree(client, headers)
     skills = flatten_tree(tree)
-    assert len(skills) == 34
+    assert len(skills) == 67
     fractions = skills["Складывать и вычитать дроби"]["skill"]
     assert fractions["state"]["status"] == "UNASSESSED"
     assert fractions["state"]["mastery"] is None
@@ -503,12 +503,12 @@ def test_planner_goals_feedback_and_analytics(client, register):
     assert data["observed"]["attempts_total"] == 2
     assert data["observed"]["correct_total"] == 1
     assert data["observed"]["accuracy"] == 0.5
-    assert data["estimated"]["skills_total"] == 34
+    assert data["estimated"]["skills_total"] == 67
     assert data["estimated"]["skills_assessed"] == 1
-    assert data["estimated"]["evidence_coverage"] == round(1 / 34, 3)
+    assert data["estimated"]["evidence_coverage"] == round(1 / 67, 3)
     assert data["estimated"]["status_counts"]["DEVELOPING"] == 1
-    assert data["estimated"]["status_counts"]["UNASSESSED"] == 33
-    assert len(data["activity"]) == 14
+    assert data["estimated"]["status_counts"]["UNASSESSED"] == 66
+    assert len(data["activity"]) == 28
     assert data["recent_attempts"][0]["prompt"]
     assert data["recent_attempts"][0]["skill_title"] == "Складывать и вычитать дроби"
     topic = next(t for t in data["topics"] if t["title"] == "Дроби")

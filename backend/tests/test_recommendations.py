@@ -51,7 +51,7 @@ def test_recommendation_explains_evidence_after_attempts(session_factory):
         record_attempt(
             db, user, question, answer="0,75", created_at=now - timedelta(days=2), now=now
         )
-        recs = build_recommendations(db, user, limit=34)
+        recs = build_recommendations(db, user, limit=100)
         target = next(r for r in recs if r["skill_id"] == question.skills[0].skill_id)
         assert target["state"]["attempts_count"] == 1
         assert target["state"]["status"] == "PROVISIONAL"
@@ -101,7 +101,7 @@ def test_only_verified_questions_and_accessible_skills_are_recommended(session_f
         db.add(QuestionSkill(question_id=own.id, skill_id=ctx.skill.id, weight=1.0, is_primary=True))
         db.commit()
 
-        recs = build_recommendations(db, user, limit=34)
+        recs = build_recommendations(db, user, limit=100)
         target = next(r for r in recs if r["skill_id"] == ctx.skill.id)
         assert target["question_count"] == verified_before
 
@@ -121,7 +121,7 @@ def test_skipped_recommendation_is_excluded_for_today_only(session_factory):
             )
         )
         db.commit()
-        after = build_recommendations(db, user, limit=34)
+        after = build_recommendations(db, user, limit=100)
         assert all(r["skill_id"] != top["skill_id"] for r in after)
 
         # Feedback is not learning evidence: no attempts and no state were created.

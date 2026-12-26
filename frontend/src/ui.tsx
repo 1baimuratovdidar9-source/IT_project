@@ -21,6 +21,7 @@ const ICONS: Record<string, ReactNode> = {
     </>
   ),
   analytics: <path d="M5 20v-8M12 20V4M19 20v-5M2.5 20h19" />,
+  graph: <path d="M3 20h18M4 4v16M6.5 15.5c1.8-5.4 3.8-8.5 5.5-8.5s2.7 2.3 3.8 5 2 3.5 3.7 3.5" />,
   settings: <path d="M4 21v-7M4 10V3M12 21v-9M12 8V3M20 21v-5M20 12V3M1.5 14h5M9.5 8h5M17.5 16h5" />,
   sun: (
     <>
@@ -94,6 +95,112 @@ const ICONS: Record<string, ReactNode> = {
     </>
   ),
   chevronDown: <path d="m6 9 6 6 6-6" />,
+  search: (
+    <>
+      <circle cx="11" cy="11" r="7" />
+      <path d="m20 20-3.5-3.5" />
+    </>
+  ),
+  flame: <path d="M12 22c4 0 7-2.7 7-6.6 0-2.8-1.7-4.7-3.6-6.3C14 7.8 13 6.2 13 3c-3 1.6-5 4.5-5 7.5 0 1.5.5 2.7 1.3 3.7-.8-.2-1.6-.7-2.2-1.4C6.4 14 6 15.8 6 17.2 6 20.1 8.6 22 12 22z" />,
+  book: <path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20M4 19.5V5a2 2 0 0 1 2-2h13a1 1 0 0 1 1 1v13H6.5A2.5 2.5 0 0 0 4 19.5z" />,
+  mathFraction: (
+    <>
+      <text x="7" y="11" textAnchor="middle" fontSize="9" fontWeight="700" fill="currentColor" stroke="none">a</text>
+      <line x1="4" y1="13" x2="10" y2="13" stroke="currentColor" strokeWidth="1.4" />
+      <text x="7" y="20" textAnchor="middle" fontSize="9" fontWeight="700" fill="currentColor" stroke="none">b</text>
+      <path d="M14 6l6 12M20 6l-6 12" />
+    </>
+  ),
+  mathPercent: (
+    <>
+      <circle cx="7" cy="7" r="2.4" />
+      <circle cx="17" cy="17" r="2.4" />
+      <path d="M19 5 5 19" />
+    </>
+  ),
+  mathProportion: (
+    <>
+      <path d="M4 8h16M4 16h16" />
+      <circle cx="7" cy="12" r="1" fill="currentColor" stroke="none" />
+      <circle cx="17" cy="12" r="1" fill="currentColor" stroke="none" />
+    </>
+  ),
+  mathEquation: (
+    <>
+      <circle cx="7" cy="9" r="1.6" fill="currentColor" stroke="none" />
+      <circle cx="7" cy="15" r="1.6" fill="currentColor" stroke="none" />
+      <path d="M11 12h9" />
+    </>
+  ),
+  mathExpression: (
+    <>
+      <path d="M8 5 4 12l4 7M16 5l4 7-4 7" />
+      <path d="M10 9h4M10 15h4" />
+    </>
+  ),
+  mathGeometry: (
+    <>
+      <path d="M12 4 21 20H3z" />
+      <path d="M12 4v16" strokeDasharray="2 2" />
+    </>
+  ),
+  mathCoordinate: (
+    <>
+      <path d="M4 20V4M4 20h16" />
+      <path d="M8 16 12 10l4 3 4-6" />
+    </>
+  ),
+  mathMeasure: (
+    <>
+      <path d="M3 16h18v3H3z" />
+      <path d="M6 16v-3M9 16v-2M12 16v-3M15 16v-2M18 16v-3" />
+    </>
+  ),
+  mathNumbers: (
+    <>
+      <path d="M7 4 5 20M17 4 15 20M3 9h18M2 15h18" />
+    </>
+  ),
+  mathAlgebra: (
+    <>
+      <path d="M5 18 12 6l7 12" />
+      <path d="M9 13h6" />
+      <path d="M17 6l3 3-3 3" />
+    </>
+  ),
+  planReview: (
+    <>
+      <path d="M21 12a9 9 0 1 1-2.6-6.4" />
+      <path d="M21 3v6h-6" />
+      <path d="m9 12 2.2 2.2 4.3-4.3" />
+    </>
+  ),
+  planRecs: (
+    <>
+      <path d="M12 2l2.4 5.6L20.5 8.4l-4.6 4.1 1.2 6.5L12 16l-5.1 3 1.2-6.5L3.5 8.4l6.1-.8z" />
+      <circle cx="12" cy="12" r="2" fill="currentColor" stroke="none" />
+    </>
+  ),
+  planGoal: (
+    <>
+      <path d="M5 21V4" />
+      <path d="M5 5h11l-2 4 2 4H5" />
+      <circle cx="5" cy="21" r="1.5" fill="currentColor" stroke="none" />
+    </>
+  ),
+  planTime: (
+    <>
+      <circle cx="12" cy="12" r="9" />
+      <path d="M12 7v5l3.5 2" />
+      <path d="M12 3v1.5M12 21v-1.5" />
+    </>
+  ),
+  planKnowledge: (
+    <>
+      <path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H20v16H6.5A2.5 2.5 0 0 0 4 21.5z" />
+      <path d="M4 5.5v16M8 7h8M8 11h8M8 15h5" />
+    </>
+  ),
 }
 
 export function Icon({
@@ -163,10 +270,10 @@ export function LangMenu({
   }
 
   return (
-    <div className={`lang-menu${align === 'left' ? ' align-left' : ''}`} ref={rootRef}>
+    <div className="relative" ref={rootRef}>
       <button
         type="button"
-        className="lang-menu-btn"
+        className="btn btn-soft btn-sm"
         aria-haspopup="listbox"
         aria-expanded={open}
         aria-label="Language"
@@ -177,14 +284,18 @@ export function LangMenu({
         <Icon name="chevronDown" size={14} />
       </button>
       {open && (
-        <div className="lang-menu-list" role="listbox" aria-label="Language">
+        <div
+          className={`absolute top-[calc(100%+6px)] z-50 min-w-40 rounded-xl border border-border bg-panel p-1.5 shadow-xl ${align === 'left' ? 'left-0' : 'right-0'}`}
+          role="listbox"
+          aria-label="Language"
+        >
           {LANGS.map((item) => (
             <button
               key={item.code}
               type="button"
               role="option"
               aria-selected={lang === item.code}
-              className={`lang-menu-item${lang === item.code ? ' active' : ''}`}
+              className={`flex w-full items-center justify-between gap-3 rounded-lg px-3 py-2 text-left text-[13.5px] transition ${lang === item.code ? 'font-semibold text-accent-text' : 'text-text-2 hover:bg-panel-2 hover:text-text'}`}
               onClick={() => pick(item.code)}
             >
               <span>{item.label}</span>
@@ -199,7 +310,7 @@ export function LangMenu({
 
 export function BrandMark({ size = 36 }: { size?: number }) {
   return (
-    <svg width={size} height={size} viewBox="0 0 32 32" className="brand-svg" aria-hidden="true">
+    <svg width={size} height={size} viewBox="0 0 32 32" className="shrink-0" aria-hidden="true">
       <rect width="32" height="32" rx="9" fill="var(--accent)" />
       <path
         d="M9 23 16 8l7 15M11.6 18.5h8.8"
@@ -232,7 +343,7 @@ export function Ring({
   const c = 2 * Math.PI * r
   const v = Math.max(0, Math.min(100, value || 0))
   return (
-    <div className="ring" style={{ width: size, height: size }}>
+    <div className="relative grid shrink-0 place-items-center" style={{ width: size, height: size }}>
       <svg width={size} height={size} viewBox={`0 0 ${size} ${size}`}>
         <circle cx={size / 2} cy={size / 2} r={r} fill="none" stroke={track} strokeWidth={stroke} />
         <circle
@@ -249,7 +360,7 @@ export function Ring({
           style={{ transition: 'stroke-dashoffset 1s cubic-bezier(.22,1,.36,1)' }}
         />
       </svg>
-      <div className="ring-center">{children}</div>
+      <div className="absolute inset-0 grid place-items-center text-center">{children}</div>
     </div>
   )
 }
@@ -287,6 +398,18 @@ export function Loader({ label }: { label?: string }) {
   )
 }
 
+export function Skeleton({ className = '', lines = 3 }: { className?: string; lines?: number }) {
+  return (
+    <div className={`skeleton-block ${className}`.trim()}>
+      <div className="flex flex-col gap-3">
+        {Array.from({ length: lines }).map((_, i) => (
+          <div key={i} className="skeleton skeleton-line" style={{ width: i === lines - 1 ? '60%' : '100%' }} />
+        ))}
+      </div>
+    </div>
+  )
+}
+
 export function ErrorBox({ children }: { children: ReactNode }) {
   return (
     <div className="error-box" role="alert">
@@ -318,6 +441,32 @@ export function ArrowLink({ to, children }: { to: string; children: ReactNode })
   )
 }
 
+export function StatusBar({
+  segments,
+}: {
+  segments: { key: string; value: number; label: string; color: string }[]
+}) {
+  const total = segments.reduce((sum, segment) => sum + segment.value, 0)
+  if (total === 0) return null
+  return (
+    <div
+      className="flex h-2.5 w-full gap-1 [&>span]:block [&>span]:h-full [&>span]:rounded-full"
+      role="img"
+      aria-label={segments.map((segment) => `${segment.label}: ${segment.value}`).join(', ')}
+    >
+      {segments
+        .filter((segment) => segment.value > 0)
+        .map((segment) => (
+          <span
+            key={segment.key}
+            style={{ width: `${(segment.value / total) * 100}%`, background: segment.color }}
+            title={`${segment.label}: ${segment.value}`}
+          />
+        ))}
+    </div>
+  )
+}
+
 export const STATUS_COLORS: Record<Status, string> = {
   UNASSESSED: 'var(--muted)',
   PROVISIONAL: 'var(--amber)',
@@ -335,6 +484,22 @@ export const ACTION_ICONS: Record<ActionCode, string> = {
   practice: 'play',
   diagnostic: 'target',
   recheck: 'eye',
+}
+
+export function topicIcon(title: string): string {
+  const t = (title || '').toLowerCase()
+  if (t.includes('дроб') || t.includes('fraction')) return 'mathFraction'
+  if (t.includes('процент') || t.includes('percent')) return 'mathPercent'
+  if (t.includes('пропорц') || t.includes('proportion') || t.includes('similar')) return 'mathProportion'
+  if (t.includes('уравнен') || t.includes('equation') || t.includes('system')) return 'mathEquation'
+  if (t.includes('выражен') || t.includes('скоб') || t.includes('expression') || t.includes('bracket')) return 'mathExpression'
+  if (t.includes('функц') || t.includes('график') || t.includes('function') || t.includes('graph') || t.includes('parabola')) return 'graph'
+  if (t.includes('геометр') || t.includes('треуголь') || t.includes('треугольник') || t.includes('triangle') || t.includes('geometr') || t.includes('area')) return 'mathGeometry'
+  if (t.includes('координат') || t.includes('точк') || t.includes('coordinate') || t.includes('point')) return 'mathCoordinate'
+  if (t.includes('площад') || t.includes('объ') || t.includes('масштаб') || t.includes('volume') || t.includes('measure') || t.includes('unit')) return 'mathMeasure'
+  if (t.includes('алгебр') || t.includes('перемен') || t.includes('algebra') || t.includes('formula') || t.includes('identit')) return 'mathAlgebra'
+  if (t.includes('арифмет') || t.includes('числ') || t.includes('действ') || t.includes('number') || t.includes('divisib') || t.includes('power') || t.includes('decimal') || t.includes('natural') || t.includes('negative') || t.includes('average') || t.includes('mean')) return 'mathNumbers'
+  return 'mathNumbers'
 }
 
 export function fmtPercent(value: number | null | undefined): string {

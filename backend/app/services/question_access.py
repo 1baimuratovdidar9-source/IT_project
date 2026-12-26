@@ -8,6 +8,7 @@ from sqlalchemy import and_, func, or_, select
 from sqlalchemy.orm import Session
 
 from ..core.timeutil import as_utc, iso, utcnow
+from ..domain.validators import build_numeric_choices
 from ..models import (
     Attempt,
     Concept,
@@ -63,35 +64,44 @@ def require_accessible_skill(db: Session, skill_id: int, user: User):
     return row
 
 
-def serialize_question(question: Question, db: Session, include_answer: bool = False) -> dict:
+def serialize_question(
+    question: Question, db: Session, include_answer: bool = False, tr=None
+) -> dict:
     mapping_rows = db.execute(
-        select(QuestionSkill, Skill.title)
+        select(QuestionSkill, Skill.title, Skill.slug)
         .join(Skill, Skill.id == QuestionSkill.skill_id)
         .where(QuestionSkill.question_id == question.id)
         .order_by(QuestionSkill.is_primary.desc(), QuestionSkill.weight.desc())
     ).all()
+    localized = tr.question(question) if tr is not None else None
+    choices = build_numeric_choices(
+        question.type, question.answer_spec, question.external_key or question.id
+    )
+    if tr is not None and tr.en:
+        choices = [choice.replace(",", ".") for choice in choices]
     data = {
         "id": question.id,
         "owner_id": question.owner_id,
         "status": question.status,
         "type": question.type,
-        "prompt": question.prompt,
-        "options": question.options or [],
+        "prompt": localized["prompt"] if localized else question.prompt,
+        "options": localized["options"] if localized else (question.options or []),
+        "choices": choices,
         "difficulty": question.difficulty,
-        "language": question.language,
+        "language": tr.lang if tr is not None else question.language,
         "skills": [
             {
                 "skill_id": mapping.skill_id,
-                "skill_title": title,
+                "skill_title": tr.skill_title_by_slug(slug, title) if tr is not None else title,
                 "weight": mapping.weight,
                 "is_primary": mapping.is_primary,
             }
-            for mapping, title in mapping_rows
+            for mapping, title, slug in mapping_rows
         ],
         "created_at": iso(question.created_at),
     }
     if include_answer:
-        data["explanation"] = question.explanation
+        data["explanation"] = localized["explanation"] if localized else question.explanation
         data["answer_spec"] = question.answer_spec
     return data
 

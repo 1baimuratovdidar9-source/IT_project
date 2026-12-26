@@ -5,6 +5,7 @@ with ``register_validator`` without changing the common learning model.
 """
 from __future__ import annotations
 
+import random
 from dataclasses import dataclass
 from decimal import Decimal, InvalidOperation
 from typing import Callable
@@ -114,6 +115,78 @@ def display_answer(question_type: str, answer_spec: dict, options: list | None) 
         return str(answer_spec.get("value", "")).replace(".", ",")
     accepted = (answer_spec or {}).get("accepted") or []
     return str(accepted[0]) if accepted else ""
+
+
+def _format_choice(value: Decimal) -> str:
+    text = format(value.normalize(), "f")
+    if "." in text:
+        text = text.rstrip("0").rstrip(".")
+    return text.replace(".", ",")
+
+
+def build_numeric_choices(
+    question_type: str, answer_spec: dict | None, seed: str | int = 0
+) -> list[str]:
+    """Build four answer choices for a numeric short-answer question.
+
+    The correct value comes from the question bank; the three distractors are
+    deterministic neighbours (sign, double, plus/minus one). The order depends
+    on the question seed, so the options are stable for every attempt.
+    """
+    if question_type != "short_answer":
+        return []
+    spec = answer_spec or {}
+    if spec.get("mode") != "number":
+        return []
+    try:
+        correct = Decimal(str(spec.get("value", "")))
+    except InvalidOperation:
+        return []
+    if not correct.is_finite():
+        return []
+
+    def usable(value: Decimal) -> Decimal | None:
+        if not value.is_finite():
+            return None
+        if abs(value - correct) < Decimal("0.000001"):
+            return None
+        return value
+
+    if correct == 0:
+        raw = [Decimal(1), Decimal(-1), Decimal(2), Decimal(-2), Decimal("0.5")]
+    elif correct == correct.to_integral_value():
+        raw = [-correct, correct + 1, correct - 1, correct * 2, -(correct + 1), correct + 2, correct * 10]
+    else:
+        raw = [-correct, correct + 1, correct - 1, correct * 2, correct / 2, -correct * 2]
+
+    distractors: list[Decimal] = []
+    for item in raw:
+        value = usable(item)
+        if value is None:
+            continue
+        if any(abs(value - taken) < Decimal("0.000001") for taken in distractors):
+            continue
+        distractors.append(value)
+        if len(distractors) == 3:
+            break
+
+    step = Decimal(1)
+    k = 2
+    while len(distractors) < 3:
+        for value in (correct + step * k, correct - step * k):
+            candidate = usable(value)
+            if candidate is None:
+                continue
+            if any(abs(candidate - taken) < Decimal("0.000001") for taken in distractors):
+                continue
+            distractors.append(candidate)
+            if len(distractors) == 3:
+                break
+        k += 1
+
+    options = [correct, *distractors]
+    random.Random(str(seed)).shuffle(options)
+    return [_format_choice(value) for value in options]
 
 
 def validate_question_payload(payload: dict) -> None:

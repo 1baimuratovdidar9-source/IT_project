@@ -42,7 +42,7 @@ function Shell({ children }) {
         <div className="brand">
           <BrandMark size={38} />
           <div>
-            <div className="brand-name">Axiom</div>
+            <div className="brand-name">Astra</div>
             <div className="brand-sub">Adaptive Learning</div>
           </div>
         </div>

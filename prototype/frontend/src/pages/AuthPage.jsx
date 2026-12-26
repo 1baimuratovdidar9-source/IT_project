@@ -76,7 +76,7 @@ export default function AuthPage() {
         <div className="auth-logo">
           <BrandMark size={40} />
           <div>
-            <div className="brand-name">Axiom</div>
+            <div className="brand-name">Astra</div>
             <div className="brand-sub">Adaptive Intelligence for Learning</div>
           </div>
         </div>
@@ -89,7 +89,7 @@ export default function AuthPage() {
             <span className="accent-text">Понимай, почему ошибаешься.</span>
           </h1>
           <p>
-            Axiom исследует, как ты решаешь задачи: какие темы знаешь устойчиво, где ошибаешься и что мешает двигаться дальше.
+            Astra исследует, как ты решаешь задачи: какие темы знаешь устойчиво, где ошибаешься и что мешает двигаться дальше.
             Вместо общего плана — персональная стратегия обучения.
           </p>
           <ul className="feature-list">
@@ -125,7 +125,7 @@ export default function AuthPage() {
           <p className="auth-sub">
             {mode === 'login'
               ? 'Продолжай с того места, где остановилась система.'
-              : 'После короткой диагностики Axiom построит твою карту знаний.'}
+              : 'После короткой диагностики Astra построит твою карту знаний.'}
           </p>
 
           <form onSubmit={submit} className="form">

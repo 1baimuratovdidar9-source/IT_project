@@ -3,7 +3,7 @@ import { api, getToken, setToken } from './api'
 import { useI18n } from './i18n'
 import type { Theme, User } from './types'
 
-const THEME_KEY = 'axiom_mvp_theme'
+const THEME_KEY = 'astra_mvp_theme'
 
 interface AuthValue {
   user: User | null
@@ -24,7 +24,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const [loading, setLoading] = useState(true)
   const [theme, setThemeState] = useState<Theme>(() => {
     const stored = localStorage.getItem(THEME_KEY)
-    return stored === 'dark' || stored === 'light' ? stored : 'light'
+    return stored === 'dark' || stored === 'light' || stored === 'ocean' || stored === 'sunset' ? stored : 'light'
   })
 
   useEffect(() => {
