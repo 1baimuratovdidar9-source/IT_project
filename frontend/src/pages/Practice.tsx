@@ -4,6 +4,7 @@ import { api } from '../api'
 import { useI18n } from '../i18n'
 import { extractExpressionsFromText } from '../graph/storage'
 import { ErrorBox, Icon, fmtDecimal, fmtPercent, statusLabel, apiErrorText, STATUS_COLORS } from '../ui'
+import TutorPanel, { useTutorStatus } from '../TutorPanel'
 import type { AttemptResult, Question, SkillState } from '../types'
 
 function resolveChoiceText(item: Question, raw: string): string | null {
@@ -38,6 +39,8 @@ export default function Practice({ queue, skillTitle, source, skillId, topicTitl
   const [submitting, setSubmitting] = useState(false)
   const [error, setError] = useState('')
   const [finished, setFinished] = useState(queue.length === 0)
+  const [tutorOpen, setTutorOpen] = useState(false)
+  const tutorStatus = useTutorStatus()
   const [summary, setSummary] = useState<{ attempted: number; correct: number; updates: Record<number, SkillState> }>({
     attempted: 0,
     correct: 0,
@@ -412,6 +415,17 @@ export default function Practice({ queue, skillTitle, source, skillId, topicTitl
           {question.type && (
             <span className="chip chip-sm">{isChoice ? t('formTypeChoice') : t('formShort')}</span>
           )}
+          {tutorStatus?.enabled && (
+            <button
+              type="button"
+              className="btn btn-soft btn-sm"
+              aria-expanded={tutorOpen}
+              onClick={() => setTutorOpen((v) => !v)}
+            >
+              <Icon name="sparkles" size={15} />
+              {t('tutor')}
+            </button>
+          )}
           <button type="button" className="btn btn-ghost btn-sm" onClick={handleExit}>
             <Icon name="x" size={15} />
             {t('close')}
@@ -603,6 +617,16 @@ export default function Practice({ queue, skillTitle, source, skillId, topicTitl
           </div>
         )}
       </section>
+
+      {tutorOpen && tutorStatus?.enabled && (
+        <TutorPanel
+          key={question.id}
+          questionId={question.id}
+          skillId={skillId ?? null}
+          allowMistake={!!result && !result.validation.is_correct}
+          onClose={() => setTutorOpen(false)}
+        />
+      )}
     </div>
   )
 }

@@ -149,6 +149,17 @@ class AttemptIn(BaseModel):
     time_spent_seconds: int | None = Field(default=None, ge=0, le=86400)
 
 
+TutorMode = Literal["explain", "hint", "mistake", "custom"]
+
+
+class TutorAskIn(BaseModel):
+    mode: TutorMode
+    skill_id: int | None = None
+    question_id: int | None = None
+    topic_id: int | None = None
+    text: str = Field(default="", max_length=1000)
+
+
 class FeedbackIn(BaseModel):
     skill_id: int
     action: str = Field(min_length=1, max_length=20)

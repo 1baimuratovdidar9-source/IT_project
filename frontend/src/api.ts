@@ -55,6 +55,49 @@ export async function api<T>(path: string, { method = 'GET', body, auth = true }
   return data as T
 }
 
+interface StreamOptions {
+  body?: unknown
+  signal?: AbortSignal
+  onText: (piece: string) => void
+}
+
+/** POST a JSON body and pass answer pieces to onText as they arrive. */
+export async function apiStream(path: string, { body, signal, onText }: StreamOptions): Promise<void> {
+  const headers: Record<string, string> = { 'Content-Type': 'application/json' }
+  const token = getToken()
+  if (token) headers.Authorization = `Bearer ${token}`
+  let res: Response
+  try {
+    res = await fetch(`/api${path}`, {
+      method: 'POST',
+      headers,
+      body: body !== undefined ? JSON.stringify(body) : undefined,
+      signal,
+    })
+  } catch (err) {
+    if (err instanceof DOMException && err.name === 'AbortError') throw err
+    throw new ApiError('network', 0, 'network')
+  }
+  if (!res.ok) {
+    const detail = (await res.json().catch(() => null)) as { detail?: unknown } | null
+    const code = typeof detail?.detail === 'string' ? detail.detail : 'generic'
+    throw new ApiError(code, res.status, code)
+  }
+  const reader = res.body?.getReader()
+  if (!reader) {
+    onText(await res.text())
+    return
+  }
+  const decoder = new TextDecoder()
+  for (;;) {
+    const { done, value } = await reader.read()
+    if (done) break
+    if (value) onText(decoder.decode(value, { stream: true }))
+  }
+  const tail = decoder.decode()
+  if (tail) onText(tail)
+}
+
 export function downloadJson(filename: string, data: unknown): void {
   const blob = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' })
   const url = URL.createObjectURL(blob)

@@ -25,10 +25,19 @@ class Settings:
     seed_on_start: bool
     community_url: str
     content_path: Path
+    llm_base_url: str
+    llm_api_key: str
+    llm_model: str
+    tutor_daily_limit: int
 
     @property
     def is_sqlite(self) -> bool:
         return self.database_url.startswith("sqlite")
+
+    @property
+    def tutor_enabled(self) -> bool:
+        """The AI tutor is on only when the LLM service is fully configured."""
+        return bool(self.llm_base_url.strip() and self.llm_api_key.strip() and self.llm_model.strip())
 
 
 def load_settings() -> Settings:
@@ -42,6 +51,10 @@ def load_settings() -> Settings:
         seed_on_start=_bool("ASTRA_SEED_ON_START", False),
         community_url=os.getenv("ASTRA_COMMUNITY_URL", "").strip(),
         content_path=BASE_DIR / "app" / "content" / "math.json",
+        llm_base_url=os.getenv("LLM_BASE_URL", "").strip(),
+        llm_api_key=os.getenv("LLM_API_KEY", "").strip(),
+        llm_model=os.getenv("LLM_MODEL", "").strip(),
+        tutor_daily_limit=int(os.getenv("ASTRA_TUTOR_DAILY_LIMIT", "30")),
     )
 
 

@@ -2,6 +2,7 @@ import { useCallback, useEffect, useState } from 'react'
 import { api } from '../api'
 import { useI18n } from '../i18n'
 import { ErrorBox, Icon, Loader, apiErrorText } from '../ui'
+import TutorPanel, { useTutorStatus } from '../TutorPanel'
 
 export interface TheoryExample {
   title?: string
@@ -378,6 +379,8 @@ export default function TheoryView({
   const [actionError, setActionError] = useState('')
   const [note, setNote] = useState('')
   const [busy, setBusy] = useState(false)
+  const [tutorOpen, setTutorOpen] = useState(false)
+  const tutorStatus = useTutorStatus()
 
   const load = useCallback(async () => {
     try {
@@ -469,12 +472,35 @@ export default function TheoryView({
           ) : null}
         </div>
         <div className="page-head-actions">
+          {tutorStatus?.enabled && (
+            <button
+              type="button"
+              className="btn btn-soft"
+              aria-expanded={tutorOpen}
+              onClick={() => setTutorOpen((v) => !v)}
+            >
+              <Icon name="sparkles" size={16} />
+              {t('tutor')}
+            </button>
+          )}
           <button type="button" className="btn btn-soft" onClick={onBack}>
             <Icon name="arrowLeft" size={16} />
             {t('backToSkills')}
           </button>
         </div>
       </header>
+
+      {tutorOpen && tutorStatus?.enabled && (
+        <div className="mb-4">
+          <TutorPanel
+            key={`${topicId}-${skillId ?? 'topic'}`}
+            topicId={topicId}
+            skillId={skillId}
+            allowMistake={false}
+            onClose={() => setTutorOpen(false)}
+          />
+        </div>
+      )}
 
       {error && <ErrorBox>{error}</ErrorBox>}
       {!data && !error && <Loader />}

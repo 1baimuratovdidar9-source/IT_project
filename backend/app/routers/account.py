@@ -22,6 +22,7 @@ from ..models import (
     Topic,
     Concept,
     SkillGroup,
+    TutorMessage,
     User,
 )
 from ..schemas import DeleteAccountIn, PasswordChangeIn, PreferencesIn, ProfileIn
@@ -184,6 +185,20 @@ def export_data(current: User = Depends(get_current_user), db: Session = Depends
         }
         for g in db.execute(select(Goal).where(Goal.user_id == current.id)).scalars()
     ]
+    tutor_messages = [
+        {
+            "skill_id": m.skill_id,
+            "question_id": m.question_id,
+            "topic_id": m.topic_id,
+            "mode": m.mode,
+            "role": m.role,
+            "content": m.content,
+            "created_at": iso(m.created_at),
+        }
+        for m in db.execute(
+            select(TutorMessage).where(TutorMessage.user_id == current.id).order_by(TutorMessage.id)
+        ).scalars()
+    ]
     feedback = [
         {
             "skill_id": f.skill_id,
@@ -205,6 +220,7 @@ def export_data(current: User = Depends(get_current_user), db: Session = Depends
         "derived_states": states,
         "reviews": reviews,
         "goals": goals,
+        "tutor_messages": tutor_messages,
         "recommendation_feedback": feedback,
     }
 
