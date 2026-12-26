@@ -17,11 +17,11 @@ interface SkillNode {
   title: string
   x: number
   y: number
-  r: number
   status: Status
   mastery: number | null
   topicId: number
   topicTitle: string
+  icon: string
 }
 
 interface TopicNode {
@@ -29,10 +29,11 @@ interface TopicNode {
   title: string
   x: number
   y: number
-  angle: number
+  icon: string
   skills: SkillNode[]
   solved: number
   avg: number | null
+  row: number
 }
 
 interface RelationEdge {
@@ -42,21 +43,75 @@ interface RelationEdge {
   d: string
 }
 
-const STATUS_ORDER: Status[] = ['ESTABLISHED', 'DEVELOPING', 'PROVISIONAL', 'UNASSESSED', 'REQUIRES_REASSESSMENT']
-
-const W = 1160
-const C = W / 2
-const R_TOPIC = 330
-const TOPIC_R = 44
-const SKILL_GAP = 34
-const ROOT_R = 74
-
-function nodeRadius(mastery: number | null): number {
-  if (mastery === null) return 5.5
-  return 5.5 + Math.max(0, Math.min(1, mastery)) * 4.5
+interface BranchEdge {
+  key: string
+  d: string
+  childId: number
 }
 
-function wrapTitle(title: string, maxChars = 14, maxLines = 4): string[] {
+const STATUS_ORDER: Status[] = ['ESTABLISHED', 'DEVELOPING', 'PROVISIONAL', 'UNASSESSED', 'REQUIRES_REASSESSMENT']
+
+// The map canvas is always dark, like a game skill tree, in both themes.
+const DARK_STATUS: Record<Status, string> = {
+  ESTABLISHED: '#63e08d',
+  DEVELOPING: '#6fb0ff',
+  PROVISIONAL: '#f2b34d',
+  UNASSESSED: '#7c8ea9',
+  REQUIRES_REASSESSMENT: '#ff7f63',
+}
+
+const W = 1100
+const H = 850
+const ROOT = { x: 550, y: 64 }
+const ROOT_R = 46
+const ROOT_RING = 54
+const TOPIC_R = 26
+const TOPIC_RING = 31
+const TOPIC_ARC = 34
+const SKILL_R = 13.5
+const SKILL_RING = 16.5
+
+const ROW_GEOM = [
+  { baseY: 195, depth: 24, rx: 135 },
+  { baseY: 362, depth: 28, rx: 265 },
+  { baseY: 532, depth: 28, rx: 370 },
+  { baseY: 704, depth: 28, rx: 440 },
+]
+
+function splitRows(total: number): number[] {
+  if (total <= 3) return [total]
+  if (total <= 8) {
+    const first = Math.ceil(total / 3)
+    return [first, total - first]
+  }
+  if (total <= 14) {
+    const second = Math.ceil((total - 3) / 2)
+    return [3, second, total - 3 - second]
+  }
+  return [3, 5, 6, total - 14]
+}
+
+function iconFor(title: string, fallback = 'mathAlgebra'): string {
+  const text = title.toLowerCase()
+  if (/дроб/.test(text)) return 'mathFraction'
+  if (/процент/.test(text)) return 'mathPercent'
+  if (/пропорц|подоби/.test(text)) return 'mathProportion'
+  if (/уравнен|систем/.test(text)) return 'mathEquation'
+  if (/скобк|выражен/.test(text)) return 'mathExpression'
+  if (/график|функц|линейн/.test(text)) return 'graph'
+  if (/координат/.test(text)) return 'mathCoordinate'
+  if (/треугольник|пифагор|геометр|фигур/.test(text)) return 'mathGeometry'
+  if (/площад|объ[её]м|измер/.test(text)) return 'mathMeasure'
+  if (/делени|делимост|натуральн|порядок|чисел|числа|десятичн|отрицательн|степен|корн/.test(text)) {
+    return 'mathNumbers'
+  }
+  if (/формул|тождеств/.test(text)) return 'mathAlgebra'
+  if (/средн|статистик/.test(text)) return 'analytics'
+  if (/задач/.test(text)) return 'lightbulb'
+  return fallback
+}
+
+function wrapTitle(title: string, maxChars = 16, maxLines = 2): string[] {
   const words = title.split(/\s+/).filter(Boolean)
   const lines: string[] = []
   let current = ''
@@ -72,8 +127,7 @@ function wrapTitle(title: string, maxChars = 14, maxLines = 4): string[] {
   if (current) lines.push(current)
   if (lines.length <= maxLines) return lines
   const kept = lines.slice(0, maxLines)
-  const last = kept[maxLines - 1]
-  kept[maxLines - 1] = `${last.slice(0, Math.max(1, maxChars - 1))}…`
+  kept[maxLines - 1] = `${kept[maxLines - 1].slice(0, Math.max(1, maxChars - 1))}…`
   return kept
 }
 
@@ -98,50 +152,59 @@ export default function KnowledgeGraph({
   >(null)
   const [focusTopic, setFocusTopic] = useState<number | null>(null)
 
-  const { rootTitle, topics, byId, edges, subjectCount } = useMemo(() => {
-    const subjects = tree.subjects
-    const activeSubjects = subjects.filter((subject) => subject.topics.length > 0)
+  const { rootTitle, topics, byId, edges, branches } = useMemo(() => {
+    const activeSubjects = tree.subjects.filter((subject) => subject.topics.length > 0)
     const rawTopics = activeSubjects.flatMap((subject) =>
       subject.topics.map((topic) => ({
         id: topic.id,
         title: topic.title,
+        icon: iconFor(topic.title),
         skills: topic.concepts.flatMap((concept) => concept.skill_groups.flatMap((group) => group.skills)),
       })),
     )
-    const filled = rawTopics.filter((topic) => topic.skills.length > 0)
-    const count = Math.max(1, filled.length)
+
+    const rowCounts = splitRows(rawTopics.length)
     const list: TopicNode[] = []
     const skillList: SkillNode[] = []
+    let cursor = 0
 
-    filled.forEach((topic, topicIndex) => {
-      const angle = -Math.PI / 2 + (2 * Math.PI * topicIndex) / count
-      const tx = C + Math.cos(angle) * R_TOPIC
-      const ty = C + Math.sin(angle) * R_TOPIC
-      const dirX = Math.cos(angle)
-      const dirY = Math.sin(angle)
-      const skills: SkillNode[] = topic.skills.map((skill, skillIndex) => {
-        const dist = TOPIC_R + 26 + skillIndex * SKILL_GAP
-        const node: SkillNode = {
-          id: skill.id,
-          title: skill.title,
-          x: tx + dirX * dist,
-          y: ty + dirY * dist,
-          r: nodeRadius(skill.state.mastery),
-          status: skill.state.status,
-          mastery: skill.state.mastery,
-          topicId: topic.id,
-          topicTitle: topic.title,
-        }
-        skillList.push(node)
-        return node
-      })
-      const solved = topic.skills.reduce((sum, skill) => sum + skill.state.attempts_count, 0)
-      const rated = topic.skills.filter((skill) => skill.state.mastery !== null)
-      const avg =
-        rated.length > 0
-          ? rated.reduce((sum, skill) => sum + (skill.state.mastery as number), 0) / rated.length
-          : null
-      list.push({ id: topic.id, title: topic.title, x: tx, y: ty, angle, skills, solved, avg })
+    rowCounts.forEach((count, row) => {
+      const geom = ROW_GEOM[Math.min(row, ROW_GEOM.length - 1)]
+      for (let k = 0; k < count; k += 1) {
+        const raw = rawTopics[cursor]
+        cursor += 1
+        if (!raw) continue
+        const pos = count === 1 ? 0 : (k / (count - 1)) * 2 - 1
+        const x = ROOT.x + pos * geom.rx
+        const y = geom.baseY + geom.depth * pos * pos
+        const total = raw.skills.length
+        const baseAngle = Math.atan2(y - ROOT.y, x - ROOT.x)
+        const spread = total <= 1 ? 0 : Math.min(1.0, 0.34 * (total - 1))
+        const distance = total <= 3 ? 58 : 68
+        const skills: SkillNode[] = raw.skills.map((skill, index) => {
+          const angle = total <= 1 ? baseAngle : baseAngle - spread + (2 * spread * index) / (total - 1)
+          const node: SkillNode = {
+            id: skill.id,
+            title: skill.title,
+            x: x + Math.cos(angle) * distance,
+            y: y + Math.sin(angle) * distance,
+            status: skill.state.status,
+            mastery: skill.state.mastery,
+            topicId: raw.id,
+            topicTitle: raw.title,
+            icon: iconFor(skill.title, raw.icon),
+          }
+          skillList.push(node)
+          return node
+        })
+        const solved = raw.skills.reduce((sum, skill) => sum + skill.state.attempts_count, 0)
+        const rated = raw.skills.filter((skill) => skill.state.mastery !== null)
+        const avg =
+          rated.length > 0
+            ? rated.reduce((sum, skill) => sum + (skill.state.mastery as number), 0) / rated.length
+            : null
+        list.push({ id: raw.id, title: raw.title, x, y, icon: raw.icon, skills, solved, avg, row })
+      }
     })
 
     const map = new Map(skillList.map((node) => [node.id, node]))
@@ -155,7 +218,7 @@ export default function KnowledgeGraph({
         const dx = to.x - from.x
         const dy = to.y - from.y
         const dist = Math.hypot(dx, dy) || 1
-        const bend = Math.min(46, dist * 0.16) * (from.id < to.id ? 1 : -1)
+        const bend = Math.min(34, dist * 0.14) * (from.id < to.id ? 1 : -1)
         const cx = mx + (-dy / dist) * bend
         const cy = my + (dx / dist) * bend
         return {
@@ -167,136 +230,246 @@ export default function KnowledgeGraph({
       })
       .filter((edge): edge is RelationEdge => edge !== null)
 
+    // Decorative tree branches: root -> first row, each next row -> nearest topic in the row above.
+    const branchList: BranchEdge[] = list.map((topic) => {
+      if (topic.row === 0) {
+        const sy = ROOT.y + ROOT_RING
+        const ey = topic.y - TOPIC_RING
+        const my = (sy + ey) / 2
+        return {
+          key: `b-${topic.id}`,
+          childId: topic.id,
+          d: `M${ROOT.x} ${sy} C${ROOT.x} ${my} ${topic.x} ${my} ${topic.x} ${ey}`,
+        }
+      }
+      const parents = list.filter((item) => item.row === topic.row - 1)
+      let parent = parents[0] ?? list[0]
+      for (const item of parents) {
+        if (Math.abs(item.x - topic.x) < Math.abs(parent.x - topic.x)) parent = item
+      }
+      const sy = parent.y + TOPIC_RING
+      const ey = topic.y - TOPIC_RING
+      const my = (sy + ey) / 2
+      return {
+        key: `b-${topic.id}`,
+        childId: topic.id,
+        d: `M${parent.x} ${sy} C${parent.x} ${my} ${topic.x} ${my} ${topic.x} ${ey}`,
+      }
+    })
+
     return {
       rootTitle: activeSubjects.length === 1 ? activeSubjects[0].title : 'Astra',
       topics: list,
       byId: map,
       edges: edgeList,
-      subjectCount: subjects.length,
+      branches: branchList,
     }
   }, [tree, relations])
 
-  const zoomed = (value: number) => (value - C) * zoom + C
   const topicById = useMemo(() => new Map(topics.map((topic) => [topic.id, topic])), [topics])
+  const zoomed = (value: number) => (value - W / 2) * zoom + W / 2
 
   if (topics.length === 0) {
     return <div className="mini-empty">{t('kmGraphEmpty')}</div>
   }
 
-  const hoveredSkill =
-    hovered?.kind === 'skill' ? (byId.get(hovered.id) ?? null) : selectedId !== null ? (byId.get(selectedId) ?? null) : null
+  const hoveredSkill = hovered?.kind === 'skill' ? (byId.get(hovered.id) ?? null) : null
+  const selectedSkill = selectedId !== null ? (byId.get(selectedId) ?? null) : null
+  const tooltipSkill = hoveredSkill ?? selectedSkill
   const hoveredTopic = hovered?.kind === 'topic' ? (topicById.get(hovered.id) ?? null) : null
-  const activeSkills = new Set<number>()
-  if (hovered?.kind === 'skill') activeSkills.add(hovered.id)
-  if (selectedId !== null) activeSkills.add(selectedId)
   const activeRelationNode = hovered?.kind === 'skill' ? hovered.id : selectedId
 
   const topicDimmed = (topicId: number) => focusTopic !== null && topicId !== focusTopic
   const skillDimmed = (node: SkillNode) => focusTopic !== null && node.topicId !== focusTopic
 
-  const tooltip = (() => {
-    if (hoveredSkill) {
-      return { x: zoomed(hoveredSkill.x), y: zoomed(hoveredSkill.y) }
-    }
-    if (hoveredTopic) return { x: zoomed(hoveredTopic.x), y: zoomed(hoveredTopic.y) }
-    return null
-  })()
+  const tooltipPos = tooltipSkill
+    ? { x: zoomed(tooltipSkill.x), y: zoomed(tooltipSkill.y) }
+    : hoveredTopic
+      ? { x: zoomed(hoveredTopic.x), y: zoomed(hoveredTopic.y) }
+      : null
+
+  const corner = (
+    <g fill="none" stroke="#7fa3d1" strokeWidth="1.4" strokeLinecap="round" strokeLinejoin="round">
+      <path d="M2 66 V2 H66" />
+      <path d="M12 54 V12 H54" />
+      <path d="M24 36 V24 H36" />
+      <path d="M12 24 H24 M24 12 V24" opacity="0.7" />
+      <circle cx="7" cy="7" r="2" fill="#7fa3d1" stroke="none" />
+      <path d="M46 2 V10 M56 2 V14 M2 46 H10 M2 56 H14" opacity="0.6" />
+    </g>
+  )
 
   return (
     <div className="grid grid-cols-1 gap-4 lg:grid-cols-[minmax(0,1fr)_290px]">
-      <div className="min-w-0 overflow-hidden rounded-xl border border-border bg-panel-2">
+      <div className="flex min-w-0 flex-col self-start overflow-hidden rounded-2xl border border-[#1e3048] bg-[#060a10] shadow-card">
         <div className="relative">
           <div className="overflow-x-auto">
             <svg
               className="block h-auto w-full min-[720px]:min-w-0 max-[720px]:min-w-[720px]"
-              viewBox={`0 0 ${W} ${W}`}
+              viewBox={`0 0 ${W} ${H}`}
               role="img"
               aria-label={t('kmGraphTitle')}
             >
               <defs>
-                <pattern id="kg-dots" width="28" height="28" patternUnits="userSpaceOnUse">
-                  <circle cx="1.5" cy="1.5" r="1" fill="var(--border-strong)" opacity="0.4" />
-                </pattern>
-                <radialGradient id="kg-glow" cx="50%" cy="50%" r="55%">
-                  <stop offset="0%" stopColor="var(--accent)" style={{ stopOpacity: 'var(--graph-glow)' }} />
-                  <stop offset="100%" stopColor="var(--accent)" stopOpacity="0" />
+                <radialGradient id="kg-bg" cx="50%" cy="8%" r="92%">
+                  <stop offset="0%" stopColor="#152b44" />
+                  <stop offset="45%" stopColor="#0b1521" />
+                  <stop offset="100%" stopColor="#060a10" />
                 </radialGradient>
-                <radialGradient id="kg-root" cx="35%" cy="30%" r="80%">
-                  <stop offset="0%" stopColor="var(--accent-strong)" />
-                  <stop offset="100%" stopColor="var(--accent)" />
+                <radialGradient id="kg-halo" cx="50%" cy="50%" r="50%">
+                  <stop offset="0%" stopColor="#6fb0ff" stopOpacity="0.5" />
+                  <stop offset="45%" stopColor="#4d8ee0" stopOpacity="0.18" />
+                  <stop offset="100%" stopColor="#4d8ee0" stopOpacity="0" />
                 </radialGradient>
+                <radialGradient id="kg-vignette" cx="50%" cy="42%" r="72%">
+                  <stop offset="55%" stopColor="#02050a" stopOpacity="0" />
+                  <stop offset="100%" stopColor="#02050a" stopOpacity="0.72" />
+                </radialGradient>
+                <linearGradient id="kg-medal" x1="0" y1="0" x2="1" y2="1">
+                  <stop offset="0%" stopColor="#263e5c" />
+                  <stop offset="100%" stopColor="#0d1826" />
+                </linearGradient>
+                <linearGradient id="kg-medal-root" x1="0.2" y1="0" x2="0.8" y2="1">
+                  <stop offset="0%" stopColor="#3a608c" />
+                  <stop offset="55%" stopColor="#1a3049" />
+                  <stop offset="100%" stopColor="#0c1624" />
+                </linearGradient>
+                <linearGradient id="kg-beam" x1="0" y1="0" x2="0" y2="1">
+                  <stop offset="0%" stopColor="#7fb6ff" stopOpacity="0.22" />
+                  <stop offset="100%" stopColor="#7fb6ff" stopOpacity="0" />
+                </linearGradient>
+                <filter id="kg-glow" x="-80%" y="-80%" width="260%" height="260%">
+                  <feGaussianBlur stdDeviation="4.5" result="blur" />
+                  <feMerge>
+                    <feMergeNode in="blur" />
+                    <feMergeNode in="SourceGraphic" />
+                  </feMerge>
+                </filter>
+                <filter id="kg-soft-glow" x="-60%" y="-60%" width="220%" height="220%">
+                  <feGaussianBlur stdDeviation="2.2" result="blur" />
+                  <feMerge>
+                    <feMergeNode in="blur" />
+                    <feMergeNode in="SourceGraphic" />
+                  </feMerge>
+                </filter>
               </defs>
-              <rect x="0" y="0" width={W} height={W} fill="url(#kg-dots)" />
-              <rect x="0" y="0" width={W} height={W} fill="url(#kg-glow)" />
 
-              <g transform={`translate(${C} ${C}) scale(${zoom}) translate(${-C} ${-C})`}>
-                {/* subject -> topic lines */}
-                {topics.map((topic) => (
-                  <line
-                    key={`root-${topic.id}`}
-                    x1={C + Math.cos(topic.angle) * ROOT_R}
-                    y1={C + Math.sin(topic.angle) * ROOT_R}
-                    x2={topic.x}
-                    y2={topic.y}
-                    stroke={focusTopic === topic.id ? 'var(--accent-text)' : 'var(--graph-edge)'}
-                    strokeWidth={focusTopic === topic.id ? 2 : 1.2}
-                    opacity={topicDimmed(topic.id) ? 0.3 : 0.8}
-                  />
-                ))}
+              {/* background */}
+              <rect x="0" y="0" width={W} height={H} fill="url(#kg-bg)" />
+              <polygon points={`${ROOT.x - 34},0 ${ROOT.x + 34},0 ${ROOT.x + 430},${H} ${ROOT.x - 430},${H}`} fill="url(#kg-beam)" opacity="0.55" />
+              {[-3, -2, -1, 0, 1, 2, 3].map((i) => (
+                <line
+                  key={`ray-${i}`}
+                  x1={ROOT.x + i * 34}
+                  y1="0"
+                  x2={ROOT.x + i * 160}
+                  y2={H}
+                  stroke="#8fb8ee"
+                  strokeWidth="0.8"
+                  opacity={i === 0 ? 0.1 : 0.05}
+                />
+              ))}
+              {[150, 300, 470, 660, 860].map((r, i) => (
+                <circle
+                  key={`arc-${r}`}
+                  cx={ROOT.x}
+                  cy={ROOT.y}
+                  r={r}
+                  fill="none"
+                  stroke="#8db1de"
+                  strokeWidth="1"
+                  strokeDasharray={i % 2 === 0 ? '2 8' : '1 12'}
+                  opacity="0.22"
+                />
+              ))}
+              <ellipse cx={ROOT.x} cy={ROOT.y} rx="300" ry="170" fill="url(#kg-halo)" />
+
+              {/* ornaments and frame */}
+              <g transform="translate(20 20)">{corner}</g>
+              <g transform={`translate(${W - 20} 20) scale(-1 1)`}>{corner}</g>
+              <g transform={`translate(20 ${H - 20}) scale(1 -1)`}>{corner}</g>
+              <g transform={`translate(${W - 20} ${H - 20}) scale(-1 -1)`}>{corner}</g>
+              <rect x="8" y="8" width={W - 16} height={H - 16} fill="none" stroke="#35557d" strokeWidth="1" opacity="0.45" rx="10" />
+              <rect x="14" y="14" width={W - 28} height={H - 28} fill="none" stroke="#35557d" strokeWidth="0.8" opacity="0.25" rx="8" strokeDasharray="1 6" />
+
+              <g transform={`translate(${W / 2} ${H / 2}) scale(${zoom}) translate(${-W / 2} ${-H / 2})`}>
+                {/* decorative tree branches */}
+                {branches.map((branch) => {
+                  const active = focusTopic === branch.childId || (hovered?.kind === 'topic' && hovered.id === branch.childId)
+                  return (
+                    <path
+                      key={branch.key}
+                      d={branch.d}
+                      fill="none"
+                      stroke={active ? '#bcd9ff' : '#5f83b3'}
+                      strokeWidth={active ? 2.2 : 1.4}
+                      strokeLinecap="round"
+                      opacity={active ? 0.95 : 0.42}
+                      filter={active ? 'url(#kg-soft-glow)' : undefined}
+                    />
+                  )
+                })}
 
                 {/* topic -> skill lines */}
                 {topics.map((topic) =>
-                  topic.skills.map((skill) => (
-                    <line
-                      key={`t-${skill.id}`}
-                      x1={topic.x}
-                      y1={topic.y}
-                      x2={skill.x}
-                      y2={skill.y}
-                      stroke="var(--border-strong)"
-                      strokeWidth={1.1}
-                      opacity={skillDimmed(skill) ? 0.18 : 0.55}
-                    />
-                  )),
+                  topic.skills.map((skill) => {
+                    const active = focusTopic === topic.id
+                    return (
+                      <line
+                        key={`t-${skill.id}`}
+                        x1={topic.x}
+                        y1={topic.y}
+                        x2={skill.x}
+                        y2={skill.y}
+                        stroke={active ? '#a5c8f5' : '#5f83b3'}
+                        strokeWidth={active ? 1.5 : 1}
+                        opacity={skillDimmed(skill) ? 0.12 : active ? 0.85 : 0.4}
+                      />
+                    )
+                  }),
                 )}
 
                 {/* skill -> skill prerequisite links */}
                 {edges.map((edge) => {
                   const active = activeRelationNode === edge.fromId || activeRelationNode === edge.toId
-                  const dim = focusTopic !== null && (() => {
-                    const from = byId.get(edge.fromId)
-                    const to = byId.get(edge.toId)
-                    return !!from && !!to && from.topicId !== focusTopic && to.topicId !== focusTopic
-                  })()
+                  const from = byId.get(edge.fromId)
+                  const to = byId.get(edge.toId)
+                  const dim =
+                    focusTopic !== null && !!from && !!to && from.topicId !== focusTopic && to.topicId !== focusTopic
                   return (
                     <path
                       key={edge.id}
                       d={edge.d}
                       fill="none"
-                      stroke={active ? 'var(--accent-text)' : 'var(--graph-edge)'}
-                      strokeWidth={active ? 2.2 : 1.25}
+                      stroke={active ? '#f1f7ff' : '#8fb3e0'}
+                      strokeWidth={active ? 2.4 : 1.3}
                       strokeLinecap="round"
-                      opacity={dim ? 0.14 : active ? 1 : 0.75}
+                      opacity={dim ? 0.1 : active ? 1 : 0.6}
+                      filter={active ? 'url(#kg-soft-glow)' : undefined}
                     />
                   )
                 })}
 
-                {/* topic circles */}
+                {/* topic medallions */}
                 {topics.map((topic) => {
                   const dim = topicDimmed(topic.id)
-                  const active = focusTopic === topic.id || hovered?.kind === 'topic' && hovered.id === topic.id
-                  const lines = wrapTitle(topic.title)
-                  const startY = -(lines.length - 1) * 4.8
+                  const active = focusTopic === topic.id || (hovered?.kind === 'topic' && hovered.id === topic.id)
+                  const lines = wrapTitle(topic.title, 22, 2)
+                  const labelWidth = Math.max(...lines.map((line) => line.length)) * 5.55 + 14
+                  const labelHeight = lines.length * 11.5 + 5
+                  const circumference = 2 * Math.PI * TOPIC_ARC
                   return (
                     <g
                       key={`topic-${topic.id}`}
                       role="button"
                       tabIndex={0}
                       className="cursor-pointer"
-                      opacity={dim ? 0.26 : 1}
+                      opacity={dim ? 0.22 : 1}
                       onClick={() => setFocusTopic((prev) => (prev === topic.id ? null : topic.id))}
                       onMouseEnter={() => setHovered({ kind: 'topic', id: topic.id })}
                       onMouseLeave={() => setHovered((prev) => (prev?.kind === 'topic' && prev.id === topic.id ? null : prev))}
+                      onFocus={() => setHovered({ kind: 'topic', id: topic.id })}
+                      onBlur={() => setHovered((prev) => (prev?.kind === 'topic' && prev.id === topic.id ? null : prev))}
                       onKeyDown={(event) => {
                         if (event.key === 'Enter' || event.key === ' ') {
                           event.preventDefault()
@@ -305,18 +478,57 @@ export default function KnowledgeGraph({
                       }}
                       aria-label={`${topic.title}: ${t('topicSkillCount', { n: topic.skills.length })}`}
                     >
-                      {active && <circle cx={topic.x} cy={topic.y} r={TOPIC_R + 7} fill="var(--accent)" opacity="0.14" />}
+                      {active && <circle cx={topic.x} cy={topic.y} r={TOPIC_ARC + 15} fill="#6fb0ff" opacity="0.16" filter="url(#kg-glow)" />}
                       <circle
                         cx={topic.x}
                         cy={topic.y}
-                        r={TOPIC_R}
-                        fill="var(--panel)"
-                        stroke={active ? 'var(--accent-text)' : 'var(--border-strong)'}
-                        strokeWidth={active ? 2.4 : 1.5}
+                        r={TOPIC_RING}
+                        fill="#0a1421"
+                        stroke={active ? '#dbeaff' : '#56789f'}
+                        strokeWidth={active ? 2 : 1.4}
+                        filter={active ? 'url(#kg-soft-glow)' : undefined}
                       />
-                      <text textAnchor="middle" className="pointer-events-none fill-text text-[8.8px] font-bold">
+                      <circle cx={topic.x} cy={topic.y} r={TOPIC_R} fill="url(#kg-medal)" stroke="#3e5b7d" strokeWidth="1" />
+                      {topic.avg !== null && (
+                        <circle
+                          cx={topic.x}
+                          cy={topic.y}
+                          r={TOPIC_ARC}
+                          fill="none"
+                          stroke="#c6f36b"
+                          strokeWidth="2.4"
+                          strokeLinecap="round"
+                          strokeDasharray={`${Math.max(0.5, topic.avg * circumference)} ${circumference}`}
+                          transform={`rotate(-90 ${topic.x} ${topic.y})`}
+                          opacity={active ? 1 : 0.75}
+                        />
+                      )}
+                      <foreignObject x={topic.x - 12} y={topic.y - 12} width="24" height="24" className="pointer-events-none overflow-visible">
+                        <div
+                          className="flex h-full w-full items-center justify-center"
+                          style={{ color: active ? '#ffffff' : '#c3d8f4' }}
+                        >
+                          <Icon name={topic.icon} size={19} strokeWidth={1.7} />
+                        </div>
+                      </foreignObject>
+                      <rect
+                        x={topic.x - labelWidth / 2}
+                        y={topic.y - TOPIC_RING - 8 - labelHeight}
+                        width={labelWidth}
+                        height={labelHeight}
+                        rx="4"
+                        fill="#081220"
+                        opacity="0.86"
+                        stroke={active ? '#9cc2f2' : '#2c4564'}
+                        strokeWidth="0.8"
+                      />
+                      <text
+                        textAnchor="middle"
+                        className="pointer-events-none text-[9.6px] font-semibold"
+                        fill={active ? '#f2f8ff' : '#b3cae7'}
+                      >
                         {lines.map((line, i) => (
-                          <tspan key={i} x={topic.x} y={topic.y + startY + i * 9.6 + 3}>
+                          <tspan key={i} x={topic.x} y={topic.y - TOPIC_RING - 12.5 - (lines.length - 1 - i) * 11.5}>
                             {line}
                           </tspan>
                         ))}
@@ -325,7 +537,7 @@ export default function KnowledgeGraph({
                   )
                 })}
 
-                {/* root: subject */}
+                {/* root medallion */}
                 <g
                   role="button"
                   tabIndex={0}
@@ -341,39 +553,57 @@ export default function KnowledgeGraph({
                   }}
                   aria-label={rootTitle}
                 >
-                  <circle cx={C} cy={C} r={ROOT_R + 12} fill="var(--accent)" opacity="0.12" />
-                  <circle cx={C} cy={C} r={ROOT_R} fill="url(#kg-root)" stroke="var(--border-strong)" strokeWidth="1.5" />
+                  <circle cx={ROOT.x} cy={ROOT.y} r={ROOT_RING + 28} fill="url(#kg-halo)" />
+                  <circle
+                    cx={ROOT.x}
+                    cy={ROOT.y}
+                    r={ROOT_RING + 8}
+                    fill="none"
+                    stroke="#6f9fd8"
+                    strokeWidth="1.2"
+                    strokeDasharray="3 6"
+                    opacity="0.55"
+                  />
+                  <circle
+                    cx={ROOT.x}
+                    cy={ROOT.y}
+                    r={ROOT_RING}
+                    fill="#0b1624"
+                    stroke="#a9c9f2"
+                    strokeWidth="2"
+                    filter="url(#kg-glow)"
+                  />
+                  <circle cx={ROOT.x} cy={ROOT.y} r={ROOT_R} fill="url(#kg-medal-root)" stroke="#7ea6d8" strokeWidth="1.2" />
+                  <foreignObject x={ROOT.x - 20} y={ROOT.y - 20} width="40" height="40" className="pointer-events-none overflow-visible">
+                    <div className="flex h-full w-full items-center justify-center" style={{ color: '#f2f8ff' }}>
+                      <Icon name="sparkles" size={32} strokeWidth={1.5} />
+                    </div>
+                  </foreignObject>
                   <text
-                    textAnchor="middle"
-                    x={C}
-                    y={C - 4}
-                    className="pointer-events-none fill-[#10170a] font-display text-[15px] font-extrabold"
+                    textAnchor="start"
+                    x={ROOT.x + ROOT_RING + 18}
+                    y={ROOT.y + 5}
+                    className="pointer-events-none font-display text-[16px] font-extrabold"
+                    fill="#eaf3ff"
+                    letterSpacing="0.06em"
                   >
-                    {rootTitle.length > 12 ? `${rootTitle.slice(0, 11)}…` : rootTitle}
-                  </text>
-                  <text
-                    textAnchor="middle"
-                    x={C}
-                    y={C + 14}
-                    className="pointer-events-none fill-[#10170a] text-[10px] font-semibold"
-                    opacity="0.75"
-                  >
-                    {t('topicSkillCount', { n: byId.size })}
+                    {rootTitle}
                   </text>
                 </g>
 
-                {/* skill circles */}
+                {/* skill medallions */}
                 {topics.map((topic) =>
                   topic.skills.map((skill) => {
                     const isSelected = selectedId === skill.id
                     const isHovered = hovered?.kind === 'skill' && hovered.id === skill.id
-                    const color = STATUS_COLORS[skill.status]
+                    const color = DARK_STATUS[skill.status]
                     const dim = skillDimmed(skill) && !isSelected
+                    const inactive = skill.mastery === null
                     return (
                       <g
                         key={`skill-${skill.id}`}
                         className="cursor-pointer"
-                        opacity={dim ? 0.22 : 1}
+                        opacity={dim ? 0.2 : 1}
                         onClick={() => {
                           setFocusTopic(topic.id)
                           onSelect(skill.id)
@@ -394,62 +624,74 @@ export default function KnowledgeGraph({
                         aria-label={`${skill.title}${skill.mastery !== null ? ` — ${fmtPercent(skill.mastery)}` : ''}`}
                       >
                         {(isSelected || isHovered) && (
-                          <circle cx={skill.x} cy={skill.y} r={skill.r + 7} fill={color} opacity="0.2" />
+                          <circle cx={skill.x} cy={skill.y} r={SKILL_RING + 10} fill={color} opacity="0.28" filter="url(#kg-glow)" />
                         )}
                         <circle
                           cx={skill.x}
                           cy={skill.y}
-                          r={skill.r}
-                          fill={color}
-                          fillOpacity={skill.mastery === null ? 0.6 : 0.96}
-                          stroke={isSelected ? 'var(--accent-text)' : 'var(--panel)'}
-                          strokeWidth={isSelected ? 2.6 : 1.6}
+                          r={SKILL_RING}
+                          fill="#0a1421"
+                          stroke={color}
+                          strokeWidth={isSelected ? 2.4 : 1.7}
+                          opacity={inactive ? 0.55 : 0.95}
+                          filter={isSelected || isHovered ? 'url(#kg-soft-glow)' : undefined}
                         />
-                        <circle cx={skill.x} cy={skill.y} r={Math.max(skill.r + 9, 18)} fill="transparent" />
+                        <circle cx={skill.x} cy={skill.y} r={SKILL_R} fill="url(#kg-medal)" stroke="#31485f" strokeWidth="0.8" />
+                        <foreignObject x={skill.x - 10} y={skill.y - 10} width="20" height="20" className="pointer-events-none overflow-visible">
+                          <div
+                            className="flex h-full w-full items-center justify-center"
+                            style={{ color: inactive ? '#9fb2ca' : '#eef5ff', opacity: inactive ? 0.75 : 1 }}
+                          >
+                            <Icon name={skill.icon} size={13} strokeWidth={1.7} />
+                          </div>
+                        </foreignObject>
+                        <circle cx={skill.x} cy={skill.y} r={22} fill="transparent" />
                       </g>
                     )
                   }),
                 )}
               </g>
+
+              <rect x="0" y="0" width={W} height={H} fill="url(#kg-vignette)" pointerEvents="none" />
             </svg>
           </div>
 
-          {/* hover tooltip */}
-          {tooltip && hoveredSkill && (
+          {/* hover / selected tooltip */}
+          {tooltipPos && tooltipSkill && (
             <div
-              className="pointer-events-none absolute z-10 w-56 -translate-x-1/2 -translate-y-[calc(100%+16px)] rounded-xl border border-border bg-panel px-3 py-2.5 shadow-card"
+              className="pointer-events-none absolute z-10 w-56 -translate-x-1/2 -translate-y-[calc(100%+20px)] rounded-xl border border-[#2c4564] bg-[#0b1522]/95 px-3 py-2.5 shadow-[0_10px_30px_rgba(0,0,0,0.55)]"
               style={{
-                left: `${Math.min(88, Math.max(12, (tooltip.x / W) * 100))}%`,
-                top: `${Math.min(92, Math.max(16, (tooltip.y / W) * 100))}%`,
+                left: `${Math.min(86, Math.max(14, (tooltipPos.x / W) * 100))}%`,
+                top: `${Math.min(90, Math.max(18, (tooltipPos.y / H) * 100))}%`,
               }}
             >
-              <div className="text-[13px] leading-snug font-semibold text-text">{hoveredSkill.title}</div>
-              <div className="mt-0.5 text-[11px] text-muted">{hoveredSkill.topicTitle}</div>
+              <div className="text-[13px] leading-snug font-semibold text-[#eef5ff]">{tooltipSkill.title}</div>
+              <div className="mt-0.5 text-[11px] text-[#93aac8]">{tooltipSkill.topicTitle}</div>
               <div className="mt-1.5 flex items-center gap-1.5 text-xs">
-                <span className="type-dot" style={{ background: STATUS_COLORS[hoveredSkill.status] }} />
-                <span className="text-text-2">{statusLabel(hoveredSkill.status, t as never)}</span>
-                <b className="ml-auto text-text">
-                  {hoveredSkill.mastery === null ? t('kmGraphNoMastery') : fmtPercent(hoveredSkill.mastery)}
+                <span className="size-2 rounded-full" style={{ background: DARK_STATUS[tooltipSkill.status] }} />
+                <span className="text-[#c2d4ea]">{statusLabel(tooltipSkill.status, t as never)}</span>
+                <b className="ml-auto text-[#f2f8ff]">
+                  {tooltipSkill.mastery === null ? t('kmGraphNoMastery') : fmtPercent(tooltipSkill.mastery)}
                 </b>
               </div>
             </div>
           )}
 
-          {tooltip && hoveredTopic && (
+          {tooltipPos && hoveredTopic && (
             <div
-              className="pointer-events-none absolute z-10 w-60 -translate-x-1/2 -translate-y-[calc(100%+22px)] rounded-xl border border-border bg-panel px-3 py-2.5 shadow-card"
+              className="pointer-events-none absolute z-10 w-60 -translate-x-1/2 -translate-y-[calc(100%+24px)] rounded-xl border border-[#2c4564] bg-[#0b1522]/95 px-3 py-2.5 shadow-[0_10px_30px_rgba(0,0,0,0.55)]"
               style={{
-                left: `${Math.min(88, Math.max(12, (tooltip.x / W) * 100))}%`,
-                top: `${Math.min(92, Math.max(16, (tooltip.y / W) * 100))}%`,
+                left: `${Math.min(86, Math.max(14, (tooltipPos.x / W) * 100))}%`,
+                top: `${Math.min(90, Math.max(18, (tooltipPos.y / H) * 100))}%`,
               }}
             >
-              <div className="text-[13px] leading-snug font-semibold text-text">{hoveredTopic.title}</div>
-              <div className="mt-1 text-[11.5px] text-text-2">{t('topicSkillCount', { n: hoveredTopic.skills.length })}</div>
-              <div className="mt-0.5 text-[11.5px] text-muted">
+              <div className="text-[13px] leading-snug font-semibold text-[#eef5ff]">{hoveredTopic.title}</div>
+              <div className="mt-1 text-[11.5px] text-[#c2d4ea]">{t('topicSkillCount', { n: hoveredTopic.skills.length })}</div>
+              <div className="mt-0.5 text-[11.5px] text-[#93aac8]">
                 {t('kmSolvedN', { n: hoveredTopic.solved })} ·{' '}
                 {hoveredTopic.avg === null ? t('kmAvgNoData') : t('kmAvgProgress', { pct: fmtPercent(hoveredTopic.avg) })}
               </div>
-              <div className="mt-1.5 text-[10.5px] text-muted">{t('kmGraphTopicHint')}</div>
+              <div className="mt-1.5 text-[10.5px] text-[#93aac8]">{t('kmGraphTopicHint')}</div>
             </div>
           )}
 
@@ -457,7 +699,7 @@ export default function KnowledgeGraph({
           <div className="absolute right-3 bottom-3 flex flex-col gap-1.5">
             <button
               type="button"
-              className="icon-btn border border-border bg-panel shadow-card"
+              className="flex size-9 cursor-pointer items-center justify-center rounded-lg border border-[#2c4564] bg-[#0c1624]/90 text-[#dcebff] transition hover:border-[#6f9fd8] hover:bg-[#132238]"
               onClick={() => setZoom((z) => Math.min(2, Math.round((z + 0.2) * 100) / 100))}
               aria-label={t('kmGraphZoomIn')}
               title={t('kmGraphZoomIn')}
@@ -466,7 +708,7 @@ export default function KnowledgeGraph({
             </button>
             <button
               type="button"
-              className="icon-btn border border-border bg-panel shadow-card"
+              className="flex size-9 cursor-pointer items-center justify-center rounded-lg border border-[#2c4564] bg-[#0c1624]/90 text-[#dcebff] transition hover:border-[#6f9fd8] hover:bg-[#132238]"
               onClick={() => setZoom((z) => Math.max(0.6, Math.round((z - 0.2) * 100) / 100))}
               aria-label={t('kmGraphZoomOut')}
               title={t('kmGraphZoomOut')}
@@ -475,7 +717,7 @@ export default function KnowledgeGraph({
             </button>
             <button
               type="button"
-              className="icon-btn border border-border bg-panel shadow-card"
+              className="flex size-9 cursor-pointer items-center justify-center rounded-lg border border-[#2c4564] bg-[#0c1624]/90 text-[#dcebff] transition hover:border-[#6f9fd8] hover:bg-[#132238]"
               onClick={() => {
                 setZoom(1)
                 setFocusTopic(null)
@@ -489,35 +731,31 @@ export default function KnowledgeGraph({
         </div>
 
         {/* legend */}
-        <div className="flex flex-wrap items-center gap-x-5 gap-y-2 border-t border-border px-4 py-3 text-[11px] text-muted">
+        <div className="flex flex-wrap items-center gap-x-5 gap-y-2 border-t border-[#1b2c42] bg-[#070c14] px-4 py-3 text-[11px] text-[#93aac8]">
           <span className="flex flex-wrap items-center gap-1.5">
             <span className="inline-flex items-center gap-1">
-              <span className="inline-block size-5 rounded-full border border-border-strong bg-panel" />
-              <span className="inline-block size-3.5 rounded-full border border-border-strong bg-panel" />
-              <span className="inline-block size-2 rounded-full bg-muted" />
+              <span className="inline-block size-5 rounded-full border-2 border-[#a9c9f2] bg-[#14273c]" />
+              <span className="inline-block size-3.5 rounded-full border border-[#8fb3e0] bg-[#14273c]" />
+              <span className="inline-block size-2 rounded-full border border-[#63e08d] bg-[#14273c]" />
             </span>
             {t('kmGraphLevels')}
-          </span>
-          <span className="flex items-center gap-1.5">
-            <span className="inline-flex items-end gap-1">
-              <span className="size-1.5 rounded-full bg-muted" />
-              <span className="size-2.5 rounded-full bg-muted" />
-              <span className="size-3.5 rounded-full bg-muted" />
-            </span>
-            {t('kmGraphSize')}
           </span>
           <span className="flex flex-wrap items-center gap-2">
             {t('kmGraphColor')}:
             {STATUS_ORDER.map((status) => (
               <span key={status} className="inline-flex items-center gap-1">
-                <span className="size-2.5 rounded-full" style={{ background: STATUS_COLORS[status] }} />
+                <span className="size-2.5 rounded-full" style={{ background: DARK_STATUS[status] }} />
                 {statusLabel(status, t as never)}
               </span>
             ))}
           </span>
           <span className="flex items-center gap-1.5">
-            <span className="h-px w-6 rounded-full" style={{ background: 'var(--graph-edge)' }} />
+            <span className="h-px w-6 rounded-full bg-[#bcd9ff]" />
             {t('kmGraphEdge')}
+          </span>
+          <span className="flex items-center gap-1.5">
+            <span className="h-1.5 w-6 rounded-full bg-[#c6f36b]" />
+            {t('kmGraphProgress')}
           </span>
         </div>
       </div>
@@ -528,7 +766,7 @@ export default function KnowledgeGraph({
           <span className="text-[12px] font-bold tracking-[0.08em] text-muted uppercase">{t('kmGraphList')}</span>
           <span className="chip chip-sm">{byId.size}</span>
         </div>
-        <div className="flex max-h-[380px] flex-col gap-3 overflow-y-auto p-2 lg:max-h-[640px]">
+        <div className="flex max-h-[380px] flex-col gap-3 overflow-y-auto p-2 lg:max-h-[660px]">
           {topics.map((topic) => (
             <div key={topic.id} className="flex flex-col gap-1">
               <button
@@ -537,6 +775,8 @@ export default function KnowledgeGraph({
                   focusTopic === topic.id ? 'bg-accent-soft text-accent-text' : 'text-muted hover:bg-panel hover:text-text'
                 }`}
                 onClick={() => setFocusTopic((prev) => (prev === topic.id ? null : topic.id))}
+                onMouseEnter={() => setHovered({ kind: 'topic', id: topic.id })}
+                onMouseLeave={() => setHovered((prev) => (prev?.kind === 'topic' && prev.id === topic.id ? null : prev))}
                 aria-pressed={focusTopic === topic.id}
               >
                 <span className="min-w-0 flex-1 truncate">{topic.title}</span>

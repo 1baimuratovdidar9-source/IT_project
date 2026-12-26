@@ -241,7 +241,7 @@ export const en: Record<MessageKey, string> = {
   kmRelMap: 'Skill connections',
   kmOwnBadge: 'Own subject',
   kmGraphTitle: 'Knowledge graph',
-  kmGraphSub: 'The big circle is the subject, middle circles are topics, small circles are skills. Lines between skills show that one skill builds on another.',
+  kmGraphSub: 'Knowledge tree: the subject is on top, topics with icons below, skills around them. Light lines between skills show that one skill builds on another.',
   kmGraphList: 'Skills on the map',
   kmGraphSize: 'Size — mastery',
   kmGraphColor: 'Color — state',
@@ -251,7 +251,8 @@ export const en: Record<MessageKey, string> = {
   kmGraphReset: 'Reset zoom',
   kmGraphEmpty: 'No skills for the map yet.',
   kmGraphHint: 'Click a topic to highlight its skills. Click a skill to open it. Hover a circle to see mastery and progress.',
-  kmGraphLevels: 'Big circle: subject, middle: topics, small: skills',
+  kmGraphLevels: 'Large medallion: subject, middle: topics, small: skills',
+  kmGraphProgress: 'Green arc: average topic progress',
   kmGraphTopicHint: 'Click to highlight the topic. Click again to clear.',
   kmGraphNoMastery: 'no data',
 
