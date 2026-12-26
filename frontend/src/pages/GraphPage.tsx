@@ -37,6 +37,16 @@ function nextColor(existing: ExpressionItem[]): string {
   return EXPR_COLORS.find((color) => !used.includes(color)) ?? EXPR_COLORS[existing.length % EXPR_COLORS.length]
 }
 
+/** Returns the value only after it stops changing for `delay` ms. */
+function useDebouncedValue<T>(value: T, delay: number): T {
+  const [debounced, setDebounced] = useState(value)
+  useEffect(() => {
+    const timer = window.setTimeout(() => setDebounced(value), delay)
+    return () => window.clearTimeout(timer)
+  }, [value, delay])
+  return debounced
+}
+
 interface InitialData {
   state: GraphState
   returnTo: string | null
@@ -160,6 +170,8 @@ export default function GraphPage() {
   const validList = useMemo(() => parsedList.filter((item) => item.parsed.ok), [parsedList])
   const visibleList = useMemo(() => validList.filter((item) => item.visible), [validList])
   const scope = useMemo(() => sliderScope(state.sliders), [state.sliders])
+  // Analysis waits for the slider animation to settle, so it is not recomputed on every tick.
+  const analysisScope = useDebouncedValue(scope, 140)
 
   /* ------------------------------------------------------ automatic sliders */
   const paramsSignature = useMemo(
@@ -288,9 +300,9 @@ export default function GraphPage() {
       },
       others,
       state.viewport,
-      scope,
+      analysisScope,
     )
-  }, [analysisTarget, visibleList, state.viewport, scope])
+  }, [analysisTarget, visibleList, state.viewport, analysisScope])
 
   /* ---------------------------------------------------------------- guided */
   const scenario = findScenario(state.guided.scenarioId, lang)

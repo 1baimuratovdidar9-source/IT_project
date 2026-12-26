@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react'
+import { memo, useMemo, useState } from 'react'
 import { Icon, STATUS_COLORS, fmtPercent, statusLabel } from './ui'
 import { useI18n } from './i18n'
 import type { Status, TreeResponse } from './types'
@@ -130,6 +130,214 @@ function wrapTitle(title: string, maxChars = 16, maxLines = 2): string[] {
   kept[maxLines - 1] = `${kept[maxLines - 1].slice(0, Math.max(1, maxChars - 1))}…`
   return kept
 }
+
+// Memoized map parts: a hover or a selection re-renders only the changed node,
+// not the whole SVG. Hover and click are handled by delegation on the layers below.
+
+const SkillMedallion = memo(function SkillMedallion({
+  skill,
+  isSelected,
+  isHovered,
+  dim,
+}: {
+  skill: SkillNode
+  isSelected: boolean
+  isHovered: boolean
+  dim: boolean
+}) {
+  const color = DARK_STATUS[skill.status]
+  const inactive = skill.mastery === null
+  const active = isSelected || isHovered
+  return (
+    <g
+      data-skill-id={skill.id}
+      className="cursor-pointer"
+      opacity={dim ? 0.2 : 1}
+      tabIndex={0}
+      role="button"
+      aria-label={`${skill.title}${skill.mastery !== null ? ` — ${fmtPercent(skill.mastery)}` : ''}`}
+    >
+      {active && (
+        <>
+          <circle cx={skill.x} cy={skill.y} r={SKILL_RING + 12} fill={color} opacity="0.13" />
+          <circle cx={skill.x} cy={skill.y} r={SKILL_RING + 8} fill={color} opacity="0.22" />
+        </>
+      )}
+      <circle
+        cx={skill.x}
+        cy={skill.y}
+        r={SKILL_RING}
+        fill="#0a1421"
+        stroke={color}
+        strokeWidth={isSelected ? 2.4 : 1.7}
+        opacity={inactive ? 0.55 : 0.95}
+      />
+      <circle cx={skill.x} cy={skill.y} r={SKILL_R} fill="url(#kg-medal)" stroke="#31485f" strokeWidth="0.8" />
+      <foreignObject x={skill.x - 10} y={skill.y - 10} width="20" height="20" className="pointer-events-none overflow-visible">
+        <div
+          className="flex h-full w-full items-center justify-center"
+          style={{ color: inactive ? '#9fb2ca' : '#eef5ff', opacity: inactive ? 0.75 : 1 }}
+        >
+          <Icon name={skill.icon} size={13} strokeWidth={1.7} />
+        </div>
+      </foreignObject>
+      <circle cx={skill.x} cy={skill.y} r={22} fill="transparent" />
+    </g>
+  )
+})
+
+const TopicMedallion = memo(function TopicMedallion({
+  topic,
+  active,
+  dim,
+}: {
+  topic: TopicNode
+  active: boolean
+  dim: boolean
+}) {
+  const { t } = useI18n()
+  const lines = wrapTitle(topic.title, 22, 2)
+  const labelWidth = Math.max(...lines.map((line) => line.length)) * 5.55 + 14
+  const labelHeight = lines.length * 11.5 + 5
+  const circumference = 2 * Math.PI * TOPIC_ARC
+  return (
+    <g
+      data-topic-id={topic.id}
+      role="button"
+      tabIndex={0}
+      className="cursor-pointer"
+      opacity={dim ? 0.22 : 1}
+      aria-label={`${topic.title}: ${t('topicSkillCount', { n: topic.skills.length })}`}
+    >
+      {active && (
+        <>
+          <circle cx={topic.x} cy={topic.y} r={TOPIC_ARC + 17} fill="#6fb0ff" opacity="0.1" />
+          <circle cx={topic.x} cy={topic.y} r={TOPIC_ARC + 11} fill="#6fb0ff" opacity="0.16" />
+        </>
+      )}
+      <circle
+        cx={topic.x}
+        cy={topic.y}
+        r={TOPIC_RING}
+        fill="#0a1421"
+        stroke={active ? '#dbeaff' : '#56789f'}
+        strokeWidth={active ? 2 : 1.4}
+      />
+      <circle cx={topic.x} cy={topic.y} r={TOPIC_R} fill="url(#kg-medal)" stroke="#3e5b7d" strokeWidth="1" />
+      {topic.avg !== null && (
+        <circle
+          cx={topic.x}
+          cy={topic.y}
+          r={TOPIC_ARC}
+          fill="none"
+          stroke="#c6f36b"
+          strokeWidth="2.4"
+          strokeLinecap="round"
+          strokeDasharray={`${Math.max(0.5, topic.avg * circumference)} ${circumference}`}
+          transform={`rotate(-90 ${topic.x} ${topic.y})`}
+          opacity={active ? 1 : 0.75}
+        />
+      )}
+      <foreignObject x={topic.x - 12} y={topic.y - 12} width="24" height="24" className="pointer-events-none overflow-visible">
+        <div className="flex h-full w-full items-center justify-center" style={{ color: active ? '#ffffff' : '#c3d8f4' }}>
+          <Icon name={topic.icon} size={19} strokeWidth={1.7} />
+        </div>
+      </foreignObject>
+      <rect
+        x={topic.x - labelWidth / 2}
+        y={topic.y - TOPIC_RING - 8 - labelHeight}
+        width={labelWidth}
+        height={labelHeight}
+        rx="4"
+        fill="#081220"
+        opacity="0.86"
+        stroke={active ? '#9cc2f2' : '#2c4564'}
+        strokeWidth="0.8"
+      />
+      <text
+        textAnchor="middle"
+        className="pointer-events-none text-[9.6px] font-semibold"
+        fill={active ? '#f2f8ff' : '#b3cae7'}
+      >
+        {lines.map((line, i) => (
+          <tspan key={i} x={topic.x} y={topic.y - TOPIC_RING - 12.5 - (lines.length - 1 - i) * 11.5}>
+            {line}
+          </tspan>
+        ))}
+      </text>
+    </g>
+  )
+})
+
+const EdgePath = memo(function EdgePath({ d, active, dim }: { d: string; active: boolean; dim: boolean }) {
+  return (
+    <path
+      d={d}
+      fill="none"
+      stroke={active ? '#f1f7ff' : '#8fb3e0'}
+      strokeWidth={active ? 2.4 : 1.3}
+      strokeLinecap="round"
+      opacity={dim ? 0.1 : active ? 1 : 0.6}
+    />
+  )
+})
+
+const Branches = memo(function Branches({
+  branches,
+  focusTopic,
+  hoveredTopicId,
+}: {
+  branches: BranchEdge[]
+  focusTopic: number | null
+  hoveredTopicId: number | null
+}) {
+  return (
+    <>
+      {branches.map((branch) => {
+        const active = focusTopic === branch.childId || hoveredTopicId === branch.childId
+        return (
+          <path
+            key={branch.key}
+            d={branch.d}
+            fill="none"
+            stroke={active ? '#bcd9ff' : '#5f83b3'}
+            strokeWidth={active ? 2.2 : 1.4}
+            strokeLinecap="round"
+            opacity={active ? 0.95 : 0.42}
+          />
+        )
+      })}
+    </>
+  )
+})
+
+const TopicSkillLines = memo(function TopicSkillLines({
+  topics,
+  focusTopic,
+}: {
+  topics: TopicNode[]
+  focusTopic: number | null
+}) {
+  return (
+    <>
+      {topics.map((topic) => {
+        const active = focusTopic === topic.id
+        return topic.skills.map((skill) => (
+          <line
+            key={`t-${skill.id}`}
+            x1={topic.x}
+            y1={topic.y}
+            x2={skill.x}
+            y2={skill.y}
+            stroke={active ? '#a5c8f5' : '#5f83b3'}
+            strokeWidth={active ? 1.5 : 1}
+            opacity={focusTopic !== null && skill.topicId !== focusTopic ? 0.12 : active ? 0.85 : 0.4}
+          />
+        ))
+      })}
+    </>
+  )
+})
 
 export default function KnowledgeGraph({
   tree,
@@ -278,6 +486,98 @@ export default function KnowledgeGraph({
   const tooltipSkill = hoveredSkill ?? selectedSkill
   const hoveredTopic = hovered?.kind === 'topic' ? (topicById.get(hovered.id) ?? null) : null
   const activeRelationNode = hovered?.kind === 'skill' ? hovered.id : selectedId
+  const hoveredTopicId = hovered?.kind === 'topic' ? hovered.id : null
+
+  const skillIdFrom = (target: EventTarget | null): number | null => {
+    const el = (target as Element | null)?.closest?.('[data-skill-id]')
+    if (!el) return null
+    const id = Number(el.getAttribute('data-skill-id'))
+    return Number.isFinite(id) ? id : null
+  }
+  const topicIdFrom = (target: EventTarget | null): number | null => {
+    const el = (target as Element | null)?.closest?.('[data-topic-id]')
+    if (!el) return null
+    const id = Number(el.getAttribute('data-topic-id'))
+    return Number.isFinite(id) ? id : null
+  }
+  const setHoveredSkill = (id: number | null) => {
+    setHovered((prev) => {
+      if (id === null) return prev?.kind === 'skill' ? null : prev
+      return prev?.kind === 'skill' && prev.id === id ? prev : { kind: 'skill', id }
+    })
+  }
+  const setHoveredTopic = (id: number | null) => {
+    setHovered((prev) => {
+      if (id === null) return prev?.kind === 'topic' ? null : prev
+      return prev?.kind === 'topic' && prev.id === id ? prev : { kind: 'topic', id }
+    })
+  }
+  const toggleTopic = (id: number) => setFocusTopic((prev) => (prev === id ? null : id))
+
+  const skillLayerHandlers = {
+    onMouseOver: (event: React.MouseEvent) => setHoveredSkill(skillIdFrom(event.target)),
+    onMouseOut: (event: React.MouseEvent) => {
+      const el = (event.target as Element | null)?.closest?.('[data-skill-id]')
+      if (!el) return
+      const next = (event.relatedTarget as Element | null)?.closest?.('[data-skill-id]')
+      if (next === el) return
+      setHoveredSkill(null)
+    },
+    onFocus: (event: React.FocusEvent) => setHoveredSkill(skillIdFrom(event.target)),
+    onBlur: (event: React.FocusEvent) => {
+      const id = skillIdFrom(event.target)
+      if (id === null) return
+      const next = (event.relatedTarget as Element | null)?.closest?.('[data-skill-id]')
+      if (next) return
+      setHoveredSkill(null)
+    },
+    onClick: (event: React.MouseEvent) => {
+      const id = skillIdFrom(event.target)
+      const node = id !== null ? byId.get(id) : undefined
+      if (!node) return
+      setFocusTopic(node.topicId)
+      onSelect(node.id)
+    },
+    onKeyDown: (event: React.KeyboardEvent) => {
+      if (event.key !== 'Enter' && event.key !== ' ') return
+      const id = skillIdFrom(event.target)
+      const node = id !== null ? byId.get(id) : undefined
+      if (!node) return
+      event.preventDefault()
+      setFocusTopic(node.topicId)
+      onSelect(node.id)
+    },
+  }
+
+  const topicLayerHandlers = {
+    onMouseOver: (event: React.MouseEvent) => setHoveredTopic(topicIdFrom(event.target)),
+    onMouseOut: (event: React.MouseEvent) => {
+      const el = (event.target as Element | null)?.closest?.('[data-topic-id]')
+      if (!el) return
+      const next = (event.relatedTarget as Element | null)?.closest?.('[data-topic-id]')
+      if (next === el) return
+      setHoveredTopic(null)
+    },
+    onFocus: (event: React.FocusEvent) => setHoveredTopic(topicIdFrom(event.target)),
+    onBlur: (event: React.FocusEvent) => {
+      const id = topicIdFrom(event.target)
+      if (id === null) return
+      const next = (event.relatedTarget as Element | null)?.closest?.('[data-topic-id]')
+      if (next) return
+      setHoveredTopic(null)
+    },
+    onClick: (event: React.MouseEvent) => {
+      const id = topicIdFrom(event.target)
+      if (id !== null) toggleTopic(id)
+    },
+    onKeyDown: (event: React.KeyboardEvent) => {
+      if (event.key !== 'Enter' && event.key !== ' ') return
+      const id = topicIdFrom(event.target)
+      if (id === null) return
+      event.preventDefault()
+      toggleTopic(id)
+    },
+  }
 
   const topicDimmed = (topicId: number) => focusTopic !== null && topicId !== focusTopic
   const skillDimmed = (node: SkillNode) => focusTopic !== null && node.topicId !== focusTopic
@@ -338,20 +638,6 @@ export default function KnowledgeGraph({
                   <stop offset="0%" stopColor="#7fb6ff" stopOpacity="0.22" />
                   <stop offset="100%" stopColor="#7fb6ff" stopOpacity="0" />
                 </linearGradient>
-                <filter id="kg-glow" x="-80%" y="-80%" width="260%" height="260%">
-                  <feGaussianBlur stdDeviation="4.5" result="blur" />
-                  <feMerge>
-                    <feMergeNode in="blur" />
-                    <feMergeNode in="SourceGraphic" />
-                  </feMerge>
-                </filter>
-                <filter id="kg-soft-glow" x="-60%" y="-60%" width="220%" height="220%">
-                  <feGaussianBlur stdDeviation="2.2" result="blur" />
-                  <feMerge>
-                    <feMergeNode in="blur" />
-                    <feMergeNode in="SourceGraphic" />
-                  </feMerge>
-                </filter>
               </defs>
 
               {/* background */}
@@ -394,40 +680,10 @@ export default function KnowledgeGraph({
 
               <g transform={`translate(${W / 2} ${H / 2}) scale(${zoom}) translate(${-W / 2} ${-H / 2})`}>
                 {/* decorative tree branches */}
-                {branches.map((branch) => {
-                  const active = focusTopic === branch.childId || (hovered?.kind === 'topic' && hovered.id === branch.childId)
-                  return (
-                    <path
-                      key={branch.key}
-                      d={branch.d}
-                      fill="none"
-                      stroke={active ? '#bcd9ff' : '#5f83b3'}
-                      strokeWidth={active ? 2.2 : 1.4}
-                      strokeLinecap="round"
-                      opacity={active ? 0.95 : 0.42}
-                      filter={active ? 'url(#kg-soft-glow)' : undefined}
-                    />
-                  )
-                })}
+                <Branches branches={branches} focusTopic={focusTopic} hoveredTopicId={hoveredTopicId} />
 
                 {/* topic -> skill lines */}
-                {topics.map((topic) =>
-                  topic.skills.map((skill) => {
-                    const active = focusTopic === topic.id
-                    return (
-                      <line
-                        key={`t-${skill.id}`}
-                        x1={topic.x}
-                        y1={topic.y}
-                        x2={skill.x}
-                        y2={skill.y}
-                        stroke={active ? '#a5c8f5' : '#5f83b3'}
-                        strokeWidth={active ? 1.5 : 1}
-                        opacity={skillDimmed(skill) ? 0.12 : active ? 0.85 : 0.4}
-                      />
-                    )
-                  }),
-                )}
+                <TopicSkillLines topics={topics} focusTopic={focusTopic} />
 
                 {/* skill -> skill prerequisite links */}
                 {edges.map((edge) => {
@@ -436,106 +692,20 @@ export default function KnowledgeGraph({
                   const to = byId.get(edge.toId)
                   const dim =
                     focusTopic !== null && !!from && !!to && from.topicId !== focusTopic && to.topicId !== focusTopic
-                  return (
-                    <path
-                      key={edge.id}
-                      d={edge.d}
-                      fill="none"
-                      stroke={active ? '#f1f7ff' : '#8fb3e0'}
-                      strokeWidth={active ? 2.4 : 1.3}
-                      strokeLinecap="round"
-                      opacity={dim ? 0.1 : active ? 1 : 0.6}
-                      filter={active ? 'url(#kg-soft-glow)' : undefined}
-                    />
-                  )
+                  return <EdgePath key={edge.id} d={edge.d} active={active} dim={dim} />
                 })}
 
                 {/* topic medallions */}
-                {topics.map((topic) => {
-                  const dim = topicDimmed(topic.id)
-                  const active = focusTopic === topic.id || (hovered?.kind === 'topic' && hovered.id === topic.id)
-                  const lines = wrapTitle(topic.title, 22, 2)
-                  const labelWidth = Math.max(...lines.map((line) => line.length)) * 5.55 + 14
-                  const labelHeight = lines.length * 11.5 + 5
-                  const circumference = 2 * Math.PI * TOPIC_ARC
-                  return (
-                    <g
+                <g {...topicLayerHandlers}>
+                  {topics.map((topic) => (
+                    <TopicMedallion
                       key={`topic-${topic.id}`}
-                      role="button"
-                      tabIndex={0}
-                      className="cursor-pointer"
-                      opacity={dim ? 0.22 : 1}
-                      onClick={() => setFocusTopic((prev) => (prev === topic.id ? null : topic.id))}
-                      onMouseEnter={() => setHovered({ kind: 'topic', id: topic.id })}
-                      onMouseLeave={() => setHovered((prev) => (prev?.kind === 'topic' && prev.id === topic.id ? null : prev))}
-                      onFocus={() => setHovered({ kind: 'topic', id: topic.id })}
-                      onBlur={() => setHovered((prev) => (prev?.kind === 'topic' && prev.id === topic.id ? null : prev))}
-                      onKeyDown={(event) => {
-                        if (event.key === 'Enter' || event.key === ' ') {
-                          event.preventDefault()
-                          setFocusTopic((prev) => (prev === topic.id ? null : topic.id))
-                        }
-                      }}
-                      aria-label={`${topic.title}: ${t('topicSkillCount', { n: topic.skills.length })}`}
-                    >
-                      {active && <circle cx={topic.x} cy={topic.y} r={TOPIC_ARC + 15} fill="#6fb0ff" opacity="0.16" filter="url(#kg-glow)" />}
-                      <circle
-                        cx={topic.x}
-                        cy={topic.y}
-                        r={TOPIC_RING}
-                        fill="#0a1421"
-                        stroke={active ? '#dbeaff' : '#56789f'}
-                        strokeWidth={active ? 2 : 1.4}
-                        filter={active ? 'url(#kg-soft-glow)' : undefined}
-                      />
-                      <circle cx={topic.x} cy={topic.y} r={TOPIC_R} fill="url(#kg-medal)" stroke="#3e5b7d" strokeWidth="1" />
-                      {topic.avg !== null && (
-                        <circle
-                          cx={topic.x}
-                          cy={topic.y}
-                          r={TOPIC_ARC}
-                          fill="none"
-                          stroke="#c6f36b"
-                          strokeWidth="2.4"
-                          strokeLinecap="round"
-                          strokeDasharray={`${Math.max(0.5, topic.avg * circumference)} ${circumference}`}
-                          transform={`rotate(-90 ${topic.x} ${topic.y})`}
-                          opacity={active ? 1 : 0.75}
-                        />
-                      )}
-                      <foreignObject x={topic.x - 12} y={topic.y - 12} width="24" height="24" className="pointer-events-none overflow-visible">
-                        <div
-                          className="flex h-full w-full items-center justify-center"
-                          style={{ color: active ? '#ffffff' : '#c3d8f4' }}
-                        >
-                          <Icon name={topic.icon} size={19} strokeWidth={1.7} />
-                        </div>
-                      </foreignObject>
-                      <rect
-                        x={topic.x - labelWidth / 2}
-                        y={topic.y - TOPIC_RING - 8 - labelHeight}
-                        width={labelWidth}
-                        height={labelHeight}
-                        rx="4"
-                        fill="#081220"
-                        opacity="0.86"
-                        stroke={active ? '#9cc2f2' : '#2c4564'}
-                        strokeWidth="0.8"
-                      />
-                      <text
-                        textAnchor="middle"
-                        className="pointer-events-none text-[9.6px] font-semibold"
-                        fill={active ? '#f2f8ff' : '#b3cae7'}
-                      >
-                        {lines.map((line, i) => (
-                          <tspan key={i} x={topic.x} y={topic.y - TOPIC_RING - 12.5 - (lines.length - 1 - i) * 11.5}>
-                            {line}
-                          </tspan>
-                        ))}
-                      </text>
-                    </g>
-                  )
-                })}
+                      topic={topic}
+                      dim={topicDimmed(topic.id)}
+                      active={focusTopic === topic.id || (hovered?.kind === 'topic' && hovered.id === topic.id)}
+                    />
+                  ))}
+                </g>
 
                 {/* root medallion */}
                 <g
@@ -564,6 +734,7 @@ export default function KnowledgeGraph({
                     strokeDasharray="3 6"
                     opacity="0.55"
                   />
+                  <circle cx={ROOT.x} cy={ROOT.y} r={ROOT_RING + 5} fill="none" stroke="#6f9fd8" strokeWidth="5" opacity="0.18" />
                   <circle
                     cx={ROOT.x}
                     cy={ROOT.y}
@@ -571,7 +742,6 @@ export default function KnowledgeGraph({
                     fill="#0b1624"
                     stroke="#a9c9f2"
                     strokeWidth="2"
-                    filter="url(#kg-glow)"
                   />
                   <circle cx={ROOT.x} cy={ROOT.y} r={ROOT_R} fill="url(#kg-medal-root)" stroke="#7ea6d8" strokeWidth="1.2" />
                   <foreignObject x={ROOT.x - 20} y={ROOT.y - 20} width="40" height="40" className="pointer-events-none overflow-visible">
@@ -592,64 +762,19 @@ export default function KnowledgeGraph({
                 </g>
 
                 {/* skill medallions */}
-                {topics.map((topic) =>
-                  topic.skills.map((skill) => {
-                    const isSelected = selectedId === skill.id
-                    const isHovered = hovered?.kind === 'skill' && hovered.id === skill.id
-                    const color = DARK_STATUS[skill.status]
-                    const dim = skillDimmed(skill) && !isSelected
-                    const inactive = skill.mastery === null
-                    return (
-                      <g
+                <g {...skillLayerHandlers}>
+                  {topics.map((topic) =>
+                    topic.skills.map((skill) => (
+                      <SkillMedallion
                         key={`skill-${skill.id}`}
-                        className="cursor-pointer"
-                        opacity={dim ? 0.2 : 1}
-                        onClick={() => {
-                          setFocusTopic(topic.id)
-                          onSelect(skill.id)
-                        }}
-                        onMouseEnter={() => setHovered({ kind: 'skill', id: skill.id })}
-                        onMouseLeave={() => setHovered((prev) => (prev?.kind === 'skill' && prev.id === skill.id ? null : prev))}
-                        onFocus={() => setHovered({ kind: 'skill', id: skill.id })}
-                        onBlur={() => setHovered((prev) => (prev?.kind === 'skill' && prev.id === skill.id ? null : prev))}
-                        onKeyDown={(event) => {
-                          if (event.key === 'Enter' || event.key === ' ') {
-                            event.preventDefault()
-                            setFocusTopic(topic.id)
-                            onSelect(skill.id)
-                          }
-                        }}
-                        tabIndex={0}
-                        role="button"
-                        aria-label={`${skill.title}${skill.mastery !== null ? ` — ${fmtPercent(skill.mastery)}` : ''}`}
-                      >
-                        {(isSelected || isHovered) && (
-                          <circle cx={skill.x} cy={skill.y} r={SKILL_RING + 10} fill={color} opacity="0.28" filter="url(#kg-glow)" />
-                        )}
-                        <circle
-                          cx={skill.x}
-                          cy={skill.y}
-                          r={SKILL_RING}
-                          fill="#0a1421"
-                          stroke={color}
-                          strokeWidth={isSelected ? 2.4 : 1.7}
-                          opacity={inactive ? 0.55 : 0.95}
-                          filter={isSelected || isHovered ? 'url(#kg-soft-glow)' : undefined}
-                        />
-                        <circle cx={skill.x} cy={skill.y} r={SKILL_R} fill="url(#kg-medal)" stroke="#31485f" strokeWidth="0.8" />
-                        <foreignObject x={skill.x - 10} y={skill.y - 10} width="20" height="20" className="pointer-events-none overflow-visible">
-                          <div
-                            className="flex h-full w-full items-center justify-center"
-                            style={{ color: inactive ? '#9fb2ca' : '#eef5ff', opacity: inactive ? 0.75 : 1 }}
-                          >
-                            <Icon name={skill.icon} size={13} strokeWidth={1.7} />
-                          </div>
-                        </foreignObject>
-                        <circle cx={skill.x} cy={skill.y} r={22} fill="transparent" />
-                      </g>
-                    )
-                  }),
-                )}
+                        skill={skill}
+                        isSelected={selectedId === skill.id}
+                        isHovered={hovered?.kind === 'skill' && hovered.id === skill.id}
+                        dim={skillDimmed(skill) && selectedId !== skill.id}
+                      />
+                    )),
+                  )}
+                </g>
               </g>
 
               <rect x="0" y="0" width={W} height={H} fill="url(#kg-vignette)" pointerEvents="none" />
