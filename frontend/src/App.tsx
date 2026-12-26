@@ -6,6 +6,7 @@ import { BrandMark, Icon } from './ui'
 import AuthPage from './pages/AuthPage'
 import DashboardPage from './pages/DashboardPage'
 import LearnPage from './pages/LearnPage'
+import SessionPage from './pages/SessionPage'
 import KnowledgePage from './pages/KnowledgePage'
 import PlannerPage from './pages/PlannerPage'
 import AnalyticsPage from './pages/AnalyticsPage'
@@ -140,6 +141,7 @@ function AppRoutes() {
       <Route element={<Protected />}>
         <Route path="/" element={<DashboardPage />} />
         <Route path="/learn" element={<LearnPage />} />
+        <Route path="/session" element={<SessionPage />} />
         <Route path="/knowledge" element={<KnowledgePage />} />
         <Route
           path="/graph"

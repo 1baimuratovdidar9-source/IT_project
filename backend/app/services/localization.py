@@ -11,6 +11,7 @@ from functools import lru_cache
 from pathlib import Path
 
 from ..core.config import settings
+from ..domain.validators import display_answer
 
 EN_PATH = Path(settings.content_path).parent / "math_en.json"
 
@@ -133,3 +134,10 @@ class _LangUser:
 
 def translator_lang(lang: str) -> Translator:
     return Translator(_LangUser(lang))
+
+
+def correct_answer_text(question, tr: Translator) -> str:
+    """Human-readable correct answer in the learner's content language."""
+    options = tr.question(question)["options"]
+    answer = display_answer(question.type, question.answer_spec, options)
+    return answer.replace(",", ".") if tr.en else answer

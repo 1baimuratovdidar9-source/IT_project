@@ -328,6 +328,18 @@ def skill_detail(skill_id: int, current: User = Depends(get_current_user), db: S
         if target is not None:
             prerequisites.append({"skill_id": target.id, "title": tr.skill_title(target), "type": rel.relation_type})
 
+    # Outgoing relations: the skills that rely on this one.
+    unlock_rows = db.execute(
+        select(KnowledgeRelation).where(
+            KnowledgeRelation.skill_id == skill_id, KnowledgeRelation.is_confirmed.is_(True)
+        )
+    ).scalars().all()
+    unlocks = []
+    for rel in unlock_rows:
+        target = db.get(Skill, rel.related_skill_id)
+        if target is not None:
+            unlocks.append({"skill_id": target.id, "title": tr.skill_title(target), "type": rel.relation_type})
+
     questions = list(
         db.execute(
             select(Question)
@@ -370,6 +382,7 @@ def skill_detail(skill_id: int, current: User = Depends(get_current_user), db: S
         "state": state_view(skill.id, state, now),
         "review": review_view,
         "prerequisites": prerequisites,
+        "unlocks": unlocks,
         "verified_questions": int(verified_count.get(skill.id, 0)),
         "own_questions": int(own_count.get(skill.id, 0)),
         "questions": [

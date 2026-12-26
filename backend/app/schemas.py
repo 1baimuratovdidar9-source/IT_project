@@ -149,6 +149,16 @@ class AttemptIn(BaseModel):
     time_spent_seconds: int | None = Field(default=None, ge=0, le=86400)
 
 
+class ErrorReasonIn(BaseModel):
+    error_type: str = Field(min_length=1, max_length=30)
+    note: str = Field(default="", max_length=1000)
+
+
+class QuestionImportIn(BaseModel):
+    subject_id: int | None = None
+    questions: list[dict] = Field(default_factory=list)
+
+
 TutorMode = Literal["explain", "hint", "mistake", "custom"]
 
 

@@ -1,6 +1,7 @@
 """Explainable recommendations: choose the skill (priority) and the action separately."""
 from __future__ import annotations
 
+from collections import defaultdict
 from dataclasses import dataclass
 from datetime import datetime, time, timezone
 
@@ -126,6 +127,25 @@ def build_recommendations(
     ).scalars().all()
     skipped = skipped_today(db, user.id, now)
 
+    # PREREQUISITE relations: related_skill_id depends on skill_id.
+    context_by_skill = {c.skill.id: c for c in contexts}
+    prereqs_by_skill: dict[int, list[int]] = defaultdict(list)
+    for rel in db.execute(
+        select(KnowledgeRelation).where(
+            KnowledgeRelation.is_confirmed.is_(True),
+            KnowledgeRelation.relation_type == "PREREQUISITE",
+            KnowledgeRelation.related_skill_id.in_(skill_ids),
+        )
+    ).scalars():
+        if rel.skill_id in context_by_skill:
+            prereqs_by_skill[rel.related_skill_id].append(rel.skill_id)
+
+    def weak_prereq(prereq_id: int) -> bool:
+        st = states.get(prereq_id)
+        if st is None or st.attempts_count == 0:
+            return True
+        return st.mastery is None or st.mastery < 0.5
+
     items: list[dict] = []
     for ctx in contexts:
         skill = ctx.skill
@@ -159,12 +179,16 @@ def build_recommendations(
         mastery = data["mastery"]
         deficit = 1.0 - (mastery if mastery is not None else UNASSESSED_DEFICIT_BASE)
         uncertainty = data["uncertainty"]
-        score = (
+        base_score = (
             WEIGHTS["deficit"] * deficit
             + WEIGHTS["uncertainty"] * uncertainty
             + WEIGHTS["review_due"] * (1.0 if review_due else 0.0)
             + WEIGHTS["goal_match"] * (1.0 if goal_match else 0.0)
         )
+        weak_prereq_ids = [pid for pid in prereqs_by_skill.get(skill.id, []) if weak_prereq(pid)]
+        blocked_by = [tr.skill_title(context_by_skill[pid].skill) for pid in weak_prereq_ids]
+        # A skill with a weak prerequisite gives way: the prerequisite comes first.
+        score = base_score * (0.5 if blocked_by else 1.0)
 
         item = {
             "skill_id": skill.id,
@@ -180,6 +204,8 @@ def build_recommendations(
             "review_due": review_due,
             "review_due_at": as_utc(review.due_at) if review_due else None,
             "goal_title": goal.title if goal else None,
+            "prerequisite_blocked": bool(blocked_by),
+            "weak_prerequisites": weak_prereq_ids,
             "explanation": build_explanation(
                 ctx=ctx,
                 data=data,
@@ -190,6 +216,7 @@ def build_recommendations(
                 score=score,
                 now=now,
                 lang=tr.lang,
+                blocked_by=blocked_by,
             ),
         }
         items.append(item)
@@ -209,6 +236,7 @@ def build_explanation(
     score: float,
     now: datetime,
     lang: str = "ru",
+    blocked_by: list[str] | None = None,
 ) -> dict:
     en = lang == "en"
     tr = translator_lang(lang)
@@ -329,6 +357,20 @@ def build_explanation(
             if en
             else f"Навык относится к предмету «{subject_title}» из цели «{goal_title}»."
         )
+    blocked = list(blocked_by or [])
+    if blocked:
+        names = ", ".join(f"«{title}»" for title in blocked)
+        suffix = (
+            f" First review the prerequisite: {names}."
+            if en
+            else f" Сначала стоит повторить предшественника: {names}."
+        )
+        short = short + suffix
+        detailed.append(
+            f"The skill relies on a weak prerequisite: {', '.join(blocked)}. The prerequisite goes first."
+            if en
+            else f"Навык опирается на слабого предшественника: {', '.join(blocked)}. Сначала предлагается он."
+        )
     detailed.append(
         "Selection rule: lower estimate, less data and closer review give higher priority."
         if en
@@ -352,6 +394,8 @@ def build_explanation(
             "review_due": review_due,
             "goal_match": goal_title is not None,
             "verified_questions": ctx.verified_questions,
+            "prerequisite_blocked": bool(blocked),
+            "weak_prerequisites": blocked,
         },
     }
     return {"short": short, "detailed": detailed, "technical": technical}

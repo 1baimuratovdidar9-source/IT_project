@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useMemo, useState } from 'react'
 import { useSearchParams } from 'react-router-dom'
-import { api } from '../api'
+import { api, ApiError } from '../api'
 import { useAuth } from '../auth'
 import { useI18n } from '../i18n'
 import { EmptyState, ErrorBox, Icon, Loader, PageHead, Skeleton, STATUS_COLORS, apiErrorText, fmtPercent, statusLabel, topicIcon } from '../ui'
@@ -37,6 +37,8 @@ export default function LearnPage() {
   const [error, setError] = useState('')
   const [mineError, setMineError] = useState('')
   const [savedNote, setSavedNote] = useState('')
+  const [importBusy, setImportBusy] = useState(false)
+  const [importErrors, setImportErrors] = useState<string[]>([])
   const [formOpen, setFormOpen] = useState(false)
   const [openTopics, setOpenTopics] = useState<Set<number>>(() => new Set())
   const [skillSearch, setSkillSearch] = useState('')
@@ -199,6 +201,39 @@ export default function LearnPage() {
     setSearchParams({})
     setQueueData(null)
     void loadPicker()
+  }
+
+  const importFile = async (file: File) => {
+    setSavedNote('')
+    setMineError('')
+    setImportErrors([])
+    setImportBusy(true)
+    try {
+      const parsed = JSON.parse(await file.text()) as unknown
+      const questions = Array.isArray(parsed)
+        ? parsed
+        : (parsed as { questions?: unknown } | null)?.questions
+      if (!Array.isArray(questions) || questions.length === 0) throw new Error('empty')
+      const res = await api<{ imported: number }>('/questions/import', {
+        method: 'POST',
+        body: { questions },
+      })
+      setSavedNote(t('importDone', { n: res.imported }))
+      await loadPicker()
+    } catch (err) {
+      if (err instanceof ApiError && err.errors.length > 0) {
+        setMineError(t('importFailed'))
+        setImportErrors(
+          err.errors.map((item) => t('importLine', { n: item.index + 1, message: item.message })),
+        )
+      } else if (err instanceof ApiError) {
+        setMineError(apiErrorText(err, t as never))
+      } else {
+        setMineError(t('importParseErr'))
+      }
+    } finally {
+      setImportBusy(false)
+    }
   }
 
   const deleteQuestion = async (question: Question) => {
@@ -450,15 +485,42 @@ export default function LearnPage() {
               <h2 className="card-title">{t('myQuestions')}</h2>
               <div className="card-sub">{t('myQuestionsSub')}</div>
             </div>
-            <button type="button" className="btn btn-soft btn-sm" onClick={() => setFormOpen(true)}>
-              <Icon name="plus" size={15} />
-              {t('addOwn')}
-            </button>
+            <div className="flex flex-wrap items-center gap-1.5">
+              <label className={`btn btn-soft btn-sm ${importBusy ? 'pointer-events-none opacity-60' : 'cursor-pointer'}`}>
+                <Icon name="plus" size={15} />
+                {t('importBtn')}
+                <input
+                  type="file"
+                  accept="application/json,.json"
+                  className="hidden"
+                  disabled={importBusy}
+                  onChange={(e) => {
+                    const file = e.target.files?.[0]
+                    e.target.value = ''
+                    if (file) void importFile(file)
+                  }}
+                />
+              </label>
+              <button type="button" className="btn btn-soft btn-sm" onClick={() => setFormOpen(true)}>
+                <Icon name="plus" size={15} />
+                {t('addOwn')}
+              </button>
+            </div>
           </div>
+          <div className="thinking mt-2">{t('importHint')}</div>
 
           {mineError && (
             <div className="mt-3">
-              <ErrorBox>{mineError}</ErrorBox>
+              <ErrorBox>
+                <div>{mineError}</div>
+                {importErrors.length > 0 && (
+                  <ul className="mt-1 list-disc pl-5 text-xs">
+                    {importErrors.map((line, i) => (
+                      <li key={i}>{line}</li>
+                    ))}
+                  </ul>
+                )}
+              </ErrorBox>
             </div>
           )}
 

@@ -240,6 +240,9 @@ class Attempt(Base):
     solution_seen: Mapped[bool] = mapped_column(Boolean, default=False)
     confidence: Mapped[str | None] = mapped_column(String(10), nullable=True)
     time_spent_seconds: Mapped[int | None] = mapped_column(Integer, nullable=True)
+    suggested_error_type: Mapped[str | None] = mapped_column(String(30), nullable=True)
+    error_type: Mapped[str | None] = mapped_column(String(30), nullable=True)
+    error_note: Mapped[str | None] = mapped_column(Text, nullable=True)
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utcnow, index=True)
 
 
