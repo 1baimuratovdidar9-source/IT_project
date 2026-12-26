@@ -8,6 +8,7 @@ from sqlalchemy.orm import Session
 
 from ..core.timeutil import as_utc, iso, utcnow
 from ..models import Goal, ReviewItem, Subject, Topic, User
+from ..services.localization import translator
 from .mastery import effective_status
 from .recommendations import (
     ACTION_REVIEW,
@@ -19,6 +20,7 @@ from .recommendations import (
 
 def today_plan(db: Session, user: User, now: datetime | None = None) -> dict:
     now = as_utc(now or utcnow())
+    tr = translator(user)
     contexts = {c.skill.id: c for c in skill_contexts(db, user.id)}
     skipped = skipped_today(db, user.id, now)
 
@@ -39,8 +41,8 @@ def today_plan(db: Session, user: User, now: datetime | None = None) -> dict:
             reviews.append(
                 {
                     "skill_id": item.skill_id,
-                    "skill_title": ctx.skill.title,
-                    "topic_title": ctx.topic.title,
+                    "skill_title": tr.skill_title(ctx.skill),
+                    "topic_title": tr.topic_title(ctx.topic),
                     "action": ACTION_REVIEW,
                     "due_at": iso(due_at),
                     "overdue_days": int(max(0, (now - due_at).total_seconds() // 86400)),
@@ -60,7 +62,7 @@ def today_plan(db: Session, user: User, now: datetime | None = None) -> dict:
     ][:3]
 
     goals_rows = db.execute(
-        select(Goal, Subject.title)
+        select(Goal, Subject)
         .outerjoin(Subject, Subject.id == Goal.subject_id)
         .where(Goal.user_id == user.id, Goal.status == "active")
         .order_by(Goal.created_at)
@@ -70,11 +72,11 @@ def today_plan(db: Session, user: User, now: datetime | None = None) -> dict:
             "id": goal.id,
             "title": goal.title,
             "subject_id": goal.subject_id,
-            "subject_title": subject_title,
+            "subject_title": tr.subject_title(subject) if subject is not None else None,
             "target_date": goal.target_date.isoformat() if goal.target_date else None,
             "status": goal.status,
         }
-        for goal, subject_title in goals_rows
+        for goal, subject in goals_rows
     ]
 
     return {

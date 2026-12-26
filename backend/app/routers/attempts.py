@@ -12,6 +12,7 @@ from ..domain import validators
 from ..models import Attempt, Question, QuestionSkill, Skill, User
 from ..schemas import AttemptIn
 from ..services.attempt_service import AttemptError, record_attempt
+from ..services.localization import translator
 from ..services.question_access import get_accessible_question
 from ..services.views import state_view
 
@@ -55,11 +56,16 @@ def submit_attempt(
     except AttemptError as exc:
         raise HTTPException(status_code=exc.status_code, detail=exc.message)
 
+    tr = translator(current)
+    localized = tr.question(question)
+    correct_answer = validators.display_answer(question.type, question.answer_spec, localized["options"])
+    if tr.en:
+        correct_answer = correct_answer.replace(",", ".")
     return {
         "attempt": attempt_view(attempt),
         "validation": {"code": result.code, "is_correct": result.is_correct},
-        "correct_answer": validators.display_answer(question.type, question.answer_spec, question.options),
-        "explanation": question.explanation,
+        "correct_answer": correct_answer,
+        "explanation": localized["explanation"],
         "skill_updates": updates,
     }
 
@@ -80,29 +86,32 @@ def list_attempts(
         .limit(limit)
     ).all()
 
+    tr = translator(current)
     question_ids = [question.id for _, question in rows]
     titles: dict[int, str] = {}
     if question_ids:
         mapping_rows = db.execute(
-            select(QuestionSkill.question_id, Skill.title)
+            select(QuestionSkill.question_id, Skill.title, Skill.slug)
             .join(Skill, Skill.id == QuestionSkill.skill_id)
             .where(QuestionSkill.question_id.in_(question_ids))
             .order_by(QuestionSkill.is_primary.desc(), QuestionSkill.weight.desc())
         ).all()
-        for qid, title in mapping_rows:
-            titles.setdefault(qid, title)
+        for qid, title, slug in mapping_rows:
+            titles.setdefault(qid, tr.skill_title_by_slug(slug, title))
 
     items = []
     for attempt, question in rows:
+        localized = tr.question(question)
+        correct_answer = validators.display_answer(question.type, question.answer_spec, localized["options"])
+        if tr.en:
+            correct_answer = correct_answer.replace(",", ".")
         data = attempt_view(attempt)
         data.update(
             {
-                "prompt": question.prompt,
+                "prompt": localized["prompt"],
                 "question_type": question.type,
                 "skill_title": titles.get(question.id, ""),
-                "correct_answer": validators.display_answer(
-                    question.type, question.answer_spec, question.options
-                ),
+                "correct_answer": correct_answer,
             }
         )
         items.append(data)

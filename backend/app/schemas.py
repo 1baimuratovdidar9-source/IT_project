@@ -7,7 +7,7 @@ from typing import Literal
 from pydantic import BaseModel, Field
 
 Lang = Literal["ru", "en", "kk"]
-Theme = Literal["light", "dark"]
+Theme = Literal["light", "dark", "ocean", "sunset"]
 Confidence = Literal["low", "medium", "high"]
 
 

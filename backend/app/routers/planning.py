@@ -11,6 +11,7 @@ from ..domain.planner import today_plan
 from ..domain.recommendations import build_recommendations
 from ..models import Goal, RecommendationFeedback, Subject, User
 from ..schemas import FeedbackIn, GoalCreate, GoalUpdate
+from ..services.localization import translator
 from ..services.question_access import require_accessible_skill
 
 router = APIRouter(tags=["planning"])
@@ -69,13 +70,14 @@ def planner_today(current: User = Depends(get_current_user), db: Session = Depen
 
 @router.get("/goals")
 def list_goals(current: User = Depends(get_current_user), db: Session = Depends(get_db)):
+    tr = translator(current)
     rows = db.execute(
-        select(Goal, Subject.title)
+        select(Goal, Subject)
         .outerjoin(Subject, Subject.id == Goal.subject_id)
         .where(Goal.user_id == current.id)
         .order_by(Goal.created_at)
     ).all()
-    return {"goals": [goal_view(goal, title) for goal, title in rows]}
+    return {"goals": [goal_view(goal, tr.subject_title(subject) if subject else None) for goal, subject in rows]}
 
 
 @router.post("/goals", status_code=status.HTTP_201_CREATED)
@@ -94,7 +96,7 @@ def create_goal(body: GoalCreate, current: User = Depends(get_current_user), db:
     subject_title = None
     if goal.subject_id is not None:
         subject = db.get(Subject, goal.subject_id)
-        subject_title = subject.title if subject else None
+        subject_title = translator(current).subject_title(subject) if subject else None
     return {"goal": goal_view(goal, subject_title)}
 
 
@@ -127,7 +129,7 @@ def update_goal(
     subject_title = None
     if goal.subject_id is not None:
         subject = db.get(Subject, goal.subject_id)
-        subject_title = subject.title if subject else None
+        subject_title = translator(current).subject_title(subject) if subject else None
     return {"goal": goal_view(goal, subject_title)}
 
 

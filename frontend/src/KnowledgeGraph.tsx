@@ -93,21 +93,21 @@ function splitRows(total: number): number[] {
 
 function iconFor(title: string, fallback = 'mathAlgebra'): string {
   const text = title.toLowerCase()
-  if (/дроб/.test(text)) return 'mathFraction'
-  if (/процент/.test(text)) return 'mathPercent'
-  if (/пропорц|подоби/.test(text)) return 'mathProportion'
-  if (/уравнен|систем/.test(text)) return 'mathEquation'
-  if (/скобк|выражен/.test(text)) return 'mathExpression'
-  if (/график|функц|линейн/.test(text)) return 'graph'
-  if (/координат/.test(text)) return 'mathCoordinate'
-  if (/треугольник|пифагор|геометр|фигур/.test(text)) return 'mathGeometry'
-  if (/площад|объ[её]м|измер/.test(text)) return 'mathMeasure'
-  if (/делени|делимост|натуральн|порядок|чисел|числа|десятичн|отрицательн|степен|корн/.test(text)) {
+  if (/дроб|fraction/.test(text)) return 'mathFraction'
+  if (/процент|percent/.test(text)) return 'mathPercent'
+  if (/пропорц|подоби|proportion|similar/.test(text)) return 'mathProportion'
+  if (/уравнен|систем|equation|system/.test(text)) return 'mathEquation'
+  if (/скобк|выражен|bracket|expression/.test(text)) return 'mathExpression'
+  if (/график|функц|линейн|graph|function|linear|parabola/.test(text)) return 'graph'
+  if (/координат|точк|coordinate|point/.test(text)) return 'mathCoordinate'
+  if (/треугольник|пифагор|геометр|фигур|triangle|pythagor|geometr|area|volume/.test(text)) return 'mathGeometry'
+  if (/площад|объ[её]м|измер|measure|unit/.test(text)) return 'mathMeasure'
+  if (/делени|делимост|натуральн|порядок|чисел|числа|десятичн|отрицательн|степен|корн|divisib|natural|order|number|decimal|negative|power|exponent|absolute|arithmetic/.test(text)) {
     return 'mathNumbers'
   }
-  if (/формул|тождеств/.test(text)) return 'mathAlgebra'
-  if (/средн|статистик/.test(text)) return 'analytics'
-  if (/задач/.test(text)) return 'lightbulb'
+  if (/формул|тождеств|formula|identit/.test(text)) return 'mathAlgebra'
+  if (/средн|статистик|average|mean|chart|diagram|data/.test(text)) return 'analytics'
+  if (/задач|word problem/.test(text)) return 'lightbulb'
   return fallback
 }
 

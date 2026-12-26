@@ -21,3 +21,6 @@ shots/
 shot-*.png
 .coverage
 htmlcov/
+
+# Local scratch files
+tmp/

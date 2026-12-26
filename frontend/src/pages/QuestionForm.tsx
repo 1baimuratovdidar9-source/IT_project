@@ -203,7 +203,7 @@ export default function QuestionForm({ skills, initialSkillId, defaultLanguage, 
           {kind === 'text' && (
             <label className="field">
               <span>{t('formTextAnswer')}</span>
-              <input className="input" value={acceptedText} onChange={(e) => setAcceptedText(e.target.value)} placeholder="да; верно" />
+              <input className="input" value={acceptedText} onChange={(e) => setAcceptedText(e.target.value)} placeholder={t('formAcceptedPlaceholder')} />
               <span className="thinking">{t('formAcceptedHint')}</span>
             </label>
           )}

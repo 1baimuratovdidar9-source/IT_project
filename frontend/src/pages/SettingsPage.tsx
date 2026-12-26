@@ -4,7 +4,7 @@ import { api, downloadJson } from '../api'
 import { useAuth } from '../auth'
 import { LANGS, useI18n } from '../i18n'
 import { ErrorBox, Icon, PageHead, apiErrorText } from '../ui'
-import type { Lang, User } from '../types'
+import type { Lang, Theme, User } from '../types'
 
 export default function SettingsPage() {
   const { user, setUser, theme, setTheme, logout } = useAuth()
@@ -107,7 +107,7 @@ export default function SettingsPage() {
 
   const changeUiLanguage = async (code: Lang) => {
     setLang(code)
-    await patchPreferences({ ui_language: code })
+    await patchPreferences({ ui_language: code, content_language: code })
   }
 
   const exportData = async () => {
@@ -139,6 +139,22 @@ export default function SettingsPage() {
       setDeleteBusy(false)
     }
   }
+
+  const THEMES: {
+    id: Theme
+    label: string
+    icon: string
+    bg: string
+    line: string
+    accent: string
+    accentSoft: string
+    ring: string
+  }[] = [
+    { id: 'light', label: t('setLight'), icon: 'sun', bg: '#f4f5f1', line: 'rgba(0,0,0,0.22)', accent: '#b4ec65', accentSoft: 'rgba(180,236,101,0.35)', ring: 'border-black/10' },
+    { id: 'dark', label: t('setDark'), icon: 'moon', bg: '#0c1118', line: 'rgba(255,255,255,0.25)', accent: '#c6f36b', accentSoft: 'rgba(198,243,107,0.3)', ring: 'border-white/10' },
+    { id: 'ocean', label: t('setOcean'), icon: 'moon', bg: '#0e1c2e', line: 'rgba(190,225,255,0.3)', accent: '#6cc6ff', accentSoft: 'rgba(108,198,255,0.3)', ring: 'border-white/10' },
+    { id: 'sunset', label: t('setSunset'), icon: 'sun', bg: '#fffdf9', line: 'rgba(60,30,10,0.25)', accent: '#ff9a4d', accentSoft: 'rgba(255,154,77,0.35)', ring: 'border-black/10' },
+  ]
 
   const card = (title: string, sub: string | null, body: React.ReactNode) => (
     <section className="card p-5">
@@ -249,39 +265,35 @@ export default function SettingsPage() {
             t('setAppearance'),
             t('setAppearanceSub'),
             <>
-            <div className="mt-4 grid grid-cols-2 gap-3">
-              <button
-                type="button"
-                className={`flex cursor-pointer flex-col gap-2 rounded-xl border p-3 text-left transition ${
-                  theme === 'light' ? 'border-accent-text bg-accent-soft' : 'border-border bg-panel-2 hover:border-border-strong'
-                }`}
-                onClick={() => setTheme('light')}
-              >
-                <span className="flex h-16 flex-col justify-end gap-1 rounded-lg border border-black/10 bg-[#f4f5f1] p-2.5">
-                  <i className="block h-1.5 w-3/5 rounded-full bg-black/20" />
-                  <i className="block h-1.5 w-4/5 rounded-full bg-black/12" />
-                  <i className="block h-1.5 w-2/5 rounded-full bg-black/12" />
-                </span>
-                <span className="flex items-center gap-1.5 text-[13px] font-semibold">
-                  <Icon name="sun" size={17} /> {t('setLight')}
-                </span>
-              </button>
-              <button
-                type="button"
-                className={`flex cursor-pointer flex-col gap-2 rounded-xl border p-3 text-left transition ${
-                  theme === 'dark' ? 'border-accent-text bg-accent-soft' : 'border-border bg-panel-2 hover:border-border-strong'
-                }`}
-                onClick={() => setTheme('dark')}
-              >
-                <span className="flex h-16 flex-col justify-end gap-1 rounded-lg border border-white/10 bg-[#0c1118] p-2.5">
-                  <i className="block h-1.5 w-3/5 rounded-full bg-white/25" />
-                  <i className="block h-1.5 w-4/5 rounded-full bg-white/15" />
-                  <i className="block h-1.5 w-2/5 rounded-full bg-white/15" />
-                </span>
-                <span className="flex items-center gap-1.5 text-[13px] font-semibold">
-                  <Icon name="moon" size={17} /> {t('setDark')}
-                </span>
-              </button>
+            <div className="mt-4 grid grid-cols-2 gap-3" role="group" aria-label={t('setThemeGroup')}>
+              {THEMES.map((item) => (
+                <button
+                  key={item.id}
+                  type="button"
+                  className={`flex cursor-pointer flex-col gap-2 rounded-xl border p-3 text-left transition ${
+                    theme === item.id ? 'border-accent-text bg-accent-soft' : 'border-border bg-panel-2 hover:border-border-strong'
+                  }`}
+                  aria-pressed={theme === item.id}
+                  onClick={() => setTheme(item.id)}
+                >
+                  <span
+                    className={`relative flex h-16 flex-col justify-end gap-1 rounded-lg border p-2.5 ${item.ring}`}
+                    style={{ background: item.bg }}
+                  >
+                    <i className="block h-1.5 w-3/5 rounded-full" style={{ background: item.line }} />
+                    <i className="block h-1.5 w-4/5 rounded-full" style={{ background: item.line, opacity: 0.6 }} />
+                    <i className="block h-1.5 w-2/5 rounded-full" style={{ background: item.accent }} />
+                    <b
+                      className="absolute top-2 right-2 size-3 rounded-full"
+                      style={{ background: item.accent, boxShadow: `0 0 0 3px ${item.accentSoft}` }}
+                    />
+                  </span>
+                  <span className="flex items-center gap-1.5 text-[13px] font-semibold">
+                    <Icon name={item.icon} size={17} /> {item.label}
+                    {theme === item.id && <Icon name="check" size={14} className="ml-auto shrink-0 text-accent-text" />}
+                  </span>
+                </button>
+              ))}
             </div>
             <div className="mt-5">
               <div className="flex items-center justify-between gap-2">

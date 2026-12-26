@@ -1,5 +1,5 @@
 export type Lang = 'ru' | 'en' | 'kk'
-export type Theme = 'light' | 'dark'
+export type Theme = 'light' | 'dark' | 'ocean' | 'sunset'
 export type Status = 'UNASSESSED' | 'PROVISIONAL' | 'DEVELOPING' | 'ESTABLISHED' | 'REQUIRES_REASSESSMENT'
 export type Sufficiency = 'insufficient' | 'limited' | 'sufficient'
 export type ActionCode = 'review' | 'practice' | 'diagnostic' | 'recheck'

@@ -19,6 +19,7 @@ from ..models import (
     User,
 )
 from ..schemas import QuestionCreate, QuestionUpdate
+from ..services.localization import translator
 from ..services.question_access import (
     AVAILABLE_FILTER,
     get_accessible_question,
@@ -66,9 +67,10 @@ def list_questions(
     rows = list(
         db.execute(query.distinct().order_by(Question.difficulty, Question.id).offset(offset).limit(limit)).scalars()
     )
+    tr = translator(current)
     include = lambda q: q.owner_id == current.id
     return {
-        "questions": [serialize_question(q, db, include_answer=include(q)) for q in rows],
+        "questions": [serialize_question(q, db, include_answer=include(q), tr=tr) for q in rows],
         "count": len(rows),
     }
 
@@ -78,7 +80,8 @@ def get_question(
     question_id: int, current: User = Depends(get_current_user), db: Session = Depends(get_db)
 ):
     question = get_accessible_question(db, question_id, current)
-    return {"question": serialize_question(question, db, include_answer=question.owner_id == current.id)}
+    tr = translator(current)
+    return {"question": serialize_question(question, db, include_answer=question.owner_id == current.id, tr=tr)}
 
 
 @questions_router.get("/{question_id}/solution")
@@ -87,7 +90,8 @@ def get_question_solution(
 ):
     """Explanation and solution steps. The frontend marks the next attempt with solution_seen."""
     question = get_accessible_question(db, question_id, current)
-    return {"question_id": question.id, "explanation": question.explanation}
+    tr = translator(current)
+    return {"question_id": question.id, "explanation": tr.question(question)["explanation"]}
 
 
 def _check_skills_access(db: Session, user: User, skills: list[dict]) -> None:
@@ -132,7 +136,7 @@ def create_question(body: QuestionCreate, current: User = Depends(get_current_us
         )
     db.commit()
     db.refresh(question)
-    return {"question": serialize_question(question, db, include_answer=True)}
+    return {"question": serialize_question(question, db, include_answer=True, tr=translator(current))}
 
 
 def _own_editable_question(db: Session, question_id: int, user: User) -> Question:
@@ -200,7 +204,7 @@ def update_question(
             )
     db.commit()
     db.refresh(question)
-    return {"question": serialize_question(question, db, include_answer=True)}
+    return {"question": serialize_question(question, db, include_answer=True, tr=translator(current))}
 
 
 @questions_router.delete("/{question_id}", status_code=status.HTTP_204_NO_CONTENT)
@@ -222,9 +226,12 @@ def get_practice_queue(
     db: Session = Depends(get_db),
 ):
     skill = require_accessible_skill(db, skill_id, current)[0]
+    tr = translator(current)
     questions = practice_queue(db, current, skill_id, count=count, source=source)
     return {
-        "skill": {"id": skill.id, "title": skill.title},
+        "skill": {"id": skill.id, "title": tr.skill_title(skill)},
         "source": source,
-        "questions": [serialize_question(q, db, include_answer=q.owner_id == current.id) for q in questions],
+        "questions": [
+            serialize_question(q, db, include_answer=q.owner_id == current.id, tr=tr) for q in questions
+        ],
     }

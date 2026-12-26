@@ -24,7 +24,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const [loading, setLoading] = useState(true)
   const [theme, setThemeState] = useState<Theme>(() => {
     const stored = localStorage.getItem(THEME_KEY)
-    return stored === 'dark' || stored === 'light' ? stored : 'light'
+    return stored === 'dark' || stored === 'light' || stored === 'ocean' || stored === 'sunset' ? stored : 'light'
   })
 
   useEffect(() => {

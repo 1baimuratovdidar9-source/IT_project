@@ -18,7 +18,8 @@ import {
   type Viewport,
 } from '../graph/model'
 import { deleteSavedGraph, listSavedGraphs, saveCurrentState, saveGraph } from '../graph/storage'
-import { GUIDED_SCENARIOS, findScenario, type GuidedStep } from '../graph/guided'
+import { findScenario, guidedScenarios, type GuidedStep } from '../graph/guided'
+import type { Lang } from '../types'
 
 function Katex({ tex, block = false }: { tex: string; block?: boolean }) {
   const html = useMemo(() => {
@@ -41,7 +42,7 @@ interface InitialData {
   returnTo: string | null
 }
 
-function buildInitialState(search: URLSearchParams): InitialData {
+function buildInitialState(search: URLSearchParams, lang: Lang = 'ru'): InitialData {
   // Always start with a clean graph. Saved graphs open from "My graphs".
   let state: GraphState = createDefaultState()
   const returnParam = search.get('return')
@@ -84,16 +85,16 @@ function buildInitialState(search: URLSearchParams): InitialData {
   }
 
   const guidedParam = search.get('guided')
-  const scenario = findScenario(guidedParam)
+  const scenario = findScenario(guidedParam, lang)
   if (scenario) {
-    state = applyScenario(state, scenario.id)
+    state = applyScenario(state, scenario.id, lang)
   }
 
   return { state, returnTo }
 }
 
-function applyScenario(base: GraphState, scenarioId: string): GraphState {
-  const scenario = findScenario(scenarioId)
+function applyScenario(base: GraphState, scenarioId: string, lang: Lang = 'ru'): GraphState {
+  const scenario = findScenario(scenarioId, lang)
   if (!scenario) return base
   const { setup } = scenario
   const expressions: ExpressionItem[] = setup.expressions.map((input, index) => ({
@@ -121,10 +122,10 @@ function applyScenario(base: GraphState, scenarioId: string): GraphState {
 
 export default function GraphPage() {
   const { theme } = useAuth()
-  const { t, locale } = useI18n()
+  const { t, locale, lang } = useI18n()
   const navigate = useNavigate()
   const [searchParams] = useSearchParams()
-  const [initial] = useState<InitialData>(() => buildInitialState(searchParams))
+  const [initial] = useState<InitialData>(() => buildInitialState(searchParams, lang))
   const returnTo = initial.returnTo
 
   const [state, setState] = useState<GraphState>(initial.state)
@@ -292,12 +293,12 @@ export default function GraphPage() {
   }, [analysisTarget, visibleList, state.viewport, scope])
 
   /* ---------------------------------------------------------------- guided */
-  const scenario = findScenario(state.guided.scenarioId)
+  const scenario = findScenario(state.guided.scenarioId, lang)
   const startScenario = (id: string) => {
     setPicked(null)
     setGuidedOpen(true)
     setAnalysisOpen(true)
-    setState((prev) => applyScenario(prev, id))
+    setState((prev) => applyScenario(prev, id, lang))
   }
 
   const exitScenario = () => {
@@ -731,7 +732,7 @@ export default function GraphPage() {
                 {!scenario && (
                   <div className="flex flex-col gap-2">
                     <p className="text-[12.5px] leading-relaxed text-text-2">{t('graphGuidedChoose')}</p>
-                    {GUIDED_SCENARIOS.map((item) => (
+                    {guidedScenarios(lang).map((item) => (
                       <button
                         key={item.id}
                         type="button"
@@ -961,7 +962,11 @@ export default function GraphPage() {
                     <div>
                       <div className="rec-meta">{t('graphIntegral')}</div>
                       <div className="mt-1 font-mono text-[12.5px] text-text">
-                        ∫ на [{fmtNum(analysis.integral.from, 2)}; {fmtNum(analysis.integral.to, 2)}] ≈ {fmtNum(analysis.integral.value, 4)}
+                        {t('graphIntegralOn', {
+                          from: fmtNum(analysis.integral.from, 2),
+                          to: fmtNum(analysis.integral.to, 2),
+                          value: fmtNum(analysis.integral.value, 4),
+                        })}
                       </div>
                     </div>
                   )}

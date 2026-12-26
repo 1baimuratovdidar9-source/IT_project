@@ -35,6 +35,7 @@ const NAV_IDLE = 'border-transparent text-text-2 hover:bg-panel hover:text-text'
 function Shell() {
   const { user, logout, theme, setTheme } = useAuth()
   const { t } = useI18n()
+  const isLightTheme = theme === 'light' || theme === 'sunset'
 
   return (
     <div className="grid min-h-screen grid-cols-[236px_minmax(0,1fr)] max-[900px]:block">
@@ -81,10 +82,10 @@ function Shell() {
           <button
             type="button"
             className={`${NAV_ITEM} cursor-pointer ${NAV_IDLE} max-[900px]:hidden`}
-            onClick={() => setTheme(theme === 'dark' ? 'light' : 'dark')}
+            onClick={() => setTheme(isLightTheme ? 'dark' : 'light')}
           >
-            <Icon name={theme === 'dark' ? 'sun' : 'moon'} size={19} className="shrink-0" />
-            <span>{theme === 'dark' ? t('themeLight') : t('themeDark')}</span>
+            <Icon name={isLightTheme ? 'moon' : 'sun'} size={19} className="shrink-0" />
+            <span>{isLightTheme ? t('themeDark') : t('themeLight')}</span>
           </button>
           <div className="mt-2.5 flex items-center gap-2.5 border-t border-border px-2 pt-3 pb-1 max-[900px]:hidden">
             <div className="grid size-9 shrink-0 place-items-center rounded-xl bg-gradient-to-br from-accent to-[#8fe0c2] text-[15px] font-extrabold text-accent-ink">

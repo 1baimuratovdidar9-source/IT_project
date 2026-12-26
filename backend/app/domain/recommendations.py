@@ -23,6 +23,7 @@ from ..models import (
     Topic,
     User,
 )
+from ..services.localization import translator, translator_lang
 from .mastery import (
     ESTABLISHED,
     MODEL_VERSION,
@@ -100,6 +101,7 @@ def build_recommendations(
     db: Session, user: User, limit: int = 3, now: datetime | None = None
 ) -> list[dict]:
     now = as_utc(now or utcnow())
+    tr = translator(user)
     contexts = skill_contexts(db, user.id)
     if not contexts:
         return []
@@ -166,11 +168,11 @@ def build_recommendations(
 
         item = {
             "skill_id": skill.id,
-            "skill_title": skill.title,
+            "skill_title": tr.skill_title(skill),
             "subject_id": ctx.subject.id,
-            "subject_title": ctx.subject.title,
+            "subject_title": tr.subject_title(ctx.subject),
             "topic_id": ctx.topic.id,
-            "topic_title": ctx.topic.title,
+            "topic_title": tr.topic_title(ctx.topic),
             "action": action,
             "question_count": ctx.verified_questions,
             "score": round(score, 4),
@@ -187,6 +189,7 @@ def build_recommendations(
                 goal_title=goal.title if goal else None,
                 score=score,
                 now=now,
+                lang=tr.lang,
             ),
         }
         items.append(item)
@@ -205,8 +208,12 @@ def build_explanation(
     goal_title: str | None,
     score: float,
     now: datetime,
+    lang: str = "ru",
 ) -> dict:
-    title = ctx.skill.title
+    en = lang == "en"
+    tr = translator_lang(lang)
+    title = tr.skill_title(ctx.skill)
+    subject_title = tr.subject_title(ctx.subject)
     attempts = data["attempts_count"]
     mastery = data["mastery"]
     status = data["status"]
@@ -218,43 +225,115 @@ def build_explanation(
         if review is not None:
             overdue_days = int(max(0, (now - as_utc(review.due_at)).total_seconds() // 86400))
         if overdue_days > 0:
-            short = f"Пора повторить навык «{title}»: срок повторения прошёл {overdue_days} дн. назад."
+            short = (
+                f"It is time to review “{title}”: the review was due {overdue_days} days ago."
+                if en
+                else f"Пора повторить навык «{title}»: срок повторения прошёл {overdue_days} дн. назад."
+            )
         else:
-            short = f"Пора повторить навык «{title}»: срок повторения наступил."
+            short = (
+                f"It is time to review “{title}”: the review is due."
+                if en
+                else f"Пора повторить навык «{title}»: срок повторения наступил."
+            )
     elif action == ACTION_DIAGNOSTIC:
-        short = f"Навык «{title}» ещё не проверялся. Короткая практика покажет, с чего начать."
+        short = (
+            f"The skill “{title}” has not been checked yet. A short practice will show where to start."
+            if en
+            else f"Навык «{title}» ещё не проверялся. Короткая практика покажет, с чего начать."
+        )
     elif action == ACTION_RECHECK:
-        short = f"Навык «{title}» давно не проверялся. Стоит убедиться, что знания сохранились."
+        short = (
+            f"The skill “{title}” has not been checked for a long time. It is worth making sure the knowledge is still there."
+            if en
+            else f"Навык «{title}» давно не проверялся. Стоит убедиться, что знания сохранились."
+        )
     elif goal_title:
-        short = f"Навык «{title}» входит в цель «{goal_title}» и требует практики."
+        short = (
+            f"The skill “{title}” is part of the goal “{goal_title}” and needs practice."
+            if en
+            else f"Навык «{title}» входит в цель «{goal_title}» и требует практики."
+        )
     elif status == PROVISIONAL:
-        short = f"По навыку «{title}» пока мало данных. Практика уточнит оценку."
+        short = (
+            f"There is little data on the skill “{title}” so far. Practice will refine the estimate."
+            if en
+            else f"По навыку «{title}» пока мало данных. Практика уточнит оценку."
+        )
     else:
-        short = f"Навык «{title}» развивается. Практика поможет закрепить его."
+        short = (
+            f"The skill “{title}” is developing. Practice will help to reinforce it."
+            if en
+            else f"Навык «{title}» развивается. Практика поможет закрепить его."
+        )
 
     detailed: list[str] = []
     if attempts == 0:
-        detailed.append("Наблюдений пока нет: навык не проверялся, поэтому он не считается слабым.")
+        detailed.append(
+            "No observations yet: the skill has not been checked, so it is not counted as weak."
+            if en
+            else "Наблюдений пока нет: навык не проверялся, поэтому он не считается слабым."
+        )
     else:
-        detailed.append(f"Наблюдаемые результаты: верных попыток {data['correct_count']} из {attempts}.")
+        detailed.append(
+            f"Observed results: {data['correct_count']} correct attempts out of {attempts}."
+            if en
+            else f"Наблюдаемые результаты: верных попыток {data['correct_count']} из {attempts}."
+        )
         if mastery is not None:
-            label = "предварительная оценка" if status == PROVISIONAL else "оценка мастерства"
+            label = (
+                ("provisional estimate" if status == PROVISIONAL else "mastery estimate")
+                if en
+                else ("предварительная оценка" if status == PROVISIONAL else "оценка мастерства")
+            )
             detailed.append(f"{label.capitalize()}: {round(mastery * 100)}%.")
         if sufficiency == "insufficient":
-            detailed.append("Данных мало: оценка может заметно измениться после новых ответов.")
+            detailed.append(
+                "Little data: the estimate may change noticeably after new answers."
+                if en
+                else "Данных мало: оценка может заметно измениться после новых ответов."
+            )
         elif sufficiency == "limited":
-            detailed.append("Данных ограниченно: оценка уже что-то показывает, но ещё может измениться.")
+            detailed.append(
+                "Limited data: the estimate shows something already, but it may still change."
+                if en
+                else "Данных ограниченно: оценка уже что-то показывает, но ещё может измениться."
+            )
         else:
-            detailed.append("Данных достаточно для текущей оценки.")
+            detailed.append(
+                "There is enough data for the current estimate."
+                if en
+                else "Данных достаточно для текущей оценки."
+            )
     if review_due and review is not None:
-        detailed.append(f"Срок повторения наступил {as_utc(review.due_at).date().isoformat()}.")
+        detailed.append(
+            f"The review was due on {as_utc(review.due_at).date().isoformat()}."
+            if en
+            else f"Срок повторения наступил {as_utc(review.due_at).date().isoformat()}."
+        )
     elif review is not None:
-        detailed.append(f"Следующее повторение — {as_utc(review.due_at).date().isoformat()}.")
+        detailed.append(
+            f"Next review: {as_utc(review.due_at).date().isoformat()}."
+            if en
+            else f"Следующее повторение — {as_utc(review.due_at).date().isoformat()}."
+        )
     if action == ACTION_RECHECK:
-        detailed.append("Последняя самостоятельная попытка была больше 90 дней назад.")
+        detailed.append(
+            "The last independent attempt was more than 90 days ago."
+            if en
+            else "Последняя самостоятельная попытка была больше 90 дней назад."
+        )
     if goal_title:
-        detailed.append(f"Навык относится к предмету «{ctx.subject.title}» из цели «{goal_title}».")
-    detailed.append("Правило выбора: чем ниже оценка, меньше данных и ближе повторение, тем выше приоритет.")
+        detailed.append(
+            f"The skill belongs to the subject “{subject_title}” from the goal “{goal_title}”."
+            if en
+            else f"Навык относится к предмету «{subject_title}» из цели «{goal_title}»."
+        )
+    detailed.append(
+        "Selection rule: lower estimate, less data and closer review give higher priority."
+        if en
+        else "Правило выбора: чем ниже оценка, меньше данных и ближе повторение, тем выше приоритет."
+    )
 
     technical = {
         "model_version": MODEL_VERSION,

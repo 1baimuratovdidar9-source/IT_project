@@ -488,16 +488,17 @@ export const ACTION_ICONS: Record<ActionCode, string> = {
 
 export function topicIcon(title: string): string {
   const t = (title || '').toLowerCase()
-  if (t.includes('дроб')) return 'mathFraction'
-  if (t.includes('процент')) return 'mathPercent'
-  if (t.includes('пропорц')) return 'mathProportion'
-  if (t.includes('уравнен')) return 'mathEquation'
-  if (t.includes('выражен') || t.includes('скоб')) return 'mathExpression'
-  if (t.includes('геометр') || t.includes('треуголь') || t.includes('площад')) return 'mathGeometry'
-  if (t.includes('координат') || t.includes('точк')) return 'mathCoordinate'
-  if (t.includes('масштаб')) return 'mathMeasure'
-  if (t.includes('алгебр') || t.includes('перемен')) return 'mathAlgebra'
-  if (t.includes('арифмет') || t.includes('числ') || t.includes('действ')) return 'mathNumbers'
+  if (t.includes('дроб') || t.includes('fraction')) return 'mathFraction'
+  if (t.includes('процент') || t.includes('percent')) return 'mathPercent'
+  if (t.includes('пропорц') || t.includes('proportion') || t.includes('similar')) return 'mathProportion'
+  if (t.includes('уравнен') || t.includes('equation') || t.includes('system')) return 'mathEquation'
+  if (t.includes('выражен') || t.includes('скоб') || t.includes('expression') || t.includes('bracket')) return 'mathExpression'
+  if (t.includes('функц') || t.includes('график') || t.includes('function') || t.includes('graph') || t.includes('parabola')) return 'graph'
+  if (t.includes('геометр') || t.includes('треуголь') || t.includes('треугольник') || t.includes('triangle') || t.includes('geometr') || t.includes('area')) return 'mathGeometry'
+  if (t.includes('координат') || t.includes('точк') || t.includes('coordinate') || t.includes('point')) return 'mathCoordinate'
+  if (t.includes('площад') || t.includes('объ') || t.includes('масштаб') || t.includes('volume') || t.includes('measure') || t.includes('unit')) return 'mathMeasure'
+  if (t.includes('алгебр') || t.includes('перемен') || t.includes('algebra') || t.includes('formula') || t.includes('identit')) return 'mathAlgebra'
+  if (t.includes('арифмет') || t.includes('числ') || t.includes('действ') || t.includes('number') || t.includes('divisib') || t.includes('power') || t.includes('decimal') || t.includes('natural') || t.includes('negative') || t.includes('average') || t.includes('mean')) return 'mathNumbers'
   return 'mathNumbers'
 }
 
