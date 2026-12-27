@@ -7,6 +7,7 @@ from sqlalchemy.orm import Session
 from ..core.database import get_db
 from ..deps import get_current_user
 from ..domain.analytics import overview
+from ..domain.blind_spots import blind_spots_report
 from ..domain.error_report import errors_report
 from ..models import User
 
@@ -20,6 +21,16 @@ def analytics_overview(
     db: Session = Depends(get_db),
 ):
     return overview(db, current, days=days)
+
+
+@router.get("/blind-spots")
+def analytics_blind_spots(
+    limit: int = Query(default=20, ge=1, le=100),
+    current: User = Depends(get_current_user),
+    db: Session = Depends(get_db),
+):
+    """Unchecked or weak prerequisites that other skills rely on."""
+    return blind_spots_report(db, current, limit=limit)
 
 
 @router.get("/errors")

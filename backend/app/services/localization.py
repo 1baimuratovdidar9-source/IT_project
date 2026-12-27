@@ -96,11 +96,13 @@ class Translator:
             return {
                 "prompt": question.prompt,
                 "explanation": question.explanation or "",
+                "hint": getattr(question, "hint", "") or "",
                 "options": question.options or [],
             }
         return {
             "prompt": item["prompt"],
             "explanation": item.get("explanation", ""),
+            "hint": item.get("hint", "") or "",
             "options": item.get("options") or [],
         }
 

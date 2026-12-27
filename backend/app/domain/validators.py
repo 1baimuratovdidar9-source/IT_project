@@ -207,6 +207,11 @@ def validate_question_payload(payload: dict) -> None:
     language = payload.get("language", "ru")
     if language not in {"ru", "en", "kk"}:
         errors.append("language must be ru, en or kk")
+    hint = payload.get("hint", "")
+    if hint is not None and not isinstance(hint, str):
+        errors.append("hint must be a string")
+    elif isinstance(hint, str) and len(hint) > 1000:
+        errors.append("hint must be at most 1000 characters")
 
     options = payload.get("options")
     spec = payload.get("answer_spec") or {}

@@ -29,6 +29,11 @@ class Settings:
     llm_api_key: str
     llm_model: str
     tutor_daily_limit: int
+    auth_rate_limit: int
+    auth_rate_window_seconds: int
+    tutor_rate_limit: int
+    tutor_rate_window_seconds: int
+    trusted_proxy_hops: int
 
     @property
     def is_sqlite(self) -> bool:
@@ -55,6 +60,11 @@ def load_settings() -> Settings:
         llm_api_key=os.getenv("LLM_API_KEY", "").strip(),
         llm_model=os.getenv("LLM_MODEL", "").strip(),
         tutor_daily_limit=int(os.getenv("ASTRA_TUTOR_DAILY_LIMIT", "30")),
+        auth_rate_limit=int(os.getenv("ASTRA_AUTH_RATE_LIMIT", "20")),
+        auth_rate_window_seconds=int(os.getenv("ASTRA_AUTH_RATE_WINDOW_SECONDS", "60")),
+        tutor_rate_limit=int(os.getenv("ASTRA_TUTOR_RATE_LIMIT", "20")),
+        tutor_rate_window_seconds=int(os.getenv("ASTRA_TUTOR_RATE_WINDOW_SECONDS", "60")),
+        trusted_proxy_hops=max(0, int(os.getenv("ASTRA_TRUSTED_PROXY_HOPS", "0"))),
     )
 
 

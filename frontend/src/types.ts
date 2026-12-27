@@ -37,6 +37,7 @@ export interface TreeSkill {
   parent_skill_id: number | null
   verified_questions: number
   own_questions: number
+  is_blind_spot?: boolean
   state: SkillState
 }
 
@@ -125,6 +126,7 @@ export interface Question {
   status: 'verified' | 'user_submitted'
   type: 'single_choice' | 'short_answer' | string
   prompt: string
+  hint?: string
   options: QuestionOption[]
   choices?: string[]
   difficulty: number
@@ -347,4 +349,27 @@ export interface AnalyticsOverview {
     evidence_mass: number
     explanation_short: string
   }[]
+}
+
+export interface BlindSpot {
+  skill_id: number
+  skill_title: string
+  topic_title: string
+  subject_title: string
+  reason: 'weak' | 'unchecked'
+  mastery: number | null
+  status: Status
+  evidence_mass: number
+  uncertainty: number
+  strength: 'high' | 'medium' | 'unknown'
+  dependents_count: number
+  dependents: { skill_id: number; skill_title: string }[]
+  message: string
+}
+
+export interface BlindSpotsReport {
+  total: number
+  weak: number
+  unchecked: number
+  items: BlindSpot[]
 }

@@ -2620,7 +2620,8 @@
      "weight": 1.0,
      "is_primary": true
     }
-   ]
+   ],
+   "hint": "Приведи дроби к общему знаменателю."
   },
   {
    "external_key": "math-proto-1",
@@ -2641,7 +2642,8 @@
      "weight": 1.0,
      "is_primary": true
     }
-   ]
+   ],
+   "hint": "Знаменатели разные: приведи 1/2 к знаменателю 4."
   },
   {
    "external_key": "math-proto-2",
@@ -2662,7 +2664,8 @@
      "weight": 1.0,
      "is_primary": true
     }
-   ]
+   ],
+   "hint": "Умножь числители и знаменатели, потом сократи дробь."
   },
   {
    "external_key": "math-proto-3",
@@ -2683,7 +2686,8 @@
      "weight": 1.0,
      "is_primary": true
     }
-   ]
+   ],
+   "hint": "Деление на 2 — это умножение на 1/2."
   },
   {
    "external_key": "math-proto-4",
@@ -2719,7 +2723,8 @@
      "weight": 1.0,
      "is_primary": true
     }
-   ]
+   ],
+   "hint": "Найди наибольший общий делитель числителя и знаменателя."
   },
   {
    "external_key": "math-proto-5",
@@ -2740,7 +2745,8 @@
      "weight": 1.0,
      "is_primary": true
     }
-   ]
+   ],
+   "hint": "Сначала найди, сколько учеников в 1/8 класса, затем умножь на 3."
   },
   {
    "external_key": "math-proto-6",
@@ -2776,7 +2782,8 @@
      "weight": 1.0,
      "is_primary": true
     }
-   ]
+   ],
+   "hint": "Увеличение на 1/3 даёт 4/3 исходного числа. Составь уравнение."
   },
   {
    "external_key": "math-proto-7",
@@ -2797,7 +2804,8 @@
      "weight": 1.0,
      "is_primary": true
     }
-   ]
+   ],
+   "hint": "Переведи проценты в дробь: 15% — это 0,15."
   },
   {
    "external_key": "math-proto-8",
@@ -2818,7 +2826,8 @@
      "weight": 1.0,
      "is_primary": true
     }
-   ]
+   ],
+   "hint": "Умножь число на 0,12."
   },
   {
    "external_key": "math-proto-9",
@@ -2839,7 +2848,8 @@
      "weight": 1.0,
      "is_primary": true
     }
-   ]
+   ],
+   "hint": "Найди 25% от старой цены и вычти их."
   },
   {
    "external_key": "math-proto-10",
@@ -2860,7 +2870,8 @@
      "weight": 1.0,
      "is_primary": true
     }
-   ]
+   ],
+   "hint": "Считай по шагам: сначала новая цена после повышения, потом после снижения."
   },
   {
    "external_key": "math-proto-11",
@@ -2881,7 +2892,8 @@
      "weight": 1.0,
      "is_primary": true
     }
-   ]
+   ],
+   "hint": "Раздели число на процент и умножь на 100."
   },
   {
    "external_key": "math-proto-12",
@@ -2902,7 +2914,8 @@
      "weight": 1.0,
      "is_primary": true
     }
-   ]
+   ],
+   "hint": "Найди проценты за один год и умножь на 2."
   },
   {
    "external_key": "math-proto-13",
@@ -2923,7 +2936,8 @@
      "weight": 1.0,
      "is_primary": true
     }
-   ]
+   ],
+   "hint": "Возьми начальную цену за 100 и примени оба снижения по очереди."
   },
   {
    "external_key": "math-proto-14",
@@ -2944,7 +2958,8 @@
      "weight": 1.0,
      "is_primary": true
     }
-   ]
+   ],
+   "hint": "Найди цену одного килограмма."
   },
   {
    "external_key": "math-proto-15",
@@ -2965,7 +2980,8 @@
      "weight": 1.0,
      "is_primary": true
     }
-   ]
+   ],
+   "hint": "Свойство пропорции: произведение крайних членов равно произведению средних."
   },
   {
    "external_key": "math-proto-16",
@@ -2986,7 +3002,8 @@
      "weight": 1.0,
      "is_primary": true
     }
-   ]
+   ],
+   "hint": "Перемножь крест-накрест и раздели."
   },
   {
    "external_key": "math-proto-17",
@@ -3007,7 +3024,8 @@
      "weight": 1.0,
      "is_primary": true
     }
-   ]
+   ],
+   "hint": "Умножь расстояние на карте на масштаб."
   },
   {
    "external_key": "math-proto-18",
@@ -3028,7 +3046,8 @@
      "weight": 1.0,
      "is_primary": true
     }
-   ]
+   ],
+   "hint": "Найди массу одной части, затем возьми две таких части."
   },
   {
    "external_key": "math-proto-19",
@@ -3049,7 +3068,8 @@
      "weight": 1.0,
      "is_primary": true
     }
-   ]
+   ],
+   "hint": "Запиши пропорцию крест-накрест и раскрой скобки."
   },
   {
    "external_key": "math-proto-20",
@@ -3085,7 +3105,8 @@
      "weight": 1.0,
      "is_primary": true
     }
-   ]
+   ],
+   "hint": "Умножь 3 на каждое слагаемое в скобках."
   },
   {
    "external_key": "math-proto-21",
@@ -3106,7 +3127,8 @@
      "weight": 1.0,
      "is_primary": true
     }
-   ]
+   ],
+   "hint": "Подставь x = 4 в выражение."
   },
   {
    "external_key": "math-proto-22",
@@ -3142,7 +3164,8 @@
      "weight": 1.0,
      "is_primary": true
     }
-   ]
+   ],
+   "hint": "Умножь −2 на каждое слагаемое и следи за знаком."
   },
   {
    "external_key": "math-proto-23",
@@ -3178,7 +3201,8 @@
      "weight": 1.0,
      "is_primary": true
     }
-   ]
+   ],
+   "hint": "Сначала раскрой скобки перед вычитанием."
   },
   {
    "external_key": "math-proto-24",
@@ -3214,7 +3238,8 @@
      "weight": 1.0,
      "is_primary": true
     }
-   ]
+   ],
+   "hint": "Найди НОД коэффициентов 6 и 9."
   },
   {
    "external_key": "math-proto-25",
@@ -3250,7 +3275,8 @@
      "weight": 1.0,
      "is_primary": true
     }
-   ]
+   ],
+   "hint": "Периметр прямоугольника — это 2(a + b)."
   },
   {
    "external_key": "math-proto-26",
@@ -3286,7 +3312,8 @@
      "weight": 1.0,
      "is_primary": true
     }
-   ]
+   ],
+   "hint": "Раскрой обе пары скобок, затем приведи подобные."
   },
   {
    "external_key": "math-proto-27",
@@ -3322,7 +3349,8 @@
      "weight": 1.0,
      "is_primary": true
     }
-   ]
+   ],
+   "hint": "Квадрат суммы: (a + b)² = a² + 2ab + b²."
   },
   {
    "external_key": "math-proto-28",
@@ -3358,7 +3386,8 @@
      "weight": 1.0,
      "is_primary": true
     }
-   ]
+   ],
+   "hint": "Это разность квадратов: (a − b)(a + b) = a² − b²."
   },
   {
    "external_key": "math-proto-29",
@@ -3394,7 +3423,8 @@
      "weight": 1.0,
      "is_primary": true
     }
-   ]
+   ],
+   "hint": "Квадрат разности: (a − b)² = a² − 2ab + b²."
   },
   {
    "external_key": "math-proto-30",
@@ -3430,7 +3460,8 @@
      "weight": 1.0,
      "is_primary": true
     }
-   ]
+   ],
+   "hint": "Запиши как разность квадратов: (2x)² − 1²."
   },
   {
    "external_key": "math-proto-31",
@@ -3451,7 +3482,8 @@
      "weight": 1.0,
      "is_primary": true
     }
-   ]
+   ],
+   "hint": "Представь 51 как 50 + 1 и раскрой квадрат суммы."
   },
   {
    "external_key": "math-proto-32",
@@ -3487,7 +3519,8 @@
      "weight": 1.0,
      "is_primary": true
     }
-   ]
+   ],
+   "hint": "Раскрой оба квадрата и вычти."
   },
   {
    "external_key": "math-proto-33",
@@ -3508,7 +3541,8 @@
      "weight": 1.0,
      "is_primary": true
     }
-   ]
+   ],
+   "hint": "Раздели обе части на 3, затем перенеси −2."
   },
   {
    "external_key": "math-proto-34",
@@ -3529,7 +3563,8 @@
      "weight": 1.0,
      "is_primary": true
     }
-   ]
+   ],
+   "hint": "Раздели обе части на 2."
   },
   {
    "external_key": "math-proto-35",
@@ -3550,7 +3585,8 @@
      "weight": 1.0,
      "is_primary": true
     }
-   ]
+   ],
+   "hint": "Собери x слева, числа справа."
   },
   {
    "external_key": "math-proto-36",
@@ -3571,7 +3607,8 @@
      "weight": 1.0,
      "is_primary": true
     }
-   ]
+   ],
+   "hint": "Сначала перенеси 2 вправо, затем умножь на 4."
   },
   {
    "external_key": "math-proto-37",
@@ -3592,7 +3629,8 @@
      "weight": 1.0,
      "is_primary": true
     }
-   ]
+   ],
+   "hint": "Раскрой скобки и собери x."
   },
   {
    "external_key": "math-proto-38",
@@ -3613,7 +3651,8 @@
      "weight": 1.0,
      "is_primary": true
     }
-   ]
+   ],
+   "hint": "Обозначь меньшее число за x, тогда следующие — x + 1 и x + 2."
   },
   {
    "external_key": "math-proto-39",
@@ -3634,7 +3673,8 @@
      "weight": 1.0,
      "is_primary": true
     }
-   ]
+   ],
+   "hint": "Подставь x = 3 в уравнение и реши его относительно a."
   },
   {
    "external_key": "math-proto-40",
@@ -3655,7 +3695,8 @@
      "weight": 1.0,
      "is_primary": true
     }
-   ]
+   ],
+   "hint": "Сложи уравнения: y сократится."
   },
   {
    "external_key": "math-proto-41",
@@ -3676,7 +3717,8 @@
      "weight": 1.0,
      "is_primary": true
     }
-   ]
+   ],
+   "hint": "Подставь x = 3 в первое уравнение."
   },
   {
    "external_key": "math-proto-42",
@@ -3697,7 +3739,8 @@
      "weight": 1.0,
      "is_primary": true
     }
-   ]
+   ],
+   "hint": "Вырази y из первого уравнения и подставь во второе."
   },
   {
    "external_key": "math-proto-43",
@@ -3718,7 +3761,8 @@
      "weight": 1.0,
      "is_primary": true
     }
-   ]
+   ],
+   "hint": "Составь систему: x + y = 15 и x − y = 7."
   },
   {
    "external_key": "math-proto-44",
@@ -3739,7 +3783,8 @@
      "weight": 1.0,
      "is_primary": true
     }
-   ]
+   ],
+   "hint": "Вырази y из первого уравнения и подставь во второе."
   },
   {
    "external_key": "math-proto-45",
@@ -3760,7 +3805,8 @@
      "weight": 1.0,
      "is_primary": true
     }
-   ]
+   ],
+   "hint": "Найди дискриминант и оба корня, затем выбери меньший."
   },
   {
    "external_key": "math-proto-46",
@@ -3781,7 +3827,8 @@
      "weight": 1.0,
      "is_primary": true
     }
-   ]
+   ],
+   "hint": "Найди дискриминант и оба корня, затем выбери больший."
   },
   {
    "external_key": "math-proto-47",
@@ -3802,7 +3849,8 @@
      "weight": 1.0,
      "is_primary": true
     }
-   ]
+   ],
+   "hint": "Раскрой квадрат и перенеси всё в одну сторону."
   },
   {
    "external_key": "math-proto-48",
@@ -3838,7 +3886,8 @@
      "weight": 1.0,
      "is_primary": true
     }
-   ]
+   ],
+   "hint": "Посмотри на знак дискриминанта."
   },
   {
    "external_key": "math-proto-49",
@@ -3859,7 +3908,8 @@
      "weight": 1.0,
      "is_primary": true
     }
-   ]
+   ],
+   "hint": "По теореме Виета произведение корней равно c."
   },
   {
    "external_key": "math-proto-50",
@@ -3880,7 +3930,8 @@
      "weight": 1.0,
      "is_primary": true
     }
-   ]
+   ],
+   "hint": "Обозначь ширину за x, тогда длина — x + 2. Составь уравнение площади."
   },
   {
    "external_key": "math-proto-51",
@@ -3901,7 +3952,8 @@
      "weight": 1.0,
      "is_primary": true
     }
-   ]
+   ],
+   "hint": "Один корень значит, что дискриминант равен нулю."
   },
   {
    "external_key": "math-proto-52",
@@ -3922,7 +3974,8 @@
      "weight": 1.0,
      "is_primary": true
     }
-   ]
+   ],
+   "hint": "Подставь 5 вместо x."
   },
   {
    "external_key": "math-proto-53",
@@ -3943,7 +3996,8 @@
      "weight": 1.0,
      "is_primary": true
     }
-   ]
+   ],
+   "hint": "Реши уравнение 3x + 2 = −1."
   },
   {
    "external_key": "math-proto-54",
@@ -3964,7 +4018,8 @@
      "weight": 1.0,
      "is_primary": true
     }
-   ]
+   ],
+   "hint": "Подставь −3 вместо x и следи за знаком."
   },
   {
    "external_key": "math-proto-55",
@@ -3985,7 +4040,8 @@
      "weight": 1.0,
      "is_primary": true
     }
-   ]
+   ],
+   "hint": "Подставь обе точки в y = kx + b и найди k."
   },
   {
    "external_key": "math-proto-56",
@@ -4021,7 +4077,8 @@
      "weight": 1.0,
      "is_primary": true
     }
-   ]
+   ],
+   "hint": "Прибавление к функции сдвигает график по оси y."
   },
   {
    "external_key": "math-proto-57",
@@ -4057,7 +4114,8 @@
      "weight": 1.0,
      "is_primary": true
     }
-   ]
+   ],
+   "hint": "Стоимость — это 150 плюс 20 за каждый километр."
   },
   {
    "external_key": "math-proto-58",
@@ -4078,7 +4136,8 @@
      "weight": 1.0,
      "is_primary": true
     }
-   ]
+   ],
+   "hint": "Найди корни уравнения x² − 4x + 3 = 0."
   },
   {
    "external_key": "math-proto-59",
@@ -4099,7 +4158,8 @@
      "weight": 1.0,
      "is_primary": true
     }
-   ]
+   ],
+   "hint": "Абсцисса вершины: x₀ = −b / (2a)."
   },
   {
    "external_key": "math-proto-60",
@@ -4120,7 +4180,8 @@
      "weight": 1.0,
      "is_primary": true
     }
-   ]
+   ],
+   "hint": "Сначала найди x₀, затем подставь его в функцию."
   },
   {
    "external_key": "math-proto-61",
@@ -4141,7 +4202,8 @@
      "weight": 1.0,
      "is_primary": true
     }
-   ]
+   ],
+   "hint": "Реши уравнение x² + 1 = 5 и возьми положительный корень."
   },
   {
    "external_key": "math-proto-62",
@@ -4177,7 +4239,8 @@
      "weight": 1.0,
      "is_primary": true
     }
-   ]
+   ],
+   "hint": "Число пересечений с осью x равно числу корней. Проверь дискриминант."
   },
   {
    "external_key": "math-proto-63",
@@ -4198,7 +4261,8 @@
      "weight": 1.0,
      "is_primary": true
     }
-   ]
+   ],
+   "hint": "Мяч на земле, когда h(t) = 0. Найди положительный корень."
   },
   {
    "external_key": "math-proto-64",
@@ -4219,7 +4283,8 @@
      "weight": 1.0,
      "is_primary": true
     }
-   ]
+   ],
+   "hint": "У параболы ветви вниз, поэтому максимум в вершине."
   },
   {
    "external_key": "math-proto-65",
@@ -4240,7 +4305,8 @@
      "weight": 1.0,
      "is_primary": true
     }
-   ]
+   ],
+   "hint": "Примени теорему Пифагора: c² = a² + b²."
   },
   {
    "external_key": "math-proto-66",
@@ -4261,7 +4327,8 @@
      "weight": 1.0,
      "is_primary": true
     }
-   ]
+   ],
+   "hint": "Найди катет по теореме Пифагора: b² = c² − a²."
   },
   {
    "external_key": "math-proto-67",
@@ -4282,7 +4349,8 @@
      "weight": 1.0,
      "is_primary": true
     }
-   ]
+   ],
+   "hint": "Площадь прямоугольного треугольника — половина произведения катетов."
   },
   {
    "external_key": "math-proto-68",
@@ -4318,7 +4386,8 @@
      "weight": 1.0,
      "is_primary": true
     }
-   ]
+   ],
+   "hint": "Проверь, равна ли сумма квадратов двух меньших сторон квадрату большей."
   },
   {
    "external_key": "math-proto-69",
@@ -4339,7 +4408,8 @@
      "weight": 1.0,
      "is_primary": true
     }
-   ]
+   ],
+   "hint": "Примени теорему Пифагора."
   },
   {
    "external_key": "math-proto-70",
@@ -4360,7 +4430,8 @@
      "weight": 1.0,
      "is_primary": true
     }
-   ]
+   ],
+   "hint": "Стена, земля и лестница образуют прямоугольный треугольник. Найди катет."
   },
   {
    "external_key": "math-proto-71",
@@ -4381,7 +4452,8 @@
      "weight": 1.0,
      "is_primary": true
     }
-   ]
+   ],
+   "hint": "Высота делит основание пополам. Примени теорему Пифагора."
   },
   {
    "external_key": "math-proto-72",
@@ -4402,7 +4474,8 @@
      "weight": 1.0,
      "is_primary": true
     }
-   ]
+   ],
+   "hint": "Коэффициент подобия — отношение соответственных сторон."
   },
   {
    "external_key": "math-proto-73",
@@ -4423,7 +4496,8 @@
      "weight": 1.0,
      "is_primary": true
     }
-   ]
+   ],
+   "hint": "Раздели сторону второго треугольника на k."
   },
   {
    "external_key": "math-proto-74",
@@ -4444,7 +4518,8 @@
      "weight": 1.0,
      "is_primary": true
     }
-   ]
+   ],
+   "hint": "Отношение площадей равно квадрату коэффициента подобия."
   },
   {
    "external_key": "math-proto-75",
@@ -4465,7 +4540,8 @@
      "weight": 1.0,
      "is_primary": true
     }
-   ]
+   ],
+   "hint": "Составь пропорцию из отрезков: 4/6 = 6/x."
   },
   {
    "external_key": "math-proto-76",
@@ -4486,7 +4562,8 @@
      "weight": 1.0,
      "is_primary": true
     }
-   ]
+   ],
+   "hint": "Треугольники из столба и человека подобны. Составь пропорцию."
   },
   {
    "external_key": "math-proto-77",
@@ -4522,7 +4599,8 @@
      "weight": 1.0,
      "is_primary": true
     }
-   ]
+   ],
+   "hint": "Отношение периметров равно коэффициенту подобия, а отношение площадей — его квадрату."
   },
   {
    "external_key": "math-proto-78",
@@ -4543,7 +4621,8 @@
      "weight": 1.0,
      "is_primary": true
     }
-   ]
+   ],
+   "hint": "Скорость — это путь, делённый на время."
   },
   {
    "external_key": "math-proto-79",
@@ -4564,7 +4643,8 @@
      "weight": 1.0,
      "is_primary": true
     }
-   ]
+   ],
+   "hint": "Обозначь массу во втором ящике за x, тогда в первом — 3x."
   },
   {
    "external_key": "math-proto-80",
@@ -4585,7 +4665,8 @@
      "weight": 1.0,
      "is_primary": true
     }
-   ]
+   ],
+   "hint": "Сложи их скорости работы за час."
   },
   {
    "external_key": "math-proto-81",
@@ -4606,7 +4687,8 @@
      "weight": 1.0,
      "is_primary": true
     }
-   ]
+   ],
+   "hint": "Обозначь цену тетради за x, тогда ручка стоит x + 20."
   },
   {
    "external_key": "math-proto-82",
@@ -4627,7 +4709,8 @@
      "weight": 1.0,
      "is_primary": true
     }
-   ]
+   ],
+   "hint": "Найди массу вещества в каждом растворе и раздели на общую массу."
   },
   {
    "external_key": "math-proto-83",
@@ -4648,7 +4731,8 @@
      "weight": 1.0,
      "is_primary": true
     }
-   ]
+   ],
+   "hint": "Обозначь цифры a и b. Составь два уравнения: сумма и разность."
   },
   {
    "external_key": "math-v12-0",
@@ -4684,7 +4768,8 @@
      "weight": 1.0,
      "is_primary": true
     }
-   ]
+   ],
+   "hint": "Сравнивай числа по разрядам слева направо."
   },
   {
    "external_key": "math-v12-1",
@@ -4705,7 +4790,8 @@
      "weight": 1.0,
      "is_primary": true
     }
-   ]
+   ],
+   "hint": "Перечисли числа между 98 и 103, не включая концы."
   },
   {
    "external_key": "math-v12-2",
@@ -4726,7 +4812,8 @@
      "weight": 1.0,
      "is_primary": true
     }
-   ]
+   ],
+   "hint": "Сложи столбиком по разрядам."
   },
   {
    "external_key": "math-v12-3",
@@ -4747,7 +4834,8 @@
      "weight": 1.0,
      "is_primary": true
     }
-   ]
+   ],
+   "hint": "Умножь на 25 через 100 и деление на 4."
   },
   {
    "external_key": "math-v12-4",
@@ -4768,7 +4856,8 @@
      "weight": 1.0,
      "is_primary": true
     }
-   ]
+   ],
+   "hint": "Раздели столбиком и проверь умножением."
   },
   {
    "external_key": "math-v12-5",
@@ -4789,7 +4878,8 @@
      "weight": 1.0,
      "is_primary": true
     }
-   ]
+   ],
+   "hint": "Сначала скобки, затем умножение, затем сложение."
   },
   {
    "external_key": "math-v12-6",
@@ -4825,7 +4915,8 @@
      "weight": 1.0,
      "is_primary": true
     }
-   ]
+   ],
+   "hint": "Умножение и деление идут раньше сложения, слева направо."
   },
   {
    "external_key": "math-v12-7",
@@ -4846,7 +4937,8 @@
      "weight": 1.0,
      "is_primary": true
     }
-   ]
+   ],
+   "hint": "Переставь множители: 25 · 4 удобно считать вместе."
   },
   {
    "external_key": "math-v12-8",
@@ -4882,7 +4974,8 @@
      "weight": 1.0,
      "is_primary": true
     }
-   ]
+   ],
+   "hint": "Сравни числа по разрядам после запятой."
   },
   {
    "external_key": "math-v12-9",
@@ -4903,7 +4996,8 @@
      "weight": 1.0,
      "is_primary": true
     }
-   ]
+   ],
+   "hint": "Посмотри на цифру после десятых."
   },
   {
    "external_key": "math-v12-10",
@@ -4924,7 +5018,8 @@
      "weight": 1.0,
      "is_primary": true
     }
-   ]
+   ],
+   "hint": "Посмотри на цифру после сотых."
   },
   {
    "external_key": "math-v12-11",
@@ -4945,7 +5040,8 @@
      "weight": 1.0,
      "is_primary": true
     }
-   ]
+   ],
+   "hint": "Уравняй число знаков после запятой: 3,70 + 0,45."
   },
   {
    "external_key": "math-v12-12",
@@ -4966,7 +5062,8 @@
      "weight": 1.0,
      "is_primary": true
     }
-   ]
+   ],
+   "hint": "Запиши 9 как 9,00 и вычти столбиком."
   },
   {
    "external_key": "math-v12-13",
@@ -4987,7 +5084,8 @@
      "weight": 1.0,
      "is_primary": true
     }
-   ]
+   ],
+   "hint": "Перемножь без запятых и отдели два знака справа."
   },
   {
    "external_key": "math-v12-14",
@@ -5008,7 +5106,8 @@
      "weight": 1.0,
      "is_primary": true
     }
-   ]
+   ],
+   "hint": "Перенеси запятую на один знак в делимом и делителе."
   },
   {
    "external_key": "math-v12-15",
@@ -5029,7 +5128,8 @@
      "weight": 1.0,
      "is_primary": true
     }
-   ]
+   ],
+   "hint": "При умножении на 100 запятая уходит вправо на два знака."
   },
   {
    "external_key": "math-v12-16",
@@ -5050,7 +5150,8 @@
      "weight": 1.0,
      "is_primary": true
     }
-   ]
+   ],
+   "hint": "Площадь прямоугольника: a · b."
   },
   {
    "external_key": "math-v12-17",
@@ -5071,7 +5172,8 @@
      "weight": 1.0,
      "is_primary": true
     }
-   ]
+   ],
+   "hint": "Площадь квадрата: a²."
   },
   {
    "external_key": "math-v12-18",
@@ -5092,7 +5194,8 @@
      "weight": 1.0,
      "is_primary": true
     }
-   ]
+   ],
+   "hint": "Площадь прямоугольного треугольника — половина произведения катетов."
   },
   {
    "external_key": "math-v12-19",
@@ -5128,7 +5231,8 @@
      "weight": 1.0,
      "is_primary": true
     }
-   ]
+   ],
+   "hint": "Подставь 2a и 2b в формулу площади."
   },
   {
    "external_key": "math-v12-20",
@@ -5149,7 +5253,8 @@
      "weight": 1.0,
      "is_primary": true
     }
-   ]
+   ],
+   "hint": "Объём параллелепипеда: a · b · c."
   },
   {
    "external_key": "math-v12-21",
@@ -5170,7 +5275,8 @@
      "weight": 1.0,
      "is_primary": true
     }
-   ]
+   ],
+   "hint": "Объём куба: a³."
   },
   {
    "external_key": "math-v12-22",
@@ -5191,7 +5297,8 @@
      "weight": 1.0,
      "is_primary": true
     }
-   ]
+   ],
+   "hint": "1 дм = 10 см. Возведи в квадрат."
   },
   {
    "external_key": "math-v12-23",
@@ -5212,7 +5319,8 @@
      "weight": 1.0,
      "is_primary": true
     }
-   ]
+   ],
+   "hint": "1 дм³ равен 1 литру."
   },
   {
    "external_key": "math-v12-24",
@@ -5233,7 +5341,8 @@
      "weight": 1.0,
      "is_primary": true
     }
-   ]
+   ],
+   "hint": "Сложи числа и раздели на их количество."
   },
   {
    "external_key": "math-v12-25",
@@ -5254,7 +5363,8 @@
      "weight": 1.0,
      "is_primary": true
     }
-   ]
+   ],
+   "hint": "Сложи все числа и раздели на 4."
   },
   {
    "external_key": "math-v12-26",
@@ -5275,7 +5385,8 @@
      "weight": 1.0,
      "is_primary": true
     }
-   ]
+   ],
+   "hint": "Сумма равна среднему, умноженному на количество."
   },
   {
    "external_key": "math-v12-27",
@@ -5296,7 +5407,8 @@
      "weight": 1.0,
      "is_primary": true
     }
-   ]
+   ],
+   "hint": "Сложи оценки и раздели на 3."
   },
   {
    "external_key": "math-v12-28",
@@ -5332,7 +5444,8 @@
      "weight": 1.0,
      "is_primary": true
     }
-   ]
+   ],
+   "hint": "Найди самый высокий столбец."
   },
   {
    "external_key": "math-v12-29",
@@ -5353,7 +5466,8 @@
      "weight": 1.0,
      "is_primary": true
     }
-   ]
+   ],
+   "hint": "Сложи значения за три дня."
   },
   {
    "external_key": "math-v12-30",
@@ -5374,7 +5488,8 @@
      "weight": 1.0,
      "is_primary": true
     }
-   ]
+   ],
+   "hint": "Вычти понедельник из среды."
   },
   {
    "external_key": "math-v12-31",
@@ -5395,7 +5510,8 @@
      "weight": 1.0,
      "is_primary": true
     }
-   ]
+   ],
+   "hint": "Сумма трёх чисел равна среднему, умноженному на 3."
   },
   {
    "external_key": "math-v12-32",
@@ -5431,7 +5547,8 @@
      "weight": 1.0,
      "is_primary": true
     }
-   ]
+   ],
+   "hint": "Показатель говорит, сколько раз основание умножают на себя."
   },
   {
    "external_key": "math-v12-33",
@@ -5452,7 +5569,8 @@
      "weight": 1.0,
      "is_primary": true
     }
-   ]
+   ],
+   "hint": "Посчитай, сколько множителей 5."
   },
   {
    "external_key": "math-v12-34",
@@ -5473,7 +5591,8 @@
      "weight": 1.0,
      "is_primary": true
     }
-   ]
+   ],
+   "hint": "Умножь 3 само на себя 4 раза."
   },
   {
    "external_key": "math-v12-35",
@@ -5494,7 +5613,8 @@
      "weight": 1.0,
      "is_primary": true
     }
-   ]
+   ],
+   "hint": "Умножь 2 само на себя 5 раз."
   },
   {
    "external_key": "math-v12-36",
@@ -5515,7 +5635,8 @@
      "weight": 1.0,
      "is_primary": true
     }
-   ]
+   ],
+   "hint": "10³ — это 1 и три нуля."
   },
   {
    "external_key": "math-v12-37",
@@ -5536,7 +5657,8 @@
      "weight": 1.0,
      "is_primary": true
     }
-   ]
+   ],
+   "hint": "Сначала найди каждый квадрат, затем сложи."
   },
   {
    "external_key": "math-v12-38",
@@ -5557,7 +5679,8 @@
      "weight": 1.0,
      "is_primary": true
     }
-   ]
+   ],
+   "hint": "Сначала возведи в степень, потом сложи."
   },
   {
    "external_key": "math-v12-39",
@@ -5578,7 +5701,8 @@
      "weight": 1.0,
      "is_primary": true
     }
-   ]
+   ],
+   "hint": "Порядок: скобки, степень, умножение, вычитание."
   },
   {
    "external_key": "math-v12-40",
@@ -5614,7 +5738,8 @@
      "weight": 1.0,
      "is_primary": true
     }
-   ]
+   ],
+   "hint": "Сложи цифры числа и проверь, делится ли сумма на 3."
   },
   {
    "external_key": "math-v12-41",
@@ -5650,7 +5775,8 @@
      "weight": 1.0,
      "is_primary": true
     }
-   ]
+   ],
+   "hint": "Число делится на 5, если оканчивается на 0 или 5; на 10 — только на 0."
   },
   {
    "external_key": "math-v12-42",
@@ -5671,7 +5797,8 @@
      "weight": 1.0,
      "is_primary": true
     }
-   ]
+   ],
+   "hint": "Выпиши кратные 4 до 20."
   },
   {
    "external_key": "math-v12-43",
@@ -5707,7 +5834,8 @@
      "weight": 1.0,
      "is_primary": true
     }
-   ]
+   ],
+   "hint": "Простое число делится только на 1 и на себя. Помни, что 1 не простое."
   },
   {
    "external_key": "math-v12-44",
@@ -5728,7 +5856,8 @@
      "weight": 1.0,
      "is_primary": true
     }
-   ]
+   ],
+   "hint": "Выпиши делители обоих чисел и найди наибольший общий."
   },
   {
    "external_key": "math-v12-45",
@@ -5749,7 +5878,8 @@
      "weight": 1.0,
      "is_primary": true
     }
-   ]
+   ],
+   "hint": "Разложи числа на простые множители и возьми общие."
   },
   {
    "external_key": "math-v12-46",
@@ -5770,7 +5900,8 @@
      "weight": 1.0,
      "is_primary": true
     }
-   ]
+   ],
+   "hint": "Разложи на множители и возьми каждый в наибольшей степени."
   },
   {
    "external_key": "math-v12-47",
@@ -5791,7 +5922,8 @@
      "weight": 1.0,
      "is_primary": true
     }
-   ]
+   ],
+   "hint": "Ищи наименьшее число, которое делится и на 6, и на 8."
   },
   {
    "external_key": "math-v12-48",
@@ -5827,7 +5959,8 @@
      "weight": 1.0,
      "is_primary": true
     }
-   ]
+   ],
+   "hint": "На координатной прямой большее по модулю отрицательное число левее."
   },
   {
    "external_key": "math-v12-49",
@@ -5848,7 +5981,8 @@
      "weight": 1.0,
      "is_primary": true
     }
-   ]
+   ],
+   "hint": "Вычитание 4 — это движение влево по числовой прямой."
   },
   {
    "external_key": "math-v12-50",
@@ -5869,7 +6003,8 @@
      "weight": 1.0,
      "is_primary": true
     }
-   ]
+   ],
+   "hint": "Модуль — это расстояние от числа до нуля."
   },
   {
    "external_key": "math-v12-51",
@@ -5905,7 +6040,8 @@
      "weight": 1.0,
      "is_primary": true
     }
-   ]
+   ],
+   "hint": "Расстояние от нуля до нуля равно нулю."
   },
   {
    "external_key": "math-v12-52",
@@ -5926,7 +6062,8 @@
      "weight": 1.0,
      "is_primary": true
     }
-   ]
+   ],
+   "hint": "Сравни модули и оставь знак большего модуля."
   },
   {
    "external_key": "math-v12-53",
@@ -5947,7 +6084,8 @@
      "weight": 1.0,
      "is_primary": true
     }
-   ]
+   ],
+   "hint": "Вычитание отрицательного числа равно прибавлению."
   },
   {
    "external_key": "math-v12-54",
@@ -5968,7 +6106,8 @@
      "weight": 1.0,
      "is_primary": true
     }
-   ]
+   ],
+   "hint": "Минус на минус даёт плюс."
   },
   {
    "external_key": "math-v12-55",
@@ -5989,7 +6128,8 @@
      "weight": 1.0,
      "is_primary": true
     }
-   ]
+   ],
+   "hint": "Минус на минус даёт плюс."
   },
   {
    "external_key": "math-v12-56",
@@ -6025,7 +6165,8 @@
      "weight": 1.0,
      "is_primary": true
     }
-   ]
+   ],
+   "hint": "Перенеси 9 вправо с противоположным знаком."
   },
   {
    "external_key": "math-v12-57",
@@ -6046,7 +6187,8 @@
      "weight": 1.0,
      "is_primary": true
     }
-   ]
+   ],
+   "hint": "Прибавь 3 к обеим частям."
   },
   {
    "external_key": "math-v12-58",
@@ -6067,7 +6209,8 @@
      "weight": 1.0,
      "is_primary": true
     }
-   ]
+   ],
+   "hint": "Раздели обе части на 4."
   },
   {
    "external_key": "math-v12-59",
@@ -6088,7 +6231,8 @@
      "weight": 1.0,
      "is_primary": true
     }
-   ]
+   ],
+   "hint": "Умножь обе части на 5."
   },
   {
    "external_key": "math-v12-60",
@@ -6109,7 +6253,8 @@
      "weight": 1.0,
      "is_primary": true
     }
-   ]
+   ],
+   "hint": "Сначала перенеси −5 вправо, затем раздели на 3."
   },
   {
    "external_key": "math-v12-61",
@@ -6145,7 +6290,8 @@
      "weight": 1.0,
      "is_primary": true
     }
-   ]
+   ],
+   "hint": "Подставь каждый вариант и проверь равенство."
   },
   {
    "external_key": "math-v12-62",
@@ -6166,7 +6312,8 @@
      "weight": 1.0,
      "is_primary": true
     }
-   ]
+   ],
+   "hint": "Составь уравнение 6x = 54."
   },
   {
    "external_key": "math-v12-63",
@@ -6187,7 +6334,8 @@
      "weight": 1.0,
      "is_primary": true
     }
-   ]
+   ],
+   "hint": "Составь уравнение x + 8 = 20."
   },
   {
    "external_key": "math-v12-64",
@@ -6223,7 +6371,8 @@
      "weight": 1.0,
      "is_primary": true
     }
-   ]
+   ],
+   "hint": "Обе координаты положительные — это правая верхняя четверть."
   },
   {
    "external_key": "math-v12-65",
@@ -6259,7 +6408,8 @@
      "weight": 1.0,
      "is_primary": true
     }
-   ]
+   ],
+   "hint": "x отрицательный, y положительный — это левая верхняя четверть."
   },
   {
    "external_key": "math-v12-66",
@@ -6280,7 +6430,8 @@
      "weight": 1.0,
      "is_primary": true
     }
-   ]
+   ],
+   "hint": "Смещение вправо от оси y даёт положительный x."
   },
   {
    "external_key": "math-v12-67",
@@ -6301,7 +6452,8 @@
      "weight": 1.0,
      "is_primary": true
     }
-   ]
+   ],
+   "hint": "Смещение вверх от оси x даёт положительный y."
   },
   {
    "external_key": "math-v12-68",
@@ -6337,7 +6489,8 @@
      "weight": 1.0,
      "is_primary": true
     }
-   ]
+   ],
+   "hint": "При отражении относительно оси x знак меняет только y."
   },
   {
    "external_key": "math-v12-69",
@@ -6373,7 +6526,8 @@
      "weight": 1.0,
      "is_primary": true
     }
-   ]
+   ],
+   "hint": "При отражении относительно оси y знак меняет только x."
   },
   {
    "external_key": "math-v12-70",
@@ -6394,7 +6548,8 @@
      "weight": 1.0,
      "is_primary": true
     }
-   ]
+   ],
+   "hint": "Относительно начала координат оба знака меняются."
   },
   {
    "external_key": "math-v12-71",
@@ -6415,7 +6570,8 @@
      "weight": 1.0,
      "is_primary": true
     }
-   ]
+   ],
+   "hint": "Найди ширину и высоту как разность координат."
   },
   {
    "external_key": "math-v15-0",
@@ -6436,7 +6592,8 @@
      "weight": 1.0,
      "is_primary": true
     }
-   ]
+   ],
+   "hint": "При умножении степеней с одним основанием показатели складывают."
   },
   {
    "external_key": "math-v15-1",
@@ -6457,7 +6614,8 @@
      "weight": 1.0,
      "is_primary": true
     }
-   ]
+   ],
+   "hint": "При делении степеней показатели вычитают."
   },
   {
    "external_key": "math-v15-2",
@@ -6478,7 +6636,8 @@
      "weight": 1.0,
      "is_primary": true
     }
-   ]
+   ],
+   "hint": "Отрицательный показатель — это единица, делённая на положительную степень."
   },
   {
    "external_key": "math-v15-3",
@@ -6514,7 +6673,8 @@
      "weight": 1.0,
      "is_primary": true
     }
-   ]
+   ],
+   "hint": "При возведении степени в степень показатели перемножают."
   },
   {
    "external_key": "math-v15-4",
@@ -6535,7 +6695,8 @@
      "weight": 1.0,
      "is_primary": true
     }
-   ]
+   ],
+   "hint": "Найди число, квадрат которого равен 196."
   },
   {
    "external_key": "math-v15-5",
@@ -6556,7 +6717,8 @@
      "weight": 1.0,
      "is_primary": true
     }
-   ]
+   ],
+   "hint": "Найди каждый корень отдельно, затем сложи."
   },
   {
    "external_key": "math-v15-6",
@@ -6592,7 +6754,8 @@
      "weight": 1.0,
      "is_primary": true
     }
-   ]
+   ],
+   "hint": "Найди число, квадрат которого равен 0,16."
   },
   {
    "external_key": "math-v15-7",
@@ -6613,7 +6776,8 @@
      "weight": 1.0,
      "is_primary": true
     }
-   ]
+   ],
+   "hint": "Разложи 50 как 25 · 2 и вынеси корень из 25."
   },
   {
    "external_key": "math-v15-8",
@@ -6634,7 +6798,8 @@
      "weight": 1.0,
      "is_primary": true
     }
-   ]
+   ],
+   "hint": "Произведение корней равно корню из произведения."
   },
   {
    "external_key": "math-v15-9",
@@ -6655,7 +6820,8 @@
      "weight": 1.0,
      "is_primary": true
     }
-   ]
+   ],
+   "hint": "Частное корней равно корню из частного."
   },
   {
    "external_key": "math-v15-10",
@@ -6691,7 +6857,8 @@
      "weight": 1.0,
      "is_primary": true
     }
-   ]
+   ],
+   "hint": "Логарифм — это показатель степени. В какую степень возвести 2?"
   },
   {
    "external_key": "math-v15-11",
@@ -6712,7 +6879,8 @@
      "weight": 1.0,
      "is_primary": true
     }
-   ]
+   ],
+   "hint": "В какую степень возвести 3, чтобы получить 27?"
   },
   {
    "external_key": "math-v15-12",
@@ -6733,7 +6901,8 @@
      "weight": 1.0,
      "is_primary": true
     }
-   ]
+   ],
+   "hint": "Любое число в нулевой степени равно 1."
   },
   {
    "external_key": "math-v15-13",
@@ -6754,7 +6923,8 @@
      "weight": 1.0,
      "is_primary": true
     }
-   ]
+   ],
+   "hint": "В какую степень возвести 2, чтобы получить 32?"
   },
   {
    "external_key": "math-v15-14",
@@ -6775,7 +6945,8 @@
      "weight": 1.0,
      "is_primary": true
     }
-   ]
+   ],
+   "hint": "Вычисли каждый логарифм по отдельности и сложи."
   },
   {
    "external_key": "math-v15-15",
@@ -6796,7 +6967,8 @@
      "weight": 1.0,
      "is_primary": true
     }
-   ]
+   ],
+   "hint": "lg — это логарифм по основанию 10. В какую степень возвести 10?"
   },
   {
    "external_key": "math-v15-16",
@@ -6832,7 +7004,8 @@
      "weight": 1.0,
      "is_primary": true
     }
-   ]
+   ],
+   "hint": "Сумма логарифмов с одним основанием равна логарифму произведения."
   },
   {
    "external_key": "math-v15-17",
@@ -6853,7 +7026,8 @@
      "weight": 1.0,
      "is_primary": true
     }
-   ]
+   ],
+   "hint": "Разность логарифмов равна логарифму частного."
   },
   {
    "external_key": "math-v15-18",
@@ -6874,7 +7048,8 @@
      "weight": 1.0,
      "is_primary": true
     }
-   ]
+   ],
+   "hint": "По определению логарифма a в степени logₐ b равно b."
   },
   {
    "external_key": "math-v15-19",
@@ -6895,7 +7070,8 @@
      "weight": 1.0,
      "is_primary": true
     }
-   ]
+   ],
+   "hint": "Разность логарифмов равна логарифму частного."
   },
   {
    "external_key": "math-v15-20",
@@ -6916,7 +7092,8 @@
      "weight": 1.0,
      "is_primary": true
     }
-   ]
+   ],
+   "hint": "Это табличное значение. Вспомни прямоугольный треугольник с углом 30°."
   },
   {
    "external_key": "math-v15-21",
@@ -6937,7 +7114,8 @@
      "weight": 1.0,
      "is_primary": true
     }
-   ]
+   ],
+   "hint": "Это табличное значение. cos 60° равен sin 30°."
   },
   {
    "external_key": "math-v15-22",
@@ -6958,7 +7136,8 @@
      "weight": 1.0,
      "is_primary": true
     }
-   ]
+   ],
+   "hint": "Для 90° противолежащий катет равен гипотенузе."
   },
   {
    "external_key": "math-v15-23",
@@ -6994,7 +7173,8 @@
      "weight": 1.0,
      "is_primary": true
     }
-   ]
+   ],
+   "hint": "При 0° прилежащий катет равен гипотенузе."
   },
   {
    "external_key": "math-v15-24",
@@ -7015,7 +7195,8 @@
      "weight": 1.0,
      "is_primary": true
     }
-   ]
+   ],
+   "hint": "tg — это отношение синуса к косинусу; при 45° катеты равны."
   },
   {
    "external_key": "math-v15-25",
@@ -7036,7 +7217,8 @@
      "weight": 1.0,
      "is_primary": true
     }
-   ]
+   ],
+   "hint": "Используй основное тождество: cos²α = 1 − sin²α."
   },
   {
    "external_key": "math-v15-26",
@@ -7057,7 +7239,8 @@
      "weight": 1.0,
      "is_primary": true
     }
-   ]
+   ],
+   "hint": "Это основное тригонометрическое тождество."
   },
   {
    "external_key": "math-v15-27",
@@ -7093,7 +7276,8 @@
      "weight": 1.0,
      "is_primary": true
     }
-   ]
+   ],
+   "hint": "Основное тригонометрическое тождество верно для любого угла."
   },
   {
    "external_key": "math-v15-28",
@@ -7114,7 +7298,8 @@
      "weight": 1.0,
      "is_primary": true
     }
-   ]
+   ],
+   "hint": "Найди в таблице угол от 0° до 90°, косинус которого равен 0,5."
   },
   {
    "external_key": "math-v15-29",
@@ -7135,7 +7320,8 @@
      "weight": 1.0,
      "is_primary": true
     }
-   ]
+   ],
+   "hint": "Вспомни, при каком угле синус достигает максимума."
   },
   {
    "external_key": "math-v15-30",
@@ -7156,7 +7342,8 @@
      "weight": 1.0,
      "is_primary": true
     }
-   ]
+   ],
+   "hint": "Производная x³ равна 3x². Подставь x = 2."
   },
   {
    "external_key": "math-v15-31",
@@ -7177,7 +7364,8 @@
      "weight": 1.0,
      "is_primary": true
     }
-   ]
+   ],
+   "hint": "Производная 5x⁴ равна 20x³. Подставь x = 1."
   },
   {
    "external_key": "math-v15-32",
@@ -7198,7 +7386,8 @@
      "weight": 1.0,
      "is_primary": true
     }
-   ]
+   ],
+   "hint": "Производная постоянной равна нулю."
   },
   {
    "external_key": "math-v15-33",
@@ -7234,7 +7423,8 @@
      "weight": 1.0,
      "is_primary": true
     }
-   ]
+   ],
+   "hint": "Постоянная не меняется, её скорость изменения равна нулю."
   },
   {
    "external_key": "math-v15-34",
@@ -7255,7 +7445,8 @@
      "weight": 1.0,
      "is_primary": true
     }
-   ]
+   ],
+   "hint": "Производная суммы: 2x + 3. Подставь x = 2."
   },
   {
    "external_key": "math-v15-35",
@@ -7276,7 +7467,8 @@
      "weight": 1.0,
      "is_primary": true
     }
-   ]
+   ],
+   "hint": "Производная x⁵ — 5x⁴, производная 2x² — 4x."
   },
   {
    "external_key": "math-v15-36",
@@ -7297,7 +7489,8 @@
      "weight": 1.0,
      "is_primary": true
     }
-   ]
+   ],
+   "hint": "Производная: 6x² − 6x. Подставь x = 1."
   },
   {
    "external_key": "math-v15-37",
@@ -7318,7 +7511,8 @@
      "weight": 1.0,
      "is_primary": true
     }
-   ]
+   ],
+   "hint": "Угловой коэффициент касательной равен производной в точке."
   },
   {
    "external_key": "math-v15-38",
@@ -7339,7 +7533,8 @@
      "weight": 1.0,
      "is_primary": true
     }
-   ]
+   ],
+   "hint": "Найди производную и приравняй её к нулю."
   },
   {
    "external_key": "math-v15-39",
@@ -7360,7 +7555,8 @@
      "weight": 1.0,
      "is_primary": true
     }
-   ]
+   ],
+   "hint": "Производная x³ − 3x равна 3x² − 3. Подставь x = 2."
   },
   {
    "external_key": "math-v15-40",
@@ -7381,7 +7577,8 @@
      "weight": 1.0,
      "is_primary": true
     }
-   ]
+   ],
+   "hint": "Представь правую часть как степень с основанием 2."
   },
   {
    "external_key": "math-v15-41",
@@ -7402,7 +7599,8 @@
      "weight": 1.0,
      "is_primary": true
     }
-   ]
+   ],
+   "hint": "Представь 1/9 как степень с основанием 3 с отрицательным показателем."
   },
   {
    "external_key": "math-v15-42",
@@ -7423,7 +7621,8 @@
      "weight": 1.0,
      "is_primary": true
     }
-   ]
+   ],
+   "hint": "Любое число в нулевой степени равно 1."
   },
   {
    "external_key": "math-v15-43",
@@ -7459,7 +7658,8 @@
      "weight": 1.0,
      "is_primary": true
     }
-   ]
+   ],
+   "hint": "Представь 16 как степень с основанием 2."
   },
   {
    "external_key": "math-v15-44",
@@ -7480,7 +7680,8 @@
      "weight": 1.0,
      "is_primary": true
     }
-   ]
+   ],
+   "hint": "Представь 32 как степень с основанием 2 и приравняй показатели."
   },
   {
    "external_key": "math-v15-45",
@@ -7501,7 +7702,8 @@
      "weight": 1.0,
      "is_primary": true
     }
-   ]
+   ],
+   "hint": "По определению логарифма x — это основание в степени правой части."
   },
   {
    "external_key": "math-v15-46",
@@ -7522,7 +7724,8 @@
      "weight": 1.0,
      "is_primary": true
     }
-   ]
+   ],
+   "hint": "lg — логарифм по основанию 10. Значит, x — это 10 в степени 2."
   },
   {
    "external_key": "math-v15-47",
@@ -7558,7 +7761,8 @@
      "weight": 1.0,
      "is_primary": true
     }
-   ]
+   ],
+   "hint": "По определению логарифма x — это 2 в степени 5."
   },
   {
    "external_key": "math-v15-48",
@@ -7579,7 +7783,8 @@
      "weight": 1.0,
      "is_primary": true
     }
-   ]
+   ],
+   "hint": "Представь 8 как степень двойки. Основание 2 больше 1, знак неравенства сохраняется."
   },
   {
    "external_key": "math-v15-49",
@@ -7600,7 +7805,8 @@
      "weight": 1.0,
      "is_primary": true
     }
-   ]
+   ],
+   "hint": "Представь 16 как степень двойки и реши x < показатель."
   },
   {
    "external_key": "math-v15-50",
@@ -7621,7 +7827,8 @@
      "weight": 1.0,
      "is_primary": true
     }
-   ]
+   ],
+   "hint": "Первообразная 2x — это x². Подставь x = 3."
   },
   {
    "external_key": "math-v15-51",
@@ -7657,7 +7864,8 @@
      "weight": 1.0,
      "is_primary": true
     }
-   ]
+   ],
+   "hint": "Проверь, производная какой функции равна x²."
   },
   {
    "external_key": "math-v15-52",
@@ -7678,7 +7886,8 @@
      "weight": 1.0,
      "is_primary": true
     }
-   ]
+   ],
+   "hint": "При C = 0 подставь x = 2 в x³."
   },
   {
    "external_key": "math-v15-53",
@@ -7699,7 +7908,8 @@
      "weight": 1.0,
      "is_primary": true
     }
-   ]
+   ],
+   "hint": "Первообразная 2x — x². Вычисли F(2) − F(0)."
   },
   {
    "external_key": "math-v15-54",
@@ -7720,7 +7930,8 @@
      "weight": 1.0,
      "is_primary": true
     }
-   ]
+   ],
+   "hint": "Первообразная 3x² — x³. Вычисли F(1) − F(0)."
   },
   {
    "external_key": "math-v15-55",
@@ -7741,7 +7952,8 @@
      "weight": 1.0,
      "is_primary": true
     }
-   ]
+   ],
+   "hint": "Первообразная 2x — x². Вычисли F(2) − F(1)."
   },
   {
    "external_key": "math-v15-56",
@@ -7777,7 +7989,8 @@
      "weight": 1.0,
      "is_primary": true
     }
-   ]
+   ],
+   "hint": "Первообразная единицы — это x. Вычисли F(1) − F(0)."
   },
   {
    "external_key": "math-v15-57",
@@ -7798,7 +8011,8 @@
      "weight": 1.0,
      "is_primary": true
     }
-   ]
+   ],
+   "hint": "Площадь — это интеграл x от 0 до 2. Первообразная x²/2."
   },
   {
    "external_key": "math-v15-58",
@@ -7819,7 +8033,8 @@
      "weight": 1.0,
      "is_primary": true
     }
-   ]
+   ],
+   "hint": "Площадь — это интеграл 2x от 0 до 3. Первообразная x²."
   },
   {
    "external_key": "math-v15-59",
@@ -7840,7 +8055,8 @@
      "weight": 1.0,
      "is_primary": true
     }
-   ]
+   ],
+   "hint": "Площадь — это интеграл x² от 0 до 3. Первообразная x³/3."
   },
   {
    "external_key": "math-v15-60",
@@ -7861,7 +8077,8 @@
      "weight": 1.0,
      "is_primary": true
     }
-   ]
+   ],
+   "hint": "Вероятность — отношение подходящих исходов к общему числу исходов."
   },
   {
    "external_key": "math-v15-61",
@@ -7882,7 +8099,8 @@
      "weight": 1.0,
      "is_primary": true
     }
-   ]
+   ],
+   "hint": "Сколько чётных чисел на кубике?"
   },
   {
    "external_key": "math-v15-62",
@@ -7918,7 +8136,8 @@
      "weight": 1.0,
      "is_primary": true
     }
-   ]
+   ],
+   "hint": "Вероятность всегда лежит от 0 до 1 включительно."
   },
   {
    "external_key": "math-v15-63",
@@ -7939,7 +8158,8 @@
      "weight": 1.0,
      "is_primary": true
     }
-   ]
+   ],
+   "hint": "Раздели число выигрышных билетов на общее число билетов."
   },
   {
    "external_key": "math-v15-64",
@@ -7960,7 +8180,8 @@
      "weight": 1.0,
      "is_primary": true
     }
-   ]
+   ],
+   "hint": "Броски независимы, поэтому вероятности перемножают."
   },
   {
    "external_key": "math-v15-65",
@@ -7981,7 +8202,8 @@
      "weight": 1.0,
      "is_primary": true
     }
-   ]
+   ],
+   "hint": "Для независимых событий вероятности перемножают."
   },
   {
    "external_key": "math-v15-66",
@@ -8017,7 +8239,8 @@
      "weight": 1.0,
      "is_primary": true
     }
-   ]
+   ],
+   "hint": "Для независимых событий вероятности перемножают."
   },
   {
    "external_key": "math-v15-67",
@@ -8038,7 +8261,8 @@
      "weight": 1.0,
      "is_primary": true
     }
-   ]
+   ],
+   "hint": "Сложи числа и раздели на их количество."
   },
   {
    "external_key": "math-v15-68",
@@ -8059,7 +8283,8 @@
      "weight": 1.0,
      "is_primary": true
     }
-   ]
+   ],
+   "hint": "Сначала упорядочь ряд по возрастанию и возьми среднее число."
   },
   {
    "external_key": "math-v15-69",
@@ -8080,7 +8305,8 @@
      "weight": 1.0,
      "is_primary": true
     }
-   ]
+   ],
+   "hint": "Мода — это число, которое встречается чаще всего."
   }
  ]
 }

@@ -6,7 +6,9 @@ from fastapi.responses import StreamingResponse
 from sqlalchemy import func, select
 from sqlalchemy.orm import Session
 
+from ..core.config import settings
 from ..core.database import get_db
+from ..core.rate_limit import enforce_limit
 from ..core.timeutil import iso, utcnow
 from ..deps import get_current_user
 from ..models import TutorMessage, User
@@ -92,6 +94,11 @@ async def tutor_ask(
         raise HTTPException(status_code=503, detail="tutor_not_configured")
     if _used_today(db, current.id) >= tutor.daily_limit():
         raise HTTPException(status_code=429, detail="tutor_limit_reached")
+    enforce_limit(
+        f"tutor:{current.id}",
+        settings.tutor_rate_limit,
+        settings.tutor_rate_window_seconds,
+    )
 
     prepared = tutor.prepare(db, current, body)
     messages = tutor.build_messages(db, current, prepared)

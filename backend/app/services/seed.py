@@ -137,6 +137,7 @@ def seed_content(db: Session, content_path: Path | None = None) -> bool:
             type=q_data["type"],
             prompt=q_data["prompt"],
             explanation=q_data.get("explanation", ""),
+            hint=q_data.get("hint", ""),
             difficulty=int(q_data.get("difficulty", 2)),
             language=q_data.get("language", "ru"),
             options=q_data.get("options"),
@@ -289,8 +290,30 @@ def sync_builtin_theory(db: Session, content_path: Path | None = None) -> int:
     return updated
 
 
+def sync_builtin_hints(db: Session, content_path: Path | None = None) -> int:
+    """Update hints of built-in questions from math.json so content edits reach existing DBs."""
+    path = content_path or settings.content_path
+    data = json.loads(Path(path).read_text(encoding="utf-8"))
+    updated = 0
+    for q_data in data["questions"]:
+        key = q_data.get("external_key")
+        hint = (q_data.get("hint") or "").strip()
+        if not key or not hint:
+            continue
+        question = _question(db, key)
+        if question is None or question.status != "verified":
+            continue
+        if (question.hint or "") != hint:
+            question.hint = hint
+            updated += 1
+    if updated:
+        db.commit()
+    return updated
+
+
 def init_seed(db: Session) -> None:
     seed_content(db)
     sync_builtin_theory(db)
+    sync_builtin_hints(db)
     if settings.seed_demo:
         seed_demo_user(db)

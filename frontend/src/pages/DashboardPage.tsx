@@ -34,6 +34,22 @@ export default function DashboardPage() {
   const [recs, setRecs] = useState<Recommendation[]>([])
   const [error, setError] = useState('')
   const [skipped, setSkipped] = useState(false)
+  const [onboardingHidden, setOnboardingHidden] = useState(() => {
+    try {
+      return localStorage.getItem('astra_onboarding_dismissed') === '1'
+    } catch {
+      return false
+    }
+  })
+
+  const dismissOnboarding = () => {
+    setOnboardingHidden(true)
+    try {
+      localStorage.setItem('astra_onboarding_dismissed', '1')
+    } catch {
+      /* ignore */
+    }
+  }
 
   const load = useCallback(async () => {
     try {
@@ -206,6 +222,47 @@ export default function DashboardPage() {
       </PageHead>
 
       {error && <ErrorBox>{error}</ErrorBox>}
+
+      {observed.attempts_total === 0 && !onboardingHidden && (
+        <section className="card p-5" aria-labelledby="onboarding-title">
+          <div className="card-head">
+            <div>
+              <h2 className="card-title" id="onboarding-title">
+                {t('onboardTitle')}
+              </h2>
+              <div className="card-sub">{t('onboardSub')}</div>
+            </div>
+            <button type="button" className="btn btn-ghost btn-sm" onClick={dismissOnboarding}>
+              {t('onboardDismiss')}
+            </button>
+          </div>
+          <ol className="mt-4 flex list-none flex-col gap-3 p-0">
+            <li className="flex flex-wrap items-center gap-2">
+              <span className="grid size-6 shrink-0 place-items-center rounded-lg bg-accent-soft text-xs font-bold text-accent-text">1</span>
+              <span className="min-w-0 flex-1 text-sm text-text-2">{t('onboardStep1')}</span>
+              <button type="button" className="btn btn-primary btn-sm" onClick={() => navigate('/session')}>
+                <Icon name="play" size={14} />
+                {t('onboardStart')}
+              </button>
+            </li>
+            <li className="flex flex-wrap items-center gap-2">
+              <span className="grid size-6 shrink-0 place-items-center rounded-lg bg-accent-soft text-xs font-bold text-accent-text">2</span>
+              <span className="min-w-0 flex-1 text-sm text-text-2">{t('onboardStep2')}</span>
+              <button type="button" className="btn btn-soft btn-sm" onClick={() => navigate('/learn')}>
+                {t('onboardLearn')}
+              </button>
+            </li>
+            <li className="flex flex-wrap items-center gap-2">
+              <span className="grid size-6 shrink-0 place-items-center rounded-lg bg-accent-soft text-xs font-bold text-accent-text">3</span>
+              <span className="min-w-0 flex-1 text-sm text-text-2">{t('onboardStep3')}</span>
+              <button type="button" className="btn btn-soft btn-sm" onClick={() => navigate('/library')}>
+                <Icon name="folder" size={14} />
+                {t('onboardLibrary')}
+              </button>
+            </li>
+          </ol>
+        </section>
+      )}
 
       {/* 4 short KPI cards */}
       <div className="grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-4">

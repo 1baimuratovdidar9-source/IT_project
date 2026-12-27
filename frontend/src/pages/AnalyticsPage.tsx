@@ -19,7 +19,7 @@ import {
   timeAgo,
 } from '../ui'
 import { ERROR_TYPE_CODES } from '../types'
-import type { AnalyticsOverview, ErrorsReport, Status } from '../types'
+import type { AnalyticsOverview, BlindSpotsReport, ErrorsReport, Status } from '../types'
 
 const STATUS_ORDER: Status[] = ['ESTABLISHED', 'DEVELOPING', 'PROVISIONAL', 'UNASSESSED', 'REQUIRES_REASSESSMENT']
 const FILTER_CODES = [...ERROR_TYPE_CODES, 'unknown']
@@ -32,11 +32,22 @@ export default function AnalyticsPage() {
   const [errors, setErrors] = useState<ErrorsReport | null>(null)
   const [errorsError, setErrorsError] = useState('')
   const [errorFilter, setErrorFilter] = useState('all')
+  const [blindSpots, setBlindSpots] = useState<BlindSpotsReport | null>(null)
+  const [blindError, setBlindError] = useState('')
 
   useEffect(() => {
     api<AnalyticsOverview>('/analytics/overview')
       .then(setData)
       .catch((err) => setError(apiErrorText(err, t as never)))
+  }, [t])
+
+  useEffect(() => {
+    api<BlindSpotsReport>('/analytics/blind-spots')
+      .then((res) => {
+        setBlindSpots(res)
+        setBlindError('')
+      })
+      .catch((err) => setBlindError(apiErrorText(err, t as never)))
   }, [t])
 
   useEffect(() => {
@@ -171,6 +182,69 @@ export default function AnalyticsPage() {
           <p className="thinking mt-3">{t('anModel', { model: estimated.model_version })}</p>
         </section>
       </div>
+
+      <section className="card p-5">
+        <div className="card-head">
+          <div>
+            <h2 className="card-title">{t('blindTitle')}</h2>
+            <div className="card-sub">{t('blindSub')}</div>
+          </div>
+          {blindSpots && blindSpots.total > 0 && (
+            <span className="chip chip-sm">
+              {t('blindTotal', {
+                n: blindSpots.total,
+                w: blindSpots.weak,
+                u: blindSpots.unchecked,
+              })}
+            </span>
+          )}
+        </div>
+        {blindError && <ErrorBox>{blindError}</ErrorBox>}
+        {!blindSpots ? (
+          <Loader />
+        ) : blindSpots.items.length === 0 ? (
+          <div className="mini-empty mt-3">
+            <Icon name="check" size={16} /> {t('blindEmpty')}
+          </div>
+        ) : (
+          <>
+            <p className="thinking mt-2">{t('blindNote')}</p>
+            <div className="rec-list">
+              {blindSpots.items.map((item) => (
+                <div className="flex flex-col gap-2.5" key={item.skill_id}>
+                  <div className="flex flex-wrap items-center gap-2">
+                    <span className="font-display text-[15.5px] font-bold">{item.skill_title}</span>
+                    <span
+                      className="chip chip-sm"
+                      style={{
+                        color: item.reason === 'weak' ? 'var(--red)' : undefined,
+                        borderColor: item.reason === 'weak' ? 'var(--red)' : undefined,
+                      }}
+                    >
+                      {item.reason === 'weak' ? t('blindWeak') : t('blindUnchecked')}
+                      {item.reason === 'weak' && item.mastery !== null
+                        ? ` · ${t('blindMastery', { n: Math.round(item.mastery * 100) })}`
+                        : ''}
+                    </span>
+                    <span className="rec-meta">{item.topic_title}</span>
+                  </div>
+                  <div className="text-sm text-text-2">{item.message}</div>
+                  <div className="flex flex-wrap items-center gap-2">
+                    <button
+                      type="button"
+                      className="btn btn-primary btn-sm"
+                      onClick={() => navigate(`/learn?skill=${item.skill_id}`)}
+                    >
+                      <Icon name="play" size={14} />
+                      {t('blindCheck')}
+                    </button>
+                  </div>
+                </div>
+              ))}
+            </div>
+          </>
+        )}
+      </section>
 
       <section className="card p-5">
         <div className="card-head">

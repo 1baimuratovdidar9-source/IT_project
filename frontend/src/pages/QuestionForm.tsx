@@ -30,6 +30,7 @@ export default function QuestionForm({ skills, initialSkillId, defaultLanguage, 
   const [numberAnswer, setNumberAnswer] = useState('')
   const [acceptedText, setAcceptedText] = useState('')
   const [explanation, setExplanation] = useState('')
+  const [hint, setHint] = useState('')
   const [difficulty, setDifficulty] = useState(2)
   const [skillId, setSkillId] = useState<number>(initialSkillId ?? skills[0]?.id ?? 0)
   const [language, setLanguage] = useState<Lang>(defaultLanguage)
@@ -65,6 +66,7 @@ export default function QuestionForm({ skills, initialSkillId, defaultLanguage, 
     const payload: Record<string, unknown> = {
       prompt: prompt.trim(),
       explanation: explanation.trim(),
+      hint: hint.trim(),
       difficulty: Number(difficulty),
       language,
       skills: [{ skill_id: Number(skillId), weight: 1.0, is_primary: true }],
@@ -207,6 +209,18 @@ export default function QuestionForm({ skills, initialSkillId, defaultLanguage, 
               <span className="thinking">{t('formAcceptedHint')}</span>
             </label>
           )}
+
+          <label className="field">
+            <span>{t('hintFormLabel')}</span>
+            <textarea
+              className="input textarea"
+              rows={2}
+              value={hint}
+              onChange={(e) => setHint(e.target.value)}
+              placeholder={t('hintFormPlaceholder')}
+              maxLength={1000}
+            />
+          </label>
 
           <label className="field">
             <span>{t('formExplanation')}</span>

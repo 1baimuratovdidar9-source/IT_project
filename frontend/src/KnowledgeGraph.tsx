@@ -19,6 +19,7 @@ interface SkillNode {
   y: number
   status: Status
   mastery: number | null
+  blindSpot: boolean
   topicId: number
   topicTitle: string
   icon: string
@@ -398,6 +399,7 @@ export default function KnowledgeGraph({
             y: y + Math.sin(angle) * distance,
             status: skill.state.status,
             mastery: skill.state.mastery,
+            blindSpot: !!skill.is_blind_spot,
             topicId: raw.id,
             topicTitle: raw.title,
             icon: iconFor(skill.title, raw.icon),
@@ -926,6 +928,11 @@ export default function KnowledgeGraph({
                     <span className="flex items-center gap-2">
                       <span className="type-dot" style={{ background: STATUS_COLORS[node.status] }} />
                       <span className="min-w-0 flex-1 truncate text-[13px] font-medium text-text">{node.title}</span>
+                      {node.blindSpot && (
+                        <span className="chip chip-sm shrink-0" title={t('blindMapMark')}>
+                          {t('blindMapMark')}
+                        </span>
+                      )}
                       <span className="shrink-0 text-[11px] font-semibold text-text-2">
                         {node.mastery === null ? '—' : fmtPercent(node.mastery)}
                       </span>

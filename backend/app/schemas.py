@@ -126,6 +126,7 @@ class QuestionCreate(BaseModel):
     options: list[OptionIn] | None = None
     answer_spec: dict = Field(default_factory=dict)
     explanation: str = Field(default="", max_length=4000)
+    hint: str = Field(default="", max_length=1000)
     difficulty: int = 2
     language: Lang = "ru"
     skills: list[SkillMappingIn]
@@ -136,6 +137,7 @@ class QuestionUpdate(BaseModel):
     options: list[OptionIn] | None = None
     answer_spec: dict | None = None
     explanation: str | None = Field(default=None, max_length=4000)
+    hint: str | None = Field(default=None, max_length=1000)
     difficulty: int | None = None
     language: Lang | None = None
     skills: list[SkillMappingIn] | None = None

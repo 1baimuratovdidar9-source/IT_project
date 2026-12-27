@@ -124,6 +124,7 @@ def export_data(current: User = Depends(get_current_user), db: Session = Depends
                 "options": question.options,
                 "answer_spec": question.answer_spec,
                 "explanation": question.explanation,
+                "hint": question.hint,
                 "difficulty": question.difficulty,
                 "language": question.language,
                 "status": question.status,

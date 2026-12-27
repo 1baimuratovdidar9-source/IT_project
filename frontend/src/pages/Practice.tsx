@@ -30,6 +30,8 @@ export default function Practice({ queue, skillTitle, source, skillId, topicTitl
   const [results, setResults] = useState<Record<number, AttemptResult>>({})
   const [solutions, setSolutions] = useState<Record<number, string>>({})
   const [solutionOpen, setSolutionOpen] = useState<Record<number, boolean>>({})
+  const [hintOpen, setHintOpen] = useState<Record<number, boolean>>({})
+  const [hintUsed, setHintUsed] = useState<Record<number, boolean>>({})
   const [submitting, setSubmitting] = useState(false)
   const [error, setError] = useState('')
   const [finished, setFinished] = useState(queue.length === 0)
@@ -69,6 +71,8 @@ export default function Practice({ queue, skillTitle, source, skillId, topicTitl
         results?: Record<number, AttemptResult>
         solutions?: Record<number, string>
         solutionOpen?: Record<number, boolean>
+        hintsOpen?: Record<number, boolean>
+        hintUsed?: Record<number, boolean>
         finished?: boolean
         summary?: typeof summary
       }
@@ -90,10 +94,14 @@ export default function Practice({ queue, skillTitle, source, skillId, topicTitl
       const nextResults = byIndex(snap.results)
       const nextSolutions = byIndex(snap.solutions)
       const nextOpen = byIndex(snap.solutionOpen)
+      const nextHints = byIndex(snap.hintsOpen)
+      const nextHintUsed = byIndex(snap.hintUsed)
       if (Object.keys(nextAnswers).length > 0) setAnswers(nextAnswers)
       if (Object.keys(nextResults).length > 0) setResults(nextResults)
       if (Object.keys(nextSolutions).length > 0) setSolutions(nextSolutions)
       if (Object.keys(nextOpen).length > 0) setSolutionOpen(nextOpen)
+      if (Object.keys(nextHints).length > 0) setHintOpen(nextHints)
+      if (Object.keys(nextHintUsed).length > 0) setHintUsed(nextHintUsed)
       if (typeof snap.finished === 'boolean') setFinished(snap.finished || queue.length === 0)
       if (snap.summary) setSummary(snap.summary)
     } catch {
@@ -127,6 +135,8 @@ export default function Practice({ queue, skillTitle, source, skillId, topicTitl
           results: byQuestion(results),
           solutions: byQuestion(solutions),
           solutionOpen: byQuestion(solutionOpen),
+          hintsOpen: byQuestion(hintOpen),
+          hintUsed: byQuestion(hintUsed),
           finished,
           summary,
         }),
@@ -134,7 +144,7 @@ export default function Practice({ queue, skillTitle, source, skillId, topicTitl
     } catch {
       /* ignore */
     }
-  }, [index, answers, results, solutions, solutionOpen, finished, summary, snapshotKey, queue])
+  }, [index, answers, results, solutions, solutionOpen, hintOpen, hintUsed, finished, summary, snapshotKey, queue])
 
   if (queue.length === 0) {
     return (
@@ -321,6 +331,8 @@ export default function Practice({ queue, skillTitle, source, skillId, topicTitl
           results: byQuestion(results),
           solutions: byQuestion(solutions),
           solutionOpen: byQuestion(solutionOpen),
+          hintsOpen: byQuestion(hintOpen),
+          hintUsed: byQuestion(hintUsed),
           finished,
           summary,
         }),
@@ -355,7 +367,7 @@ export default function Practice({ queue, skillTitle, source, skillId, topicTitl
         method: 'POST',
         body: {
           answer,
-          hints_used: false,
+          hints_used: !!hintUsed[index],
           solution_seen: false,
           time_spent_seconds: Math.max(0, Math.round((Date.now() - started) / 1000)),
         },
@@ -453,6 +465,33 @@ export default function Practice({ queue, skillTitle, source, skillId, topicTitl
               {t('graphOpenFromQuestion')}
             </button>
             <span className="text-[11.5px] text-muted">{t('graphOpenFromQuestionNote')}</span>
+          </div>
+        )}
+
+        {question.hint && !result && (
+          <div className="mt-3">
+            {!hintOpen[index] ? (
+              <button
+                type="button"
+                className="btn btn-soft btn-sm"
+                onClick={() => {
+                  setHintUsed((prev) => ({ ...prev, [index]: true }))
+                  setHintOpen((prev) => ({ ...prev, [index]: true }))
+                }}
+              >
+                <Icon name="lightbulb" size={15} />
+                {t('hintBtn')}
+              </button>
+            ) : (
+              <div className="hint-box">
+                <Icon name="lightbulb" size={15} />
+                <div>
+                  <b>{t('hintTitle')}</b>
+                  <div>{question.hint}</div>
+                  <div className="thinking mt-1">{t('hintShownNote')}</div>
+                </div>
+              </div>
+            )}
           </div>
         )}
 

@@ -14,6 +14,7 @@ from sqlalchemy.orm import sessionmaker
 
 from app.core.database import Base, get_db
 from app.core.config import settings
+from app.core.rate_limit import reset_limits
 from app.main import create_app
 from app.services.seed import seed_content
 
@@ -34,6 +35,13 @@ def make_engine():
 
     Base.metadata.create_all(engine)
     return engine
+
+
+@pytest.fixture(autouse=True)
+def _clean_rate_limits():
+    reset_limits()
+    yield
+    reset_limits()
 
 
 @pytest.fixture()

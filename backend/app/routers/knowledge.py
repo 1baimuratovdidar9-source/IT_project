@@ -8,6 +8,7 @@ from sqlalchemy.orm import Session
 from ..core.database import get_db
 from ..core.timeutil import as_utc, iso, utcnow
 from ..deps import get_current_user
+from ..domain.blind_spots import blind_spot_map
 from ..domain.mastery import MODEL_VERSION, recompute_all_user
 from ..models import (
     Attempt,
@@ -190,6 +191,7 @@ def tree(current: User = Depends(get_current_user), db: Session = Depends(get_db
     now = utcnow()
     tr = translator(current)
     verified_counts, own_counts = _question_counts(db, current.id)
+    blind_spot_ids = set(blind_spot_map(db, current, now=now).keys())
     states = {
         st.skill_id: st
         for st in db.execute(
@@ -238,6 +240,7 @@ def tree(current: User = Depends(get_current_user), db: Session = Depends(get_db
                                 "parent_skill_id": skill.parent_skill_id,
                                 "verified_questions": int(verified_counts.get(skill.id, 0)),
                                 "own_questions": int(own_counts.get(skill.id, 0)),
+                                "is_blind_spot": skill.id in blind_spot_ids,
                                 "state": state_view(skill.id, states.get(skill.id), now),
                             }
                         )

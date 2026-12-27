@@ -1,20 +1,27 @@
 """FastAPI application entry point (modular monolith)."""
 from __future__ import annotations
 
+import logging
 import os
+import uuid
 from contextlib import asynccontextmanager
 from pathlib import Path
 
-from fastapi import FastAPI
+from fastapi import Depends, FastAPI, Request
 from fastapi.middleware.cors import CORSMiddleware
+from fastapi.responses import JSONResponse
 from fastapi.staticfiles import StaticFiles
+from sqlalchemy import text
+from sqlalchemy.orm import Session
 from starlette.exceptions import HTTPException as StarletteHTTPException
 
 from .core.config import BASE_DIR, settings
-from .core.database import Base, SessionLocal, engine
+from .core.database import Base, SessionLocal, engine, get_db
 from .domain.mastery import MODEL_VERSION
 from .routers import account, analytics, attempts, auth, knowledge, library, planning, questions, tutor
 from .services.seed import init_seed
+
+logger = logging.getLogger("astra")
 
 
 class SPAStaticFiles(StaticFiles):
@@ -56,6 +63,31 @@ def create_app() -> FastAPI:
         allow_headers=["*"],
     )
 
+    @app.middleware("http")
+    async def request_id_and_error_log(request: Request, call_next):
+        """Attach a request id to every response and log server errors with it."""
+        request_id = (request.headers.get("x-request-id") or uuid.uuid4().hex[:16]).strip()[:64]
+        try:
+            response = await call_next(request)
+        except Exception:
+            logger.exception(
+                "Unhandled error request_id=%s method=%s path=%s",
+                request_id,
+                request.method,
+                request.url.path,
+            )
+            raise
+        if response.status_code >= 500:
+            logger.error(
+                "Server error request_id=%s method=%s path=%s status=%s",
+                request_id,
+                request.method,
+                request.url.path,
+                response.status_code,
+            )
+        response.headers["X-Request-ID"] = request_id
+        return response
+
     api_prefix = "/api"
     app.include_router(auth.router, prefix=api_prefix)
     app.include_router(account.router, prefix=api_prefix)
@@ -69,12 +101,18 @@ def create_app() -> FastAPI:
     app.include_router(library.router, prefix=api_prefix)
 
     @app.get("/api/health")
-    def health():
-        return {
-            "status": "ok",
+    def health(db: Session = Depends(get_db)):
+        """Liveness and database readiness. Returns 503 when the database is unreachable."""
+        base = {
             "model_version": MODEL_VERSION,
             "community_url": settings.community_url,
         }
+        try:
+            db.execute(text("SELECT 1"))
+        except Exception:
+            logger.exception("Health check: database is unreachable")
+            return JSONResponse(status_code=503, content={"status": "degraded", "db": "error", **base})
+        return {"status": "ok", "db": "ok", **base}
 
     # Serve the built frontend in production (Docker). In dev, Vite proxies /api.
     dist_dir = Path(BASE_DIR).parent / "frontend" / "dist"

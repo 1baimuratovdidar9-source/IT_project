@@ -85,6 +85,7 @@ def serialize_question(
         "status": question.status,
         "type": question.type,
         "prompt": localized["prompt"] if localized else question.prompt,
+        "hint": localized["hint"] if localized else (question.hint or ""),
         "options": localized["options"] if localized else (question.options or []),
         "choices": choices,
         "difficulty": question.difficulty,

@@ -3,12 +3,13 @@ from __future__ import annotations
 
 import re
 
-from fastapi import APIRouter, Depends, HTTPException, status
+from fastapi import APIRouter, Depends, HTTPException, Request, status
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
 from ..core.config import settings
 from ..core.database import get_db
+from ..core.rate_limit import client_key, enforce_limit
 from ..core.security import hash_password, hash_token, new_token, token_expiry, verify_password
 from ..core.timeutil import iso
 from ..deps import get_current_user, get_current_token
@@ -46,7 +47,12 @@ def issue_token(db: Session, user: User) -> str:
 
 
 @router.post("/register", status_code=status.HTTP_201_CREATED)
-def register(body: RegisterIn, db: Session = Depends(get_db)):
+def register(body: RegisterIn, request: Request, db: Session = Depends(get_db)):
+    enforce_limit(
+        client_key(request, "register"),
+        settings.auth_rate_limit,
+        settings.auth_rate_window_seconds,
+    )
     email = body.email.strip().lower()
     if not _EMAIL_RE.match(email):
         raise HTTPException(status_code=422, detail="invalid_email")
@@ -65,8 +71,18 @@ def register(body: RegisterIn, db: Session = Depends(get_db)):
 
 
 @router.post("/login")
-def login(body: LoginIn, db: Session = Depends(get_db)):
+def login(body: LoginIn, request: Request, db: Session = Depends(get_db)):
     email = body.email.strip().lower()
+    enforce_limit(
+        client_key(request, "login"),
+        settings.auth_rate_limit,
+        settings.auth_rate_window_seconds,
+    )
+    enforce_limit(
+        client_key(request, "login-email", email),
+        settings.auth_rate_limit,
+        settings.auth_rate_window_seconds,
+    )
     user = db.execute(select(User).where(User.email == email)).scalar_one_or_none()
     if user is None or not verify_password(body.password, user.password_hash):
         raise HTTPException(status_code=401, detail="bad_credentials")

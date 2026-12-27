@@ -347,6 +347,7 @@ export default function KnowledgePage() {
           {statusLabel(skill.state.status, t as never)}
         </span>
         {skill.state.mastery !== null && <span className="chip chip-sm">{fmtPercent(skill.state.mastery)}</span>}
+        {skill.is_blind_spot && <span className="chip chip-sm">{t('blindMapMark')}</span>}
         <button
           type="button"
           className={`btn btn-sm ${selectedId === skill.id ? 'btn-primary' : 'btn-soft'}`}

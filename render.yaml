@@ -7,16 +7,24 @@ services:
     healthCheckPath: /api/health
     autoDeploy: true
     envVars:
+      # Set the database address in the Render dashboard. Use PostgreSQL, for example
+      # postgresql+psycopg://user:pass@host/db. SQLite on /data needs a persistent disk,
+      # which the free plan does not include.
       - key: ASTRA_DATABASE_URL
-        value: sqlite:////data/astra.db
+        sync: false
       - key: ASTRA_AUTO_CREATE
         value: "0"
       - key: ASTRA_SEED_ON_START
         value: "1"
+      # The demo account is for local development only.
       - key: ASTRA_SEED_DEMO
-        value: "1"
+        value: "0"
+      # Client address for rate limits. Render adds proxy hops to X-Forwarded-For, so set
+      # ASTRA_TRUSTED_PROXY_HOPS to the hop count of this host (usually 3 on Render).
+      # 0 ignores X-Forwarded-For and puts all clients in one counter behind the proxy.
+      # Same-origin deployment needs no CORS. Leave empty or list exact origins.
       - key: ASTRA_CORS_ORIGINS
-        value: "*"
+        sync: false
       # AI tutor (1.3). Set these in the Render dashboard. Without them the tutor stays off.
       - key: LLM_BASE_URL
         sync: false

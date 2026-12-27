@@ -113,6 +113,7 @@ def _save_question(db: Session, user: User, payload: dict) -> Question:
         type=payload["type"],
         prompt=str(payload["prompt"]).strip(),
         explanation=str(payload.get("explanation") or "").strip(),
+        hint=str(payload.get("hint") or "").strip(),
         difficulty=payload.get("difficulty", 2),
         language=payload.get("language", "ru"),
         options=payload.get("options"),
@@ -174,6 +175,7 @@ def update_question(
         "options": question.options,
         "answer_spec": question.answer_spec,
         "explanation": question.explanation,
+        "hint": question.hint,
         "difficulty": question.difficulty,
         "language": question.language,
         "skills": existing_skills,
@@ -193,6 +195,7 @@ def update_question(
     question.options = merged["options"]
     question.answer_spec = merged["answer_spec"]
     question.explanation = (merged.get("explanation") or "").strip()
+    question.hint = (merged.get("hint") or "").strip()
     question.difficulty = merged["difficulty"]
     question.language = merged["language"]
     if "skills" in updates:
@@ -226,7 +229,7 @@ def delete_question(
 
 
 IMPORT_LIMIT = 100
-IMPORT_FIELDS = ("prompt", "type", "options", "answer_spec", "explanation", "difficulty", "language", "skills")
+IMPORT_FIELDS = ("prompt", "type", "options", "answer_spec", "explanation", "hint", "difficulty", "language", "skills")
 
 
 def _own_subject_of_skill(db: Session, skill_id: int, user: User) -> Subject | None:

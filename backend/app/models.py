@@ -199,6 +199,7 @@ class Question(Base):
     type: Mapped[str] = mapped_column(String(30))
     prompt: Mapped[str] = mapped_column(Text)
     explanation: Mapped[str] = mapped_column(Text, default="")
+    hint: Mapped[str] = mapped_column(Text, default="")
     difficulty: Mapped[int] = mapped_column(Integer, default=2)
     language: Mapped[str] = mapped_column(String(5), default="ru")
     options: Mapped[list | None] = mapped_column(JSON, nullable=True)

@@ -15,6 +15,7 @@ export default function SessionPage() {
   const [loadError, setLoadError] = useState('')
   const [index, setIndex] = useState(0)
   const [answer, setAnswer] = useState('')
+  const [hintOpen, setHintOpen] = useState(false)
   const [result, setResult] = useState<AttemptResult | null>(null)
   const [submitting, setSubmitting] = useState(false)
   const [error, setError] = useState('')
@@ -113,7 +114,7 @@ export default function SessionPage() {
         method: 'POST',
         body: {
           answer: value,
-          hints_used: false,
+          hints_used: hintOpen,
           solution_seen: false,
           time_spent_seconds: Math.max(0, Math.round((Date.now() - startedAt) / 1000)),
         },
@@ -137,6 +138,7 @@ export default function SessionPage() {
     }
     setIndex(index + 1)
     setAnswer('')
+    setHintOpen(false)
     setResult(null)
     setError('')
     setStartedAt(Date.now())
@@ -181,6 +183,26 @@ export default function SessionPage() {
 
         <section className="card p-5">
           <div className="prompt-box">{question.prompt}</div>
+
+          {question.hint && !result && (
+            <div className="mt-3">
+              {!hintOpen ? (
+                <button type="button" className="btn btn-soft btn-sm" onClick={() => setHintOpen(true)}>
+                  <Icon name="lightbulb" size={15} />
+                  {t('hintBtn')}
+                </button>
+              ) : (
+                <div className="hint-box">
+                  <Icon name="lightbulb" size={15} />
+                  <div>
+                    <b>{t('hintTitle')}</b>
+                    <div>{question.hint}</div>
+                    <div className="thinking mt-1">{t('hintShownNote')}</div>
+                  </div>
+                </div>
+              )}
+            </div>
+          )}
 
           {isChoice ? (
             <div className="mt-4 flex flex-col gap-2.5">

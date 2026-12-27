@@ -2253,22 +2253,26 @@
   {
    "external_key": "math-proto-0",
    "prompt": "Calculate: 1/2 + 1/4",
-   "explanation": "1/2 = 2/4, so 2/4 + 1/4 = 3/4 = 0.75."
+   "explanation": "1/2 = 2/4, so 2/4 + 1/4 = 3/4 = 0.75.",
+   "hint": "Bring the fractions to a common denominator."
   },
   {
    "external_key": "math-proto-1",
    "prompt": "Calculate: 3/4 − 1/2",
-   "explanation": "1/2 = 2/4, so 3/4 − 2/4 = 1/4 = 0.25."
+   "explanation": "1/2 = 2/4, so 3/4 − 2/4 = 1/4 = 0.25.",
+   "hint": "The denominators differ: rewrite 1/2 with denominator 4."
   },
   {
    "external_key": "math-proto-2",
    "prompt": "Calculate: 2/5 · 15/8",
-   "explanation": "(2 · 15) / (5 · 8) = 30/40 = 3/4 = 0.75."
+   "explanation": "(2 · 15) / (5 · 8) = 30/40 = 3/4 = 0.75.",
+   "hint": "Multiply numerators and denominators, then reduce the fraction."
   },
   {
    "external_key": "math-proto-3",
    "prompt": "Calculate: 3/4 ÷ 2",
-   "explanation": "3/4 · 1/2 = 3/8 = 0.375."
+   "explanation": "3/4 · 1/2 = 3/8 = 0.375.",
+   "hint": "Dividing by 2 is the same as multiplying by 1/2."
   },
   {
    "external_key": "math-proto-4",
@@ -2291,12 +2295,14 @@
      "id": "d",
      "text": "9/12"
     }
-   ]
+   ],
+   "hint": "Find the greatest common divisor of the numerator and denominator."
   },
   {
    "external_key": "math-proto-5",
    "prompt": "In the class, 3/8 students are girls. How many girls are there in a class of 32 students?",
-   "explanation": "32 : 8 = 4, 4 · 3 = 12 girls."
+   "explanation": "32 : 8 = 4, 4 · 3 = 12 girls.",
+   "hint": "First find how many students are in 1/8 of the class, then multiply by 3."
   },
   {
    "external_key": "math-proto-6",
@@ -2319,72 +2325,86 @@
      "id": "d",
      "text": "16"
     }
-   ]
+   ],
+   "hint": "An increase by 1/3 gives 4/3 of the original number. Write an equation."
   },
   {
    "external_key": "math-proto-7",
    "prompt": "What is 15% of 200?",
-   "explanation": "200 · 0.15 = 30."
+   "explanation": "200 · 0.15 = 30.",
+   "hint": "Turn the percent into a decimal: 15% is 0.15."
   },
   {
    "external_key": "math-proto-8",
    "prompt": "Find 12% of 50.",
-   "explanation": "50 · 0.12 = 6."
+   "explanation": "50 · 0.12 = 6.",
+   "hint": "Multiply the number by 0.12."
   },
   {
    "external_key": "math-proto-9",
    "prompt": "The product cost $800 and fell in price by 25%. How much does it cost now?",
-   "explanation": "25% of 800 = 200. 800 − 200 = $600."
+   "explanation": "25% of 800 = 200. 800 − 200 = $600.",
+   "hint": "Find 25% of the old price and subtract it."
   },
   {
    "external_key": "math-proto-10",
    "prompt": "The item cost $500. First, its price was raised by 20%, and then the new price was reduced by 20%. How much does it cost now?",
-   "explanation": "500 · 1.2 = 600; 600 · 0.8 = $480."
+   "explanation": "500 · 1.2 = 600; 600 · 0.8 = $480.",
+   "hint": "Go step by step: first the price after the rise, then after the drop."
   },
   {
    "external_key": "math-proto-11",
    "prompt": "The number 45 is 30% of what number?",
-   "explanation": "45 : 30 = 1.5 (that's 1%), 1.5 · 100 = 150."
+   "explanation": "45 : 30 = 1.5 (that's 1%), 1.5 · 100 = 150.",
+   "hint": "Divide the number by the percent and multiply by 100."
   },
   {
    "external_key": "math-proto-12",
    "prompt": "A deposit of $10.000 was placed at 8% per annum. The percentages are simple. How much money will be in the account after 2 years?",
-   "explanation": "10.000 · 0.08 = $800 per year. For 2 years: $1600. Total $11.600."
+   "explanation": "10.000 · 0.08 = $800 per year. For 2 years: $1600. Total $11.600.",
+   "hint": "Find the interest for one year and multiply by 2."
   },
   {
    "external_key": "math-proto-13",
    "prompt": "The price of the product was reduced by 20%, and then by another 25% of the new price. By what percentage did the final price decrease compared to the initial price?",
-   "explanation": "100 → 80 → 60. The price has decreased by 40%."
+   "explanation": "100 → 80 → 60. The price has decreased by 40%.",
+   "hint": "Take the initial price as 100 and apply both discounts one after the other."
   },
   {
    "external_key": "math-proto-14",
    "prompt": "5 kg of apples cost $400. How much does 8 kg cost?",
-   "explanation": "1 kg costs 400 : 5 = $80. 8 · 80 = $640."
+   "explanation": "1 kg costs 400 : 5 = $80. 8 · 80 = $640.",
+   "hint": "Find the price of one kilogram."
   },
   {
    "external_key": "math-proto-15",
    "prompt": "Solve the proportion: 3/4 = x/12.",
-   "explanation": "4x = 36, x = 9."
+   "explanation": "4x = 36, x = 9.",
+   "hint": "Use the proportion rule: the cross products are equal."
   },
   {
    "external_key": "math-proto-16",
    "prompt": "Solve the proportion: x/5 = 7/10.",
-   "explanation": "x = 35/10 = 3.5."
+   "explanation": "x = 35/10 = 3.5.",
+   "hint": "Cross-multiply and divide."
   },
   {
    "external_key": "math-proto-17",
    "prompt": "On the map, 1 cm corresponds to 5 km on the ground. The distance on the map is 3.5 cm. What is the distance on the ground?",
-   "explanation": "3.5 · 5 = 17.5 km."
+   "explanation": "3.5 · 5 = 17.5 km.",
+   "hint": "Multiply the map distance by the scale."
   },
   {
    "external_key": "math-proto-18",
    "prompt": "For the dough, take 2 parts sugar to 3 parts flour. How many grams of sugar are needed for 750 g of flour?",
-   "explanation": "750: 3 = 250 g - one part. 250 · 2 = 500 g sugar."
+   "explanation": "750: 3 = 250 g - one part. 250 · 2 = 500 g sugar.",
+   "hint": "Find the mass of one part, then take two parts."
   },
   {
    "external_key": "math-proto-19",
    "prompt": "Solve the proportion: x : (x + 3) = 4 : 7.",
-   "explanation": "7x = 4(x + 3) → 7x = 4x + 12 → 3x = 12 → x = 4."
+   "explanation": "7x = 4(x + 3) → 7x = 4x + 12 → 3x = 12 → x = 4.",
+   "hint": "Cross-multiply and expand the brackets."
   },
   {
    "external_key": "math-proto-20",
@@ -2407,12 +2427,14 @@
      "id": "d",
      "text": "x − 6"
     }
-   ]
+   ],
+   "hint": "Multiply 3 by each term in the brackets."
   },
   {
    "external_key": "math-proto-21",
    "prompt": "Find the value of the expression 2(x + 3) at x = 4.",
-   "explanation": "2 · (4 + 3) = 2 · 7 = 14."
+   "explanation": "2 · (4 + 3) = 2 · 7 = 14.",
+   "hint": "Substitute x = 4 into the expression."
   },
   {
    "external_key": "math-proto-22",
@@ -2435,7 +2457,8 @@
      "id": "d",
      "text": "−6x − 4"
     }
-   ]
+   ],
+   "hint": "Multiply −2 by each term and watch the sign."
   },
   {
    "external_key": "math-proto-23",
@@ -2458,7 +2481,8 @@
      "id": "d",
      "text": "5a − 6"
     }
-   ]
+   ],
+   "hint": "First expand the brackets before subtracting."
   },
   {
    "external_key": "math-proto-24",
@@ -2481,7 +2505,8 @@
      "id": "d",
      "text": "9(x + 1)"
     }
-   ]
+   ],
+   "hint": "Find the GCD of the coefficients 6 and 9."
   },
   {
    "external_key": "math-proto-25",
@@ -2504,7 +2529,8 @@
      "id": "d",
      "text": "x² + 2x"
     }
-   ]
+   ],
+   "hint": "The perimeter of a rectangle is 2(a + b)."
   },
   {
    "external_key": "math-proto-26",
@@ -2527,7 +2553,8 @@
      "id": "d",
      "text": "−2x − 6"
     }
-   ]
+   ],
+   "hint": "Expand both pairs of brackets, then collect like terms."
   },
   {
    "external_key": "math-proto-27",
@@ -2550,7 +2577,8 @@
      "id": "d",
      "text": "x² + 6x + 6"
     }
-   ]
+   ],
+   "hint": "Square of a sum: (a + b)² = a² + 2ab + b²."
   },
   {
    "external_key": "math-proto-28",
@@ -2573,7 +2601,8 @@
      "id": "d",
      "text": "x² − 4x − 16"
     }
-   ]
+   ],
+   "hint": "This is the difference of squares: (a − b)(a + b) = a² − b²."
   },
   {
    "external_key": "math-proto-29",
@@ -2596,7 +2625,8 @@
      "id": "d",
      "text": "x² + 8x + 16"
     }
-   ]
+   ],
+   "hint": "Square of a difference: (a − b)² = a² − 2ab + b²."
   },
   {
    "external_key": "math-proto-30",
@@ -2619,12 +2649,14 @@
      "id": "d",
      "text": "2x² − 1"
     }
-   ]
+   ],
+   "hint": "Write it as a difference of squares: (2x)² − 1²."
   },
   {
    "external_key": "math-proto-31",
    "prompt": "Calculate the easy way: 51².",
-   "explanation": "(50 + 1)² = 2500 + 100 + 1 = 2601."
+   "explanation": "(50 + 1)² = 2500 + 100 + 1 = 2601.",
+   "hint": "Write 51 as 50 + 1 and expand the square of a sum."
   },
   {
    "external_key": "math-proto-32",
@@ -2647,82 +2679,98 @@
      "id": "d",
      "text": "4b²"
     }
-   ]
+   ],
+   "hint": "Expand both squares and subtract."
   },
   {
    "external_key": "math-proto-33",
    "prompt": "Solve the equation: 3(x − 2) = 15.",
-   "explanation": "3x − 6 = 15 → 3x = 21 → x = 7. Or: x − 2 = 5 → x = 7."
+   "explanation": "3x − 6 = 15 → 3x = 21 → x = 7. Or: x − 2 = 5 → x = 7.",
+   "hint": "Divide both sides by 3, then move −2."
   },
   {
    "external_key": "math-proto-34",
    "prompt": "Solve the equation: 2(x + 3) = 14.",
-   "explanation": "x + 3 = 7 → x = 4."
+   "explanation": "x + 3 = 7 → x = 4.",
+   "hint": "Divide both sides by 2."
   },
   {
    "external_key": "math-proto-35",
    "prompt": "Solve the equation: 5x − 7 = 3x + 5.",
-   "explanation": "5x − 3x = 5 + 7 → 2x = 12 → x = 6."
+   "explanation": "5x − 3x = 5 + 7 → 2x = 12 → x = 6.",
+   "hint": "Collect x on the left and numbers on the right."
   },
   {
    "external_key": "math-proto-36",
    "prompt": "Solve the equation: x/4 + 2 = 5.",
-   "explanation": "x/4 = 3 → x = 12."
+   "explanation": "x/4 = 3 → x = 12.",
+   "hint": "First move 2 to the right, then multiply by 4."
   },
   {
    "external_key": "math-proto-37",
    "prompt": "Solve the equation: 4 − 2(3 − x) = 10.",
-   "explanation": "4 − 6 + 2x = 10 → 2x = 12 → x = 6."
+   "explanation": "4 − 6 + 2x = 10 → 2x = 12 → x = 6.",
+   "hint": "Expand the brackets and collect x."
   },
   {
    "external_key": "math-proto-38",
    "prompt": "The sum of three consecutive integers is 72. Find the smaller one.",
-   "explanation": "x + (x + 1) + (x + 2) = 72 → 3x + 3 = 72 → x = 23."
+   "explanation": "x + (x + 1) + (x + 2) = 72 → 3x + 3 = 72 → x = 23.",
+   "hint": "Let the smallest number be x; the next ones are x + 1 and x + 2."
   },
   {
    "external_key": "math-proto-39",
    "prompt": "For what value of a does the equation 2x + a = 5x − 7 have a root x = 3?",
-   "explanation": "6 + a = 15 − 7 → 6 + a = 8 → a = 2."
+   "explanation": "6 + a = 15 − 7 → 6 + a = 8 → a = 2.",
+   "hint": "Substitute x = 3 into the equation and solve for a."
   },
   {
    "external_key": "math-proto-40",
    "prompt": "Solve the system: x + y = 7, x − y = 1. Find x.",
-   "explanation": "Add: 2x = 8 → x = 4, then y = 3."
+   "explanation": "Add: 2x = 8 → x = 4, then y = 3.",
+   "hint": "Add the equations: y cancels."
   },
   {
    "external_key": "math-proto-41",
    "prompt": "In the system 2x + 3y = 12, we know that x = 3. Find y.",
-   "explanation": "6 + 3y = 12 → 3y = 6 → y = 2."
+   "explanation": "6 + 3y = 12 → 3y = 6 → y = 2.",
+   "hint": "Substitute x = 3 into the first equation."
   },
   {
    "external_key": "math-proto-42",
    "prompt": "Solve the system: 3x + y = 11, x + 2y = 7. Find y.",
-   "explanation": "x + 2(11 − 3x) = 7 → x + 22 − 6x = 7 → 5x = 15 → x = 3, y = 11 − 9 = 2."
+   "explanation": "x + 2(11 − 3x) = 7 → x + 22 − 6x = 7 → 5x = 15 → x = 3, y = 11 − 9 = 2.",
+   "hint": "Express y from the first equation and substitute it into the second."
   },
   {
    "external_key": "math-proto-43",
    "prompt": "The sum of two numbers is 15, and their difference is 7. Find the larger number.",
-   "explanation": "2x = 22 → x = 11, y = 4."
+   "explanation": "2x = 22 → x = 11, y = 4.",
+   "hint": "Write the system: x + y = 15 and x − y = 7."
   },
   {
    "external_key": "math-proto-44",
    "prompt": "Solve the system: 2x + y = 5, x² + y = 4. Find x.",
-   "explanation": "y = 5 − 2x → x² + 5 − 2x = 4 → x² − 2x + 1 = 0 → (x − 1)² = 0 → x = 1."
+   "explanation": "y = 5 − 2x → x² + 5 − 2x = 4 → x² − 2x + 1 = 0 → (x − 1)² = 0 → x = 1.",
+   "hint": "Express y from the first equation and substitute it into the second."
   },
   {
    "external_key": "math-proto-45",
    "prompt": "Find the smaller root of the equation x² − 5x + 6 = 0.",
-   "explanation": "D = 25 − 24 = 1, x = (5 ± 1)/2. The roots are 3 and 2, the smaller one is 2."
+   "explanation": "D = 25 − 24 = 1, x = (5 ± 1)/2. The roots are 3 and 2, the smaller one is 2.",
+   "hint": "Find the discriminant and both roots, then take the smaller one."
   },
   {
    "external_key": "math-proto-46",
    "prompt": "Find the larger root of the equation 2x² − 7x + 3 = 0.",
-   "explanation": "D = 49 − 24 = 25. x = (7 ± 5)/4. Roots 3 and 0.5. The larger one is 3."
+   "explanation": "D = 49 − 24 = 25. x = (7 ± 5)/4. Roots 3 and 0.5. The larger one is 3.",
+   "hint": "Find the discriminant and both roots, then take the larger one."
   },
   {
    "external_key": "math-proto-47",
    "prompt": "Solve the equation (x − 2)² = 3x + 4. Find the larger root.",
-   "explanation": "x² − 4x + 4 = 3x + 4 → x² − 7x = 0 → x(x − 7) = 0. The roots are 0 and 7."
+   "explanation": "x² − 4x + 4 = 3x + 4 → x² − 7x = 0 → x(x − 7) = 0. The roots are 0 and 7.",
+   "hint": "Expand the square and move everything to one side."
   },
   {
    "external_key": "math-proto-48",
@@ -2745,42 +2793,50 @@
      "id": "d",
      "text": "Infinitely many"
     }
-   ]
+   ],
+   "hint": "Look at the sign of the discriminant."
   },
   {
    "external_key": "math-proto-49",
    "prompt": "Find the product of the roots of the equation x² − 8x + 15 = 0.",
-   "explanation": "The product of the roots is equal to the constant term: 15. Roots 3 and 5."
+   "explanation": "The product of the roots is equal to the constant term: 15. Roots 3 and 5.",
+   "hint": "By Vieta's formulas the product of the roots is c."
   },
   {
    "external_key": "math-proto-50",
    "prompt": "The area of a rectangle is 24 cm², and its length is 2 cm greater than its width. Find the width.",
-   "explanation": "x(x + 2) = 24 → x² + 2x − 24 = 0 → x = 4 (root −6 is not suitable)."
+   "explanation": "x(x + 2) = 24 → x² + 2x − 24 = 0 → x = 4 (root −6 is not suitable).",
+   "hint": "Let the width be x, then the length is x + 2. Write the area equation."
   },
   {
    "external_key": "math-proto-51",
    "prompt": "For what positive k does the equation x² − kx + 9 = 0 have exactly one root?",
-   "explanation": "D = k² − 36 = 0 → k = 6 (since k > 0)."
+   "explanation": "D = k² − 36 = 0 → k = 6 (since k > 0).",
+   "hint": "One root means the discriminant is zero."
   },
   {
    "external_key": "math-proto-52",
    "prompt": "Given a function f(x) = 2x − 3. Find f(5).",
-   "explanation": "2 · 5 − 3 = 7."
+   "explanation": "2 · 5 − 3 = 7.",
+   "hint": "Substitute 5 for x."
   },
   {
    "external_key": "math-proto-53",
    "prompt": "f(x) = 3x + 2. At what x does the value of the function equal −1?",
-   "explanation": "3x = −3 → x = −1."
+   "explanation": "3x = −3 → x = −1.",
+   "hint": "Solve the equation 3x + 2 = −1."
   },
   {
    "external_key": "math-proto-54",
    "prompt": "f(x) = x² − 2x. Find f(−3).",
-   "explanation": "9 + 6 = 15."
+   "explanation": "9 + 6 = 15.",
+   "hint": "Substitute −3 for x and watch the sign."
   },
   {
    "external_key": "math-proto-55",
    "prompt": "The graph y = kx + b passes through the points (0; −2) and (2; 4). Find k.",
-   "explanation": "b = −2. 4 = 2k − 2 → 2k = 6 → k = 3."
+   "explanation": "b = −2. 4 = 2k − 2 → 2k = 6 → k = 3.",
+   "hint": "Substitute both points into y = kx + b and find k."
   },
   {
    "external_key": "math-proto-56",
@@ -2803,7 +2859,8 @@
      "id": "d",
      "text": "Will become wider"
     }
-   ]
+   ],
+   "hint": "Adding to the function shifts the graph along the y-axis."
   },
   {
    "external_key": "math-proto-57",
@@ -2826,27 +2883,32 @@
      "id": "d",
      "text": "y = 170x"
     }
-   ]
+   ],
+   "hint": "The cost is 150 plus 20 for each kilometre."
   },
   {
    "external_key": "math-proto-58",
    "prompt": "Function y = x² − 4x + 3. Find the sum of the values of x for which y = 0.",
-   "explanation": "The roots are 1 and 3, their sum is 4."
+   "explanation": "The roots are 1 and 3, their sum is 4.",
+   "hint": "Find the roots of x² − 4x + 3 = 0."
   },
   {
    "external_key": "math-proto-59",
    "prompt": "Find the abscissa of the vertex of the parabola y = x² − 6x + 5.",
-   "explanation": "x₀ = 6 / 2 = 3."
+   "explanation": "x₀ = 6 / 2 = 3.",
+   "hint": "The vertex x-coordinate is x₀ = −b / (2a)."
   },
   {
    "external_key": "math-proto-60",
    "prompt": "Find the ordinate of the vertex of the parabola y = x² − 4x + 7.",
-   "explanation": "x₀ = 2, y₀ = 4 − 8 + 7 = 3."
+   "explanation": "x₀ = 2, y₀ = 4 − 8 + 7 = 3.",
+   "hint": "First find x₀, then substitute it into the function."
   },
   {
    "external_key": "math-proto-61",
    "prompt": "Parabola y = x² + 1. At what positive x does y equal 5?",
-   "explanation": "x² = 4 → x = 2 (positive root)."
+   "explanation": "x² = 4 → x = 2 (positive root).",
+   "hint": "Solve x² + 1 = 5 and take the positive root."
   },
   {
    "external_key": "math-proto-62",
@@ -2869,32 +2931,38 @@
      "id": "d",
      "text": "3"
     }
-   ]
+   ],
+   "hint": "The number of x-axis crossings equals the number of roots. Check the discriminant."
   },
   {
    "external_key": "math-proto-63",
    "prompt": "The height of the ball above the ground varies according to the law h(t) = 20t − 5t². At what moment t > 0 will the ball hit the ground?",
-   "explanation": "20t − 5t² = 0 → 5t(4 − t) = 0 → t = 4."
+   "explanation": "20t − 5t² = 0 → 5t(4 − t) = 0 → t = 4.",
+   "hint": "The ball is on the ground when h(t) = 0. Find the positive root."
   },
   {
    "external_key": "math-proto-64",
    "prompt": "Find the greatest value of the function y = −x² + 8x − 12.",
-   "explanation": "x₀ = 4, y₀ = −16 + 32 − 12 = 4."
+   "explanation": "x₀ = 4, y₀ = −16 + 32 − 12 = 4.",
+   "hint": "The parabola opens down, so the maximum is at the vertex."
   },
   {
    "external_key": "math-proto-65",
    "prompt": "The sides of a right triangle are 3 and 4. Find the hypotenuse.",
-   "explanation": "c² = 9 + 16 = 25, c = 5."
+   "explanation": "c² = 9 + 16 = 25, c = 5.",
+   "hint": "Use the Pythagorean theorem: c² = a² + b²."
   },
   {
    "external_key": "math-proto-66",
    "prompt": "The hypotenuse is 13, one leg is 5. Find the other leg.",
-   "explanation": "b² = 169 − 25 = 144, b = 12."
+   "explanation": "b² = 169 − 25 = 144, b = 12.",
+   "hint": "Find the leg with the Pythagorean theorem: b² = c² − a²."
   },
   {
    "external_key": "math-proto-67",
    "prompt": "Find the area of a right triangle with legs 6 and 8.",
-   "explanation": "S = 1/2 · 6 · 8 = 24."
+   "explanation": "S = 1/2 · 6 · 8 = 24.",
+   "hint": "The area of a right triangle is half the product of its legs."
   },
   {
    "external_key": "math-proto-68",
@@ -2917,47 +2985,56 @@
      "id": "d",
      "text": "Isosceles"
     }
-   ]
+   ],
+   "hint": "Check whether the sum of the squares of the two shorter sides equals the square of the longest."
   },
   {
    "external_key": "math-proto-69",
    "prompt": "Find the hypotenuse of a right triangle with legs 6 and 8.",
-   "explanation": "c = √100 = 10."
+   "explanation": "c = √100 = 10.",
+   "hint": "Use the Pythagorean theorem."
   },
   {
    "external_key": "math-proto-70",
    "prompt": "A 5 m long ladder is leaning against the wall. The lower end stands 3 m from the wall. How high is the top end?",
-   "explanation": "h² = 5² − 3² = 16 → h = 4 m."
+   "explanation": "h² = 5² − 3² = 16 → h = 4 m.",
+   "hint": "The wall, the ground and the ladder form a right triangle. Find the leg."
   },
   {
    "external_key": "math-proto-71",
    "prompt": "In an isosceles triangle, the side is 10 and the base is 12. Find the height drawn to the base.",
-   "explanation": "Half of the base 6. h² = 10² − 6² = 100 − 36 = 64 → h = 8."
+   "explanation": "Half of the base 6. h² = 10² − 6² = 100 − 36 = 64 → h = 8.",
+   "hint": "The height splits the base in half. Use the Pythagorean theorem."
   },
   {
    "external_key": "math-proto-72",
    "prompt": "The corresponding sides of two similar triangles are 3 and 6. Find the similarity coefficient of the larger triangle to the smaller one.",
-   "explanation": "k = 6 : 3 = 2."
+   "explanation": "k = 6 : 3 = 2.",
+   "hint": "The similarity ratio is the ratio of corresponding sides."
   },
   {
    "external_key": "math-proto-73",
    "prompt": "The triangles are similar, k = 2. The side of the second triangle is 10. Find the corresponding side of the first.",
-   "explanation": "10 : 2 = 5."
+   "explanation": "10 : 2 = 5.",
+   "hint": "Divide the side of the second triangle by k."
   },
   {
    "external_key": "math-proto-74",
    "prompt": "The areas of similar triangles are 9 and 36. Find the similarity coefficient.",
-   "explanation": "S₂/S₁ = 36/9 = 4 = k² → k = 2."
+   "explanation": "S₂/S₁ = 36/9 = 4 = k² → k = 2.",
+   "hint": "The ratio of areas equals the square of the similarity ratio."
   },
   {
    "external_key": "math-proto-75",
    "prompt": "Parallel lines cut off the segments 4 and 6 on one side of the angle, and 6 and x on the other. Find x.",
-   "explanation": "4x = 36 → x = 9."
+   "explanation": "4x = 36 → x = 9.",
+   "hint": "Write a proportion from the segments: 4/6 = 6/x."
   },
   {
    "external_key": "math-proto-76",
    "prompt": "A pillar's shadow is 6 m long, and a 1.8 m tall person's shadow is 2 m long. Find the height of the pillar.",
-   "explanation": "H/6 = 1.8/2 → H = 5.4 m."
+   "explanation": "H/6 = 1.8/2 → H = 5.4 m.",
+   "hint": "The pole and the person form similar triangles. Write a proportion."
   },
   {
    "external_key": "math-proto-77",
@@ -2980,37 +3057,44 @@
      "id": "d",
      "text": "10 : 14"
     }
-   ]
+   ],
+   "hint": "The ratio of perimeters equals the similarity ratio, and the ratio of areas equals its square."
   },
   {
    "external_key": "math-proto-78",
    "prompt": "The train covered 240 km in 3 hours. What was its speed?",
-   "explanation": "240: 3 = 80 km/h."
+   "explanation": "240: 3 = 80 km/h.",
+   "hint": "Speed is distance divided by time."
   },
   {
    "external_key": "math-proto-79",
    "prompt": "There are 40 kg of apples in two boxes, and in the first there are 3 times more than in the second. How many kilograms are in the first box?",
-   "explanation": "x + 3x = 40 → x = 10, the first box contains 30 kg."
+   "explanation": "x + 3x = 40 → x = 10, the first box contains 30 kg.",
+   "hint": "Let the mass in the second box be x, then the first has 3x."
   },
   {
    "external_key": "math-proto-80",
    "prompt": "One worker completes the job in 6 hours, the other in 3 hours. How many hours will it take them to complete it together?",
-   "explanation": "1/6 + 1/3 = 1/2 work per hour → 2 hours."
+   "explanation": "1/6 + 1/3 = 1/2 work per hour → 2 hours.",
+   "hint": "Add their work rates per hour."
   },
   {
    "external_key": "math-proto-81",
    "prompt": "For 3 notebooks and 2 pens we paid $190. A pen is $20 more expensive than a notebook. How much does a pen cost?",
-   "explanation": "3x + 2(x + 20) = 190 → 5x = 150 → x = 30, the pen costs $50."
+   "explanation": "3x + 2(x + 20) = 190 → 5x = 150 → x = 30, the pen costs $50.",
+   "hint": "Let a notebook cost x, then a pen costs x + 20."
   },
   {
    "external_key": "math-proto-82",
    "prompt": "Mixed 2 kg of a 10% solution and 3 kg of a 20% solution. What is the concentration of the resulting mixture? Give your answer as a percentage.",
-   "explanation": "0.1 · 2 + 0.2 · 3 = 0.8 kg of substance. 0.8 : 5 = 0.16 = 16%."
+   "explanation": "0.1 · 2 + 0.2 · 3 = 0.8 kg of substance. 0.8 : 5 = 0.16 = 16%.",
+   "hint": "Find the solute mass in each solution and divide by the total mass."
   },
   {
    "external_key": "math-proto-83",
    "prompt": "The sum of the digits of a two-digit number is 9. If you swap its digits, the number will increase by 27. Find the original number.",
-   "explanation": "a + b = 9; 10b + a = 10a + b + 27 → b − a = 3. Hence a = 3, b = 6. The original number is 36."
+   "explanation": "a + b = 9; 10b + a = 10a + b + 27 → b − a = 3. Hence a = 3, b = 6. The original number is 36.",
+   "hint": "Let the digits be a and b. Write two equations: for the sum and the difference."
   },
   {
    "external_key": "math-v12-0",
@@ -3033,32 +3117,38 @@
      "id": "d",
      "text": "Can't compare"
     }
-   ]
+   ],
+   "hint": "Compare the numbers digit by digit from the left."
   },
   {
    "external_key": "math-v12-1",
    "prompt": "How many natural numbers are greater than 98 and less than 103?",
-   "explanation": "These numbers are 99, 100, 101, 102. There are 4 numbers in total."
+   "explanation": "These numbers are 99, 100, 101, 102. There are 4 numbers in total.",
+   "hint": "List the numbers between 98 and 103, without the ends."
   },
   {
    "external_key": "math-v12-2",
    "prompt": "Calculate: 4876 + 2594",
-   "explanation": "Add by digit: 4876 + 2594 = 7470."
+   "explanation": "Add by digit: 4876 + 2594 = 7470.",
+   "hint": "Add in columns by place value."
   },
   {
    "external_key": "math-v12-3",
    "prompt": "Calculate: 36 · 25",
-   "explanation": "36 · 25 = 36 · 100 : 4 = 3600 : 4 = 900."
+   "explanation": "36 · 25 = 36 · 100 : 4 = 3600 : 4 = 900.",
+   "hint": "Multiply by 25 via 100 and division by 4."
   },
   {
    "external_key": "math-v12-4",
    "prompt": "Calculate: 1008 : 8",
-   "explanation": "1008 : 8 = 126, check: 126 · 8 = 1008."
+   "explanation": "1008 : 8 = 126, check: 126 · 8 = 1008.",
+   "hint": "Divide in a column and check by multiplying."
   },
   {
    "external_key": "math-v12-5",
    "prompt": "Calculate: 24 + 6 · (8 − 3)",
-   "explanation": "First the parentheses: 8 − 3 = 5. Then the multiplication: 6 · 5 = 30. Then the addition: 24 + 30 = 54."
+   "explanation": "First the parentheses: 8 − 3 = 5. Then the multiplication: 6 · 5 = 30. Then the addition: 24 + 30 = 54.",
+   "hint": "Brackets first, then multiplication, then addition."
   },
   {
    "external_key": "math-v12-6",
@@ -3081,12 +3171,14 @@
      "id": "d",
      "text": "Subtraction"
     }
-   ]
+   ],
+   "hint": "Multiplication and division come before addition, from left to right."
   },
   {
    "external_key": "math-v12-7",
    "prompt": "Calculate the easy way: 25 · 17 · 4",
-   "explanation": "Let's rearrange the factors: 25 · 4 = 100, 100 · 17 = 1700."
+   "explanation": "Let's rearrange the factors: 25 · 4 = 100, 100 · 17 = 1700.",
+   "hint": "Rearrange the factors: 25 · 4 is easy together."
   },
   {
    "external_key": "math-v12-8",
@@ -3109,57 +3201,68 @@
      "id": "d",
      "text": "Can't compare"
     }
-   ]
+   ],
+   "hint": "Compare the digits after the decimal point place by place."
   },
   {
    "external_key": "math-v12-9",
    "prompt": "Round 7.86 to the nearest tenth.",
-   "explanation": "After the tenths there is a number 6. It is greater than 4, so we increase the tenths: 7.9."
+   "explanation": "After the tenths there is a number 6. It is greater than 4, so we increase the tenths: 7.9.",
+   "hint": "Look at the digit after the tenths."
   },
   {
    "external_key": "math-v12-10",
    "prompt": "Round 12.347 to the nearest hundredth.",
-   "explanation": "After the hundredths there is a number 7, so we increase the hundredths: 12.35."
+   "explanation": "After the hundredths there is a number 7, so we increase the hundredths: 12.35.",
+   "hint": "Look at the digit after the hundredths."
   },
   {
    "external_key": "math-v12-11",
    "prompt": "Calculate: 3.7 + 0.45",
-   "explanation": "Let's write 3.70 + 0.45 = 4.15."
+   "explanation": "Let's write 3.70 + 0.45 = 4.15.",
+   "hint": "Make the same number of decimal places: 3.70 + 0.45."
   },
   {
    "external_key": "math-v12-12",
    "prompt": "Calculate: 9 − 2.36",
-   "explanation": "9.00 − 2.36 = 6.64."
+   "explanation": "9.00 − 2.36 = 6.64.",
+   "hint": "Write 9 as 9.00 and subtract in a column."
   },
   {
    "external_key": "math-v12-13",
    "prompt": "Calculate: 0.6 · 0.4",
-   "explanation": "6 · 4 = 24. After the decimal point in the factors there is one sign each, two in total: 0.24."
+   "explanation": "6 · 4 = 24. After the decimal point in the factors there is one sign each, two in total: 0.24.",
+   "hint": "Multiply without decimal points and separate two digits on the right."
   },
   {
    "external_key": "math-v12-14",
    "prompt": "Calculate: 4.8 : 0.6",
-   "explanation": "Move the decimal point one place: 48 : 6 = 8."
+   "explanation": "Move the decimal point one place: 48 : 6 = 8.",
+   "hint": "Move the decimal point one place in both numbers."
   },
   {
    "external_key": "math-v12-15",
    "prompt": "Calculate: 0.35 · 100",
-   "explanation": "When multiplying by 100, the decimal point is moved to the right two places: 0.35 · 100 = 35."
+   "explanation": "When multiplying by 100, the decimal point is moved to the right two places: 0.35 · 100 = 35.",
+   "hint": "Multiplying by 100 moves the decimal point two places right."
   },
   {
    "external_key": "math-v12-16",
    "prompt": "Find the area of a rectangle with sides 7 cm and 4 cm.",
-   "explanation": "S = a · b = 7 · 4 = 28 cm²."
+   "explanation": "S = a · b = 7 · 4 = 28 cm².",
+   "hint": "The area of a rectangle is a · b."
   },
   {
    "external_key": "math-v12-17",
    "prompt": "Find the area of a square with side 6 cm.",
-   "explanation": "S = a² = 6² = 36 cm²."
+   "explanation": "S = a² = 6² = 36 cm².",
+   "hint": "The area of a square is a²."
   },
   {
    "external_key": "math-v12-18",
    "prompt": "The sides of a right triangle are 6 cm and 8 cm. Find its area.",
-   "explanation": "S = a · b / 2 = 6 · 8 / 2 = 24 cm²."
+   "explanation": "S = a · b / 2 = 6 · 8 / 2 = 24 cm².",
+   "hint": "The area of a right triangle is half the product of the legs."
   },
   {
    "external_key": "math-v12-19",
@@ -3182,47 +3285,56 @@
      "id": "d",
      "text": "Won't change"
     }
-   ]
+   ],
+   "hint": "Substitute 2a and 2b into the area formula."
   },
   {
    "external_key": "math-v12-20",
    "prompt": "Find the volume of a rectangular parallelepiped with dimensions of 3 cm, 4 cm and 5 cm.",
-   "explanation": "V = a · b · c = 3 · 4 · 5 = 60 cm³."
+   "explanation": "V = a · b · c = 3 · 4 · 5 = 60 cm³.",
+   "hint": "The volume of a cuboid is a · b · c."
   },
   {
    "external_key": "math-v12-21",
    "prompt": "Find the volume of a cube with an edge of 4 cm.",
-   "explanation": "V = a³ = 4³ = 64 cm³."
+   "explanation": "V = a³ = 4³ = 64 cm³.",
+   "hint": "The volume of a cube is a³."
   },
   {
    "external_key": "math-v12-22",
    "prompt": "How many square centimeters are in 1 dm²?",
-   "explanation": "1 dm = 10 cm, which means 1 dm² = 10 · 10 = 100 cm²."
+   "explanation": "1 dm = 10 cm, which means 1 dm² = 10 · 10 = 100 cm².",
+   "hint": "1 dm = 10 cm. Square it."
   },
   {
    "external_key": "math-v12-23",
    "prompt": "How many liters are in 2 dm³?",
-   "explanation": "1 dm³ = 1 l, so 2 dm³ = 2 l."
+   "explanation": "1 dm³ = 1 l, so 2 dm³ = 2 l.",
+   "hint": "1 dm³ equals 1 litre."
   },
   {
    "external_key": "math-v12-24",
    "prompt": "Find the arithmetic mean of the numbers 4, 6 and 8.",
-   "explanation": "(4 + 6 + 8) : 3 = 18 : 3 = 6."
+   "explanation": "(4 + 6 + 8) : 3 = 18 : 3 = 6.",
+   "hint": "Add the numbers and divide by their count."
   },
   {
    "external_key": "math-v12-25",
    "prompt": "Find the arithmetic mean of the numbers 12, 15, 18 and 19.",
-   "explanation": "Sum: 12 + 15 + 18 + 19 = 64. 64: 4 = 16."
+   "explanation": "Sum: 12 + 15 + 18 + 19 = 64. 64: 4 = 16.",
+   "hint": "Add all numbers and divide by 4."
   },
   {
    "external_key": "math-v12-26",
    "prompt": "The average of five numbers is 12. Find the sum of these numbers.",
-   "explanation": "Amount = average · quantity = 12 · 5 = 60."
+   "explanation": "Amount = average · quantity = 12 · 5 = 60.",
+   "hint": "The sum equals the mean times the count."
   },
   {
    "external_key": "math-v12-27",
    "prompt": "The student received grades 4, 5 and 6. Find his average score.",
-   "explanation": "(4 + 5 + 6) : 3 = 15 : 3 = 5."
+   "explanation": "(4 + 5 + 6) : 3 = 15 : 3 = 5.",
+   "hint": "Add the marks and divide by 3."
   },
   {
    "external_key": "math-v12-28",
@@ -3245,22 +3357,26 @@
      "id": "d",
      "text": "Equally"
     }
-   ]
+   ],
+   "hint": "Find the tallest bar."
   },
   {
    "external_key": "math-v12-29",
    "prompt": "On the chart: Mon - 4 books, Tue - 6 books, Wed - 8 books. How many books did you read in three days?",
-   "explanation": "4 + 6 + 8 = 18 books."
+   "explanation": "4 + 6 + 8 = 18 books.",
+   "hint": "Add the values for the three days."
   },
   {
    "external_key": "math-v12-30",
    "prompt": "On the chart: Mon - 4 books, Tue - 6 books, Wed - 8 books. How much more did you read on Wednesday than on Monday?",
-   "explanation": "8 − 4 = 4 books."
+   "explanation": "8 − 4 = 4 books.",
+   "hint": "Subtract Monday from Wednesday."
   },
   {
    "external_key": "math-v12-31",
    "prompt": "The average of three numbers is 9. The first two numbers are 7 and 10. Find the third number.",
-   "explanation": "Sum of three numbers: 9 · 3 = 27. Third number: 27 − 7 − 10 = 10."
+   "explanation": "Sum of three numbers: 9 · 3 = 27. Third number: 27 − 7 − 10 = 10.",
+   "hint": "The sum of three numbers is the mean times 3."
   },
   {
    "external_key": "math-v12-32",
@@ -3283,42 +3399,50 @@
      "id": "d",
      "text": "4 · 4"
     }
-   ]
+   ],
+   "hint": "The exponent shows how many times the base is multiplied by itself."
   },
   {
    "external_key": "math-v12-33",
    "prompt": "The product 5 · 5 · 5 is written as a power. What is the exponent?",
-   "explanation": "The number 5 is used as a factor 3 times, which means 5 · 5 · 5 = 5³. The indicator is 3."
+   "explanation": "The number 5 is used as a factor 3 times, which means 5 · 5 · 5 = 5³. The indicator is 3.",
+   "hint": "Count how many factors of 5 there are."
   },
   {
    "external_key": "math-v12-34",
    "prompt": "Calculate: 3⁴",
-   "explanation": "3⁴ = 3 · 3 · 3 · 3 = 81."
+   "explanation": "3⁴ = 3 · 3 · 3 · 3 = 81.",
+   "hint": "Multiply 3 by itself 4 times."
   },
   {
    "external_key": "math-v12-35",
    "prompt": "Calculate: 2⁵",
-   "explanation": "2⁵ = 2 · 2 · 2 · 2 · 2 = 32."
+   "explanation": "2⁵ = 2 · 2 · 2 · 2 · 2 = 32.",
+   "hint": "Multiply 2 by itself 5 times."
   },
   {
    "external_key": "math-v12-36",
    "prompt": "Calculate: 10³",
-   "explanation": "10³ = 10 · 10 · 10 = 1000."
+   "explanation": "10³ = 10 · 10 · 10 = 1000.",
+   "hint": "10³ is 1 followed by three zeros."
   },
   {
    "external_key": "math-v12-37",
    "prompt": "Calculate: 5² + 3²",
-   "explanation": "5² = 25, 3² = 9. 25 + 9 = 34."
+   "explanation": "5² = 25, 3² = 9. 25 + 9 = 34.",
+   "hint": "First find each square, then add."
   },
   {
    "external_key": "math-v12-38",
    "prompt": "Calculate: 2 + 3²",
-   "explanation": "First the power: 3² = 9. Then the addition: 2 + 9 = 11."
+   "explanation": "First the power: 3² = 9. Then the addition: 2 + 9 = 11.",
+   "hint": "Raise to the power first, then add."
   },
   {
    "external_key": "math-v12-39",
    "prompt": "Calculate: (2 + 3)² − 4 · 5",
-   "explanation": "Brackets: 2 + 3 = 5. Power: 5² = 25. Multiplication: 4 · 5 = 20. 25 − 20 = 5."
+   "explanation": "Brackets: 2 + 3 = 5. Power: 5² = 25. Multiplication: 4 · 5 = 20. 25 − 20 = 5.",
+   "hint": "Order: brackets, power, multiplication, subtraction."
   },
   {
    "external_key": "math-v12-40",
@@ -3341,7 +3465,8 @@
      "id": "d",
      "text": "500"
     }
-   ]
+   ],
+   "hint": "Add the digits and check whether the sum is divisible by 3."
   },
   {
    "external_key": "math-v12-41",
@@ -3364,12 +3489,14 @@
      "id": "d",
      "text": "104"
     }
-   ]
+   ],
+   "hint": "A number is divisible by 5 if it ends in 0 or 5; by 10 only if it ends in 0."
   },
   {
    "external_key": "math-v12-42",
    "prompt": "How many numbers from 1 to 20 are divisible by 4?",
-   "explanation": "These are 4, 8, 12, 16, 20. There are 5 numbers in total."
+   "explanation": "These are 4, 8, 12, 16, 20. There are 5 numbers in total.",
+   "hint": "List the multiples of 4 up to 20."
   },
   {
    "external_key": "math-v12-43",
@@ -3392,27 +3519,32 @@
      "id": "d",
      "text": "21"
     }
-   ]
+   ],
+   "hint": "A prime is divisible only by 1 and itself. Remember that 1 is not prime."
   },
   {
    "external_key": "math-v12-44",
    "prompt": "Find the GCD of numbers 12 and 18.",
-   "explanation": "Divisors of 12: 1, 2, 3, 4, 6, 12. Divisors of 18: 1, 2, 3, 6, 9, 18. Greatest common divisor is 6."
+   "explanation": "Divisors of 12: 1, 2, 3, 4, 6, 12. Divisors of 18: 1, 2, 3, 6, 9, 18. Greatest common divisor is 6.",
+   "hint": "List the divisors of both numbers and find the greatest common one."
   },
   {
    "external_key": "math-v12-45",
    "prompt": "Find the GCD of numbers 24 and 36.",
-   "explanation": "24 = 2³ · 3, 36 = 2² · 3². Common factors: 2² · 3 = 12."
+   "explanation": "24 = 2³ · 3, 36 = 2² · 3². Common factors: 2² · 3 = 12.",
+   "hint": "Factor both numbers and take the common prime factors."
   },
   {
    "external_key": "math-v12-46",
    "prompt": "Find the LCM of numbers 12 and 18.",
-   "explanation": "12 = 2² · 3, 18 = 2 · 3². LCM = 2² · 3² = 36. Check: GCD · LCM = 6 · 36 = 216 = 12 · 18."
+   "explanation": "12 = 2² · 3, 18 = 2 · 3². LCM = 2² · 3² = 36. Check: GCD · LCM = 6 · 36 = 216 = 12 · 18.",
+   "hint": "Factor both numbers and take each prime to the highest power."
   },
   {
    "external_key": "math-v12-47",
    "prompt": "Find the LCM of numbers 6 and 8.",
-   "explanation": "Multiples of 8: 8, 16, 24. The number 24 is also divisible by 6. Hence, LCM = 24."
+   "explanation": "Multiples of 8: 8, 16, 24. The number 24 is also divisible by 6. Hence, LCM = 24.",
+   "hint": "Look for the smallest number divisible by both 6 and 8."
   },
   {
    "external_key": "math-v12-48",
@@ -3435,17 +3567,20 @@
      "id": "d",
      "text": "Can't compare"
     }
-   ]
+   ],
+   "hint": "On the number line the negative number with the larger absolute value is further left."
   },
   {
    "external_key": "math-v12-49",
    "prompt": "What number is 4 less than −1?",
-   "explanation": "−1 − 4 = −5."
+   "explanation": "−1 − 4 = −5.",
+   "hint": "Subtracting 4 means moving left on the number line."
   },
   {
    "external_key": "math-v12-50",
    "prompt": "Calculate: |−9|",
-   "explanation": "Absolute value is the distance to zero. |−9| = 9."
+   "explanation": "Absolute value is the distance to zero. |−9| = 9.",
+   "hint": "The absolute value is the distance from the number to zero."
   },
   {
    "external_key": "math-v12-51",
@@ -3468,27 +3603,32 @@
      "id": "d",
      "text": "Doesn't exist"
     }
-   ]
+   ],
+   "hint": "The distance from zero to zero is zero."
   },
   {
    "external_key": "math-v12-52",
    "prompt": "Calculate: −7 + 4",
-   "explanation": "Absolute values are 7 and 4. 7 > 4, keep the minus sign: −(7 − 4) = −3."
+   "explanation": "Absolute values are 7 and 4. 7 > 4, keep the minus sign: −(7 − 4) = −3.",
+   "hint": "Compare the absolute values and keep the sign of the larger one."
   },
   {
    "external_key": "math-v12-53",
    "prompt": "Calculate: −5 − (−8)",
-   "explanation": "Subtracting a negative number is adding: −5 + 8 = 3."
+   "explanation": "Subtracting a negative number is adding: −5 + 8 = 3.",
+   "hint": "Subtracting a negative number is the same as adding."
   },
   {
    "external_key": "math-v12-54",
    "prompt": "Calculate: −3 · (−4)",
-   "explanation": "Two identical signs (minus on minus) give a plus: 3 · 4 = 12."
+   "explanation": "Two identical signs (minus on minus) give a plus: 3 · 4 = 12.",
+   "hint": "A minus times a minus gives a plus."
   },
   {
    "external_key": "math-v12-55",
    "prompt": "Calculate: −36 : (−6)",
-   "explanation": "Minus by minus gives plus: 36: 6 = 6."
+   "explanation": "Minus by minus gives plus: 36: 6 = 6.",
+   "hint": "Minus divided by minus gives a plus."
   },
   {
    "external_key": "math-v12-56",
@@ -3511,27 +3651,32 @@
      "id": "d",
      "text": "9"
     }
-   ]
+   ],
+   "hint": "Move 9 to the right with the opposite sign."
   },
   {
    "external_key": "math-v12-57",
    "prompt": "For what value of x is the equality x − 3 = 8 true?",
-   "explanation": "x = 8 + 3 = 11. Check: 11 − 3 = 8."
+   "explanation": "x = 8 + 3 = 11. Check: 11 − 3 = 8.",
+   "hint": "Add 3 to both sides."
   },
   {
    "external_key": "math-v12-58",
    "prompt": "Solve the equation: 4x = 28",
-   "explanation": "Divide both sides by 4: x = 28: 4 = 7."
+   "explanation": "Divide both sides by 4: x = 28: 4 = 7.",
+   "hint": "Divide both sides by 4."
   },
   {
    "external_key": "math-v12-59",
    "prompt": "Solve the equation: x : 5 = 9",
-   "explanation": "Multiply both sides by 5: x = 9 · 5 = 45."
+   "explanation": "Multiply both sides by 5: x = 9 · 5 = 45.",
+   "hint": "Multiply both sides by 5."
   },
   {
    "external_key": "math-v12-60",
    "prompt": "Solve the equation: 3x − 5 = 7",
-   "explanation": "3x = 7 + 5 = 12, x = 12 : 3 = 4."
+   "explanation": "3x = 7 + 5 = 12, x = 12 : 3 = 4.",
+   "hint": "First move −5 to the right, then divide by 3."
   },
   {
    "external_key": "math-v12-61",
@@ -3554,17 +3699,20 @@
      "id": "d",
      "text": "5"
     }
-   ]
+   ],
+   "hint": "Substitute each option and check the equality."
   },
   {
    "external_key": "math-v12-62",
    "prompt": "A number was chosen, multiplied by 6 and the result was 54. What was the chosen number?",
-   "explanation": "Let the chosen number be x. Then 6x = 54, x = 54 : 6 = 9."
+   "explanation": "Let the chosen number be x. Then 6x = 54, x = 54 : 6 = 9.",
+   "hint": "Write the equation 6x = 54."
   },
   {
    "external_key": "math-v12-63",
    "prompt": "There were x apples in the basket. After adding 8 apples, there were 20. How many apples were there at first?",
-   "explanation": "Let's create an equation: x + 8 = 20. x = 20 − 8 = 12."
+   "explanation": "Let's create an equation: x + 8 = 20. x = 20 − 8 = 12.",
+   "hint": "Write the equation x + 8 = 20."
   },
   {
    "external_key": "math-v12-64",
@@ -3587,7 +3735,8 @@
      "id": "d",
      "text": "IV"
     }
-   ]
+   ],
+   "hint": "Both coordinates are positive: the upper right quadrant."
   },
   {
    "external_key": "math-v12-65",
@@ -3610,17 +3759,20 @@
      "id": "d",
      "text": "IV"
     }
-   ]
+   ],
+   "hint": "x is negative and y is positive: the upper left quadrant."
   },
   {
    "external_key": "math-v12-66",
    "prompt": "Point M lies 2 cells to the right of the y-axis and 3 cells below the x-axis. Write the x-coordinate of point M.",
-   "explanation": "The offset to the right of the y-axis is the positive x coordinate. So x = 2."
+   "explanation": "The offset to the right of the y-axis is the positive x coordinate. So x = 2.",
+   "hint": "Moving right from the y-axis gives a positive x."
   },
   {
    "external_key": "math-v12-67",
    "prompt": "Point K lies 5 cells to the left of the y-axis and 1 cell above the x-axis. Write the y-coordinate of point K.",
-   "explanation": "The upward offset from the x-axis is the positive y-coordinate. So y = 1."
+   "explanation": "The upward offset from the x-axis is the positive y-coordinate. So y = 1.",
+   "hint": "Moving up from the x-axis gives a positive y."
   },
   {
    "external_key": "math-v12-68",
@@ -3643,7 +3795,8 @@
      "id": "d",
      "text": "(2; 4)"
     }
-   ]
+   ],
+   "hint": "Reflection across the x-axis changes only the sign of y."
   },
   {
    "external_key": "math-v12-69",
@@ -3666,32 +3819,38 @@
      "id": "d",
      "text": "(5; −3)"
     }
-   ]
+   ],
+   "hint": "Reflection across the y-axis changes only the sign of x."
   },
   {
    "external_key": "math-v12-70",
    "prompt": "Point A(2; 3) is reflected about the origin. Write the x-coordinate of the image point.",
-   "explanation": "With symmetry about the origin, both signs change: (2; 3) → (−2; −3). x = −2."
+   "explanation": "With symmetry about the origin, both signs change: (2; 3) → (−2; −3). x = −2.",
+   "hint": "Around the origin both signs change."
   },
   {
    "external_key": "math-v12-71",
    "prompt": "Points (−1; 2) and (2; 6) are opposite vertices of a rectangle with sides parallel to the axes. Find its area.",
-   "explanation": "Width: 2 − (−1) = 3. Height: 6 − 2 = 4. Area: 3 · 4 = 12."
+   "explanation": "Width: 2 − (−1) = 3. Height: 6 − 2 = 4. Area: 3 · 4 = 12.",
+   "hint": "Find the width and height as differences of coordinates."
   },
   {
    "external_key": "math-v15-0",
    "prompt": "Evaluate: 2⁵ · 2³.",
-   "explanation": "The bases are equal, so add the exponents: 2⁵⁺³ = 2⁸ = 256."
+   "explanation": "The bases are equal, so add the exponents: 2⁵⁺³ = 2⁸ = 256.",
+   "hint": "When multiplying powers with the same base, add the exponents."
   },
   {
    "external_key": "math-v15-1",
    "prompt": "Evaluate: 3⁴ : 3².",
-   "explanation": "Subtract the exponents: 3⁴⁻² = 3² = 9."
+   "explanation": "Subtract the exponents: 3⁴⁻² = 3² = 9.",
+   "hint": "When dividing powers, subtract the exponents."
   },
   {
    "external_key": "math-v15-2",
    "prompt": "Evaluate: 5⁻².",
-   "explanation": "A negative exponent means a reciprocal: 5⁻² = 1/5² = 1/25 = 0.04."
+   "explanation": "A negative exponent means a reciprocal: 5⁻² = 1/5² = 1/25 = 0.04.",
+   "hint": "A negative exponent is 1 divided by the positive power."
   },
   {
    "external_key": "math-v15-3",
@@ -3714,17 +3873,20 @@
      "id": "d",
      "text": "128"
     }
-   ]
+   ],
+   "hint": "A power raised to a power multiplies the exponents."
   },
   {
    "external_key": "math-v15-4",
    "prompt": "Evaluate: √196.",
-   "explanation": "14² = 196, so √196 = 14."
+   "explanation": "14² = 196, so √196 = 14.",
+   "hint": "Find the number whose square is 196."
   },
   {
    "external_key": "math-v15-5",
    "prompt": "Evaluate: ∛27 + √16.",
-   "explanation": "∛27 = 3 and √16 = 4, so the sum is 3 + 4 = 7."
+   "explanation": "∛27 = 3 and √16 = 4, so the sum is 3 + 4 = 7.",
+   "hint": "Find each root separately, then add."
   },
   {
    "external_key": "math-v15-6",
@@ -3747,22 +3909,26 @@
      "id": "d",
      "text": "4"
     }
-   ]
+   ],
+   "hint": "Find the number whose square is 0.16."
   },
   {
    "external_key": "math-v15-7",
    "prompt": "Simplify: √50 = k√2. Find k.",
-   "explanation": "√50 = √(25 · 2) = 5√2, so k = 5."
+   "explanation": "√50 = √(25 · 2) = 5√2, so k = 5.",
+   "hint": "Write 50 as 25 · 2 and take the square root of 25 out."
   },
   {
    "external_key": "math-v15-8",
    "prompt": "Evaluate: √3 · √12.",
-   "explanation": "√3 · √12 = √36 = 6."
+   "explanation": "√3 · √12 = √36 = 6.",
+   "hint": "The product of roots equals the root of the product."
   },
   {
    "external_key": "math-v15-9",
    "prompt": "Evaluate: √72 : √2.",
-   "explanation": "√72 : √2 = √(72 : 2) = √36 = 6."
+   "explanation": "√72 : √2 = √(72 : 2) = √36 = 6.",
+   "hint": "The quotient of roots equals the root of the quotient."
   },
   {
    "external_key": "math-v15-10",
@@ -3785,32 +3951,38 @@
      "id": "d",
      "text": "8"
     }
-   ]
+   ],
+   "hint": "A logarithm is an exponent. What power of 2 gives the number?"
   },
   {
    "external_key": "math-v15-11",
    "prompt": "Evaluate: log₃ 27.",
-   "explanation": "3³ = 27, so log₃ 27 = 3."
+   "explanation": "3³ = 27, so log₃ 27 = 3.",
+   "hint": "What power of 3 gives 27?"
   },
   {
    "external_key": "math-v15-12",
    "prompt": "Evaluate: log₅ 1.",
-   "explanation": "Any number to the power 0 equals 1: 5⁰ = 1, so log₅ 1 = 0."
+   "explanation": "Any number to the power 0 equals 1: 5⁰ = 1, so log₅ 1 = 0.",
+   "hint": "Any non-zero number to the power 0 is 1."
   },
   {
    "external_key": "math-v15-13",
    "prompt": "Evaluate: log₂ 32.",
-   "explanation": "2⁵ = 32, so log₂ 32 = 5."
+   "explanation": "2⁵ = 32, so log₂ 32 = 5.",
+   "hint": "What power of 2 gives 32?"
   },
   {
    "external_key": "math-v15-14",
    "prompt": "Evaluate: log₄ 16 + log₃ 9.",
-   "explanation": "log₄ 16 = 2 because 4² = 16, log₃ 9 = 2 because 3² = 9, the sum is 2 + 2 = 4."
+   "explanation": "log₄ 16 = 2 because 4² = 16, log₃ 9 = 2 because 3² = 9, the sum is 2 + 2 = 4.",
+   "hint": "Evaluate each logarithm separately and add."
   },
   {
    "external_key": "math-v15-15",
    "prompt": "Evaluate: lg 1000, where lg means the base-10 logarithm.",
-   "explanation": "10³ = 1000, so lg 1000 = 3."
+   "explanation": "10³ = 1000, so lg 1000 = 3.",
+   "hint": "lg is the base-10 logarithm. What power of 10 gives the number?"
   },
   {
    "external_key": "math-v15-16",
@@ -3833,37 +4005,44 @@
      "id": "d",
      "text": "log₅ 8"
     }
-   ]
+   ],
+   "hint": "The sum of logarithms with the same base is the logarithm of the product."
   },
   {
    "external_key": "math-v15-17",
    "prompt": "Evaluate: log₆ 18 − log₆ 3.",
-   "explanation": "The difference of logarithms is the logarithm of the quotient: log₆ (18 : 3) = log₆ 6 = 1."
+   "explanation": "The difference of logarithms is the logarithm of the quotient: log₆ (18 : 3) = log₆ 6 = 1.",
+   "hint": "The difference of logarithms is the logarithm of the quotient."
   },
   {
    "external_key": "math-v15-18",
    "prompt": "Evaluate: 2 to the power log₂ 7.",
-   "explanation": "By the definition of a logarithm, 2 to the power log₂ 7 equals 7."
+   "explanation": "By the definition of a logarithm, 2 to the power log₂ 7 equals 7.",
+   "hint": "By definition, a to the power logₐ b equals b."
   },
   {
    "external_key": "math-v15-19",
    "prompt": "Evaluate: log₂ 24 − log₂ 6.",
-   "explanation": "log₂ (24 : 6) = log₂ 4 = 2 because 2² = 4."
+   "explanation": "log₂ (24 : 6) = log₂ 4 = 2 because 2² = 4.",
+   "hint": "The difference of logarithms is the logarithm of the quotient."
   },
   {
    "external_key": "math-v15-20",
    "prompt": "What is sin 30°?",
-   "explanation": "From the value table sin 30° = 1/2 = 0.5."
+   "explanation": "From the value table sin 30° = 1/2 = 0.5.",
+   "hint": "This is a standard value. Recall the right triangle with a 30° angle."
   },
   {
    "external_key": "math-v15-21",
    "prompt": "What is cos 60°?",
-   "explanation": "From the value table cos 60° = 1/2 = 0.5."
+   "explanation": "From the value table cos 60° = 1/2 = 0.5.",
+   "hint": "This is a standard value. cos 60° equals sin 30°."
   },
   {
    "external_key": "math-v15-22",
    "prompt": "What is sin 90°?",
-   "explanation": "At 90° the opposite side equals the hypotenuse, so sin 90° = 1."
+   "explanation": "At 90° the opposite side equals the hypotenuse, so sin 90° = 1.",
+   "hint": "At 90° the opposite side equals the hypotenuse."
   },
   {
    "external_key": "math-v15-23",
@@ -3886,22 +4065,26 @@
      "id": "d",
      "text": "0.5"
     }
-   ]
+   ],
+   "hint": "At 0° the adjacent side equals the hypotenuse."
   },
   {
    "external_key": "math-v15-24",
    "prompt": "What is tg 45°?",
-   "explanation": "tg 45° = sin 45° / cos 45° = 1 because the legs are equal."
+   "explanation": "tg 45° = sin 45° / cos 45° = 1 because the legs are equal.",
+   "hint": "tg is sine over cosine; at 45° the legs are equal."
   },
   {
    "external_key": "math-v15-25",
    "prompt": "Find cos α if sin α = 0.6 and α is an acute angle.",
-   "explanation": "By the basic identity cos²α = 1 − sin²α = 1 − 0.36 = 0.64. The cosine of an acute angle is positive: cos α = 0.8."
+   "explanation": "By the basic identity cos²α = 1 − sin²α = 1 − 0.36 = 0.64. The cosine of an acute angle is positive: cos α = 0.8.",
+   "hint": "Use the identity cos²α = 1 − sin²α."
   },
   {
    "external_key": "math-v15-26",
    "prompt": "Evaluate: sin²30° + cos²30°.",
-   "explanation": "By the basic trigonometric identity, the sum of the squares of sine and cosine of the same angle is 1."
+   "explanation": "By the basic trigonometric identity, the sum of the squares of sine and cosine of the same angle is 1.",
+   "hint": "This is the basic trigonometric identity."
   },
   {
    "external_key": "math-v15-27",
@@ -3924,32 +4107,38 @@
      "id": "d",
      "text": "depends on x"
     }
-   ]
+   ],
+   "hint": "The basic trigonometric identity holds for every angle."
   },
   {
    "external_key": "math-v15-28",
    "prompt": "Solve cos x = 0.5 on [0°; 90°]. Find x in degrees.",
-   "explanation": "cos 60° = 0.5 and 60° lies in [0°; 90°], so x = 60°."
+   "explanation": "cos 60° = 0.5 and 60° lies in [0°; 90°], so x = 60°.",
+   "hint": "Find the angle from 0° to 90° whose cosine is 0.5."
   },
   {
    "external_key": "math-v15-29",
    "prompt": "Solve sin x = 1 on [0°; 180°]. Find x in degrees.",
-   "explanation": "sin 90° = 1 and 90° lies in [0°; 180°], so x = 90°."
+   "explanation": "sin 90° = 1 and 90° lies in [0°; 180°], so x = 90°.",
+   "hint": "Recall at which angle the sine reaches its maximum."
   },
   {
    "external_key": "math-v15-30",
    "prompt": "f(x) = x³. Find f′(2).",
-   "explanation": "f′(x) = 3x², so f′(2) = 3 · 2² = 12."
+   "explanation": "f′(x) = 3x², so f′(2) = 3 · 2² = 12.",
+   "hint": "The derivative of x³ is 3x². Substitute x = 2."
   },
   {
    "external_key": "math-v15-31",
    "prompt": "f(x) = 5x⁴. Find f′(1).",
-   "explanation": "f′(x) = 5 · 4x³ = 20x³, so f′(1) = 20."
+   "explanation": "f′(x) = 5 · 4x³ = 20x³, so f′(1) = 20.",
+   "hint": "The derivative of 5x⁴ is 20x³. Substitute x = 1."
   },
   {
    "external_key": "math-v15-32",
    "prompt": "f(x) = 7. Find f′(3).",
-   "explanation": "The derivative of a constant is zero, so f′(3) = 0."
+   "explanation": "The derivative of a constant is zero, so f′(3) = 0.",
+   "hint": "The derivative of a constant is zero."
   },
   {
    "external_key": "math-v15-33",
@@ -3972,52 +4161,62 @@
      "id": "d",
      "text": "x"
     }
-   ]
+   ],
+   "hint": "A constant does not change, so its rate of change is zero."
   },
   {
    "external_key": "math-v15-34",
    "prompt": "f(x) = x² + 3x. Find f′(2).",
-   "explanation": "f′(x) = 2x + 3, so f′(2) = 4 + 3 = 7."
+   "explanation": "f′(x) = 2x + 3, so f′(2) = 4 + 3 = 7.",
+   "hint": "Differentiate term by term: 2x + 3. Substitute x = 2."
   },
   {
    "external_key": "math-v15-35",
    "prompt": "f(x) = x⁵ − 2x². Find f′(1).",
-   "explanation": "f′(x) = 5x⁴ − 4x, so f′(1) = 5 − 4 = 1."
+   "explanation": "f′(x) = 5x⁴ − 4x, so f′(1) = 5 − 4 = 1.",
+   "hint": "The derivative of x⁵ is 5x⁴; of 2x² it is 4x."
   },
   {
    "external_key": "math-v15-36",
    "prompt": "f(x) = 2x³ − 3x². Find f′(1).",
-   "explanation": "f′(x) = 6x² − 6x, so f′(1) = 6 − 6 = 0."
+   "explanation": "f′(x) = 6x² − 6x, so f′(1) = 6 − 6 = 0.",
+   "hint": "The derivative is 6x² − 6x. Substitute x = 1."
   },
   {
    "external_key": "math-v15-37",
    "prompt": "f(x) = x². Find the slope of the tangent at x = 3.",
-   "explanation": "The tangent slope equals the derivative at the point: f′(x) = 2x, f′(3) = 6."
+   "explanation": "The tangent slope equals the derivative at the point: f′(x) = 2x, f′(3) = 6.",
+   "hint": "The slope of the tangent equals the derivative at the point."
   },
   {
    "external_key": "math-v15-38",
    "prompt": "f(x) = x² − 4x. Find x such that f′(x) = 0.",
-   "explanation": "f′(x) = 2x − 4. Solving 2x − 4 = 0 gives x = 2."
+   "explanation": "f′(x) = 2x − 4. Solving 2x − 4 = 0 gives x = 2.",
+   "hint": "Find the derivative and set it equal to zero."
   },
   {
    "external_key": "math-v15-39",
    "prompt": "f(x) = x³ − 3x. Find f′(2).",
-   "explanation": "f′(x) = 3x² − 3, so f′(2) = 12 − 3 = 9."
+   "explanation": "f′(x) = 3x² − 3, so f′(2) = 12 − 3 = 9.",
+   "hint": "The derivative of x³ − 3x is 3x² − 3. Substitute x = 2."
   },
   {
    "external_key": "math-v15-40",
    "prompt": "Solve 2ˣ = 8.",
-   "explanation": "8 = 2³, so 2ˣ = 2³ and x = 3."
+   "explanation": "8 = 2³, so 2ˣ = 2³ and x = 3.",
+   "hint": "Write the right side as a power of 2."
   },
   {
    "external_key": "math-v15-41",
    "prompt": "Solve 3ˣ = 1/9.",
-   "explanation": "1/9 = 3⁻², so x = -2."
+   "explanation": "1/9 = 3⁻², so x = -2.",
+   "hint": "Write 1/9 as a power of 3 with a negative exponent."
   },
   {
    "external_key": "math-v15-42",
    "prompt": "Solve 5ˣ = 1.",
-   "explanation": "5⁰ = 1, so x = 0."
+   "explanation": "5⁰ = 1, so x = 0.",
+   "hint": "Any non-zero number to the power 0 is 1."
   },
   {
    "external_key": "math-v15-43",
@@ -4040,22 +4239,26 @@
      "id": "d",
      "text": "6"
     }
-   ]
+   ],
+   "hint": "Write 16 as a power of 2."
   },
   {
    "external_key": "math-v15-44",
    "prompt": "Solve 2 to the power x + 1 = 32.",
-   "explanation": "32 = 2⁵, so x + 1 = 5 and x = 4."
+   "explanation": "32 = 2⁵, so x + 1 = 5 and x = 4.",
+   "hint": "Write 32 as a power of 2 and equate the exponents."
   },
   {
    "external_key": "math-v15-45",
    "prompt": "Solve log₂ x = 4.",
-   "explanation": "By the definition of a logarithm x = 2⁴ = 16."
+   "explanation": "By the definition of a logarithm x = 2⁴ = 16.",
+   "hint": "By definition, x is the base raised to the right side."
   },
   {
    "external_key": "math-v15-46",
    "prompt": "Solve lg x = 2.",
-   "explanation": "lg is the base-10 logarithm, so x = 10² = 100."
+   "explanation": "lg is the base-10 logarithm, so x = 10² = 100.",
+   "hint": "lg is base 10, so x is 10 to the power 2."
   },
   {
    "external_key": "math-v15-47",
@@ -4078,22 +4281,26 @@
      "id": "d",
      "text": "5"
     }
-   ]
+   ],
+   "hint": "By definition, x is 2 to the power 5."
   },
   {
    "external_key": "math-v15-48",
    "prompt": "Solve 2ˣ > 8. Find the smallest integer x.",
-   "explanation": "8 = 2³ and the base 2 is greater than 1, so x > 3. The smallest integer is x = 4."
+   "explanation": "8 = 2³ and the base 2 is greater than 1, so x > 3. The smallest integer is x = 4.",
+   "hint": "Write 8 as a power of 2. The base 2 is greater than 1, so the sign stays."
   },
   {
    "external_key": "math-v15-49",
    "prompt": "Solve 2ˣ < 16. Find the largest integer x.",
-   "explanation": "16 = 2⁴, so x < 4. The largest integer is x = 3."
+   "explanation": "16 = 2⁴, so x < 4. The largest integer is x = 3.",
+   "hint": "Write 16 as a power of 2 and solve x < exponent."
   },
   {
    "external_key": "math-v15-50",
    "prompt": "For f(x) = 2x find the antiderivative F with F(0) = 0. What is F(3)?",
-   "explanation": "An antiderivative of f(x) = 2x is F(x) = x². Then F(3) = 3² = 9."
+   "explanation": "An antiderivative of f(x) = 2x is F(x) = x². Then F(3) = 3² = 9.",
+   "hint": "An antiderivative of 2x is x². Substitute x = 3."
   },
   {
    "external_key": "math-v15-51",
@@ -4116,27 +4323,32 @@
      "id": "d",
      "text": "3x²"
     }
-   ]
+   ],
+   "hint": "Check which function has derivative x²."
   },
   {
    "external_key": "math-v15-52",
    "prompt": "For f(x) = 3x² the antiderivative is x³ + C. Find its value at x = 2 if C = 0.",
-   "explanation": "For C = 0 the antiderivative is x³. At x = 2 we get 2³ = 8."
+   "explanation": "For C = 0 the antiderivative is x³. At x = 2 we get 2³ = 8.",
+   "hint": "With C = 0, substitute x = 2 into x³."
   },
   {
    "external_key": "math-v15-53",
    "prompt": "Evaluate: the integral of 2x from 0 to 2.",
-   "explanation": "An antiderivative is x². By the Newton–Leibniz formula: F(2) − F(0) = 4 − 0 = 4."
+   "explanation": "An antiderivative is x². By the Newton–Leibniz formula: F(2) − F(0) = 4 − 0 = 4.",
+   "hint": "An antiderivative of 2x is x². Compute F(2) − F(0)."
   },
   {
    "external_key": "math-v15-54",
    "prompt": "Evaluate: the integral of 3x² from 0 to 1.",
-   "explanation": "An antiderivative is x³: F(1) − F(0) = 1 − 0 = 1."
+   "explanation": "An antiderivative is x³: F(1) − F(0) = 1 − 0 = 1.",
+   "hint": "An antiderivative of 3x² is x³. Compute F(1) − F(0)."
   },
   {
    "external_key": "math-v15-55",
    "prompt": "Evaluate: the integral of 2x from 1 to 2.",
-   "explanation": "An antiderivative is x²: F(2) − F(1) = 4 − 1 = 3."
+   "explanation": "An antiderivative is x²: F(2) − F(1) = 4 − 1 = 3.",
+   "hint": "An antiderivative of 2x is x². Compute F(2) − F(1)."
   },
   {
    "external_key": "math-v15-56",
@@ -4159,32 +4371,38 @@
      "id": "d",
      "text": "0.5"
     }
-   ]
+   ],
+   "hint": "An antiderivative of 1 is x. Compute F(1) − F(0)."
   },
   {
    "external_key": "math-v15-57",
    "prompt": "Find the area under y = x on [0; 2].",
-   "explanation": "The area equals the integral of x from 0 to 2. An antiderivative is x²/2, so F(2) − F(0) = 2 − 0 = 2."
+   "explanation": "The area equals the integral of x from 0 to 2. An antiderivative is x²/2, so F(2) − F(0) = 2 − 0 = 2.",
+   "hint": "The area is the integral of x from 0 to 2. An antiderivative is x²/2."
   },
   {
    "external_key": "math-v15-58",
    "prompt": "Find the area under y = 2x on [0; 3].",
-   "explanation": "The area equals the integral of 2x from 0 to 3. An antiderivative is x², so F(3) − F(0) = 9 − 0 = 9."
+   "explanation": "The area equals the integral of 2x from 0 to 3. An antiderivative is x², so F(3) − F(0) = 9 − 0 = 9.",
+   "hint": "The area is the integral of 2x from 0 to 3. An antiderivative is x²."
   },
   {
    "external_key": "math-v15-59",
    "prompt": "Find the area under y = x² on [0; 3].",
-   "explanation": "The area equals the integral of x² from 0 to 3. An antiderivative is x³/3, so F(3) − F(0) = 27/3 = 9."
+   "explanation": "The area equals the integral of x² from 0 to 3. An antiderivative is x³/3, so F(3) − F(0) = 27/3 = 9.",
+   "hint": "The area is the integral of x² from 0 to 3. An antiderivative is x³/3."
   },
   {
    "external_key": "math-v15-60",
    "prompt": "A box has 5 red and 3 blue balls. What is the probability of drawing a red ball?",
-   "explanation": "There are 8 balls in total and 5 are red, so P = 5/8 = 0.625."
+   "explanation": "There are 8 balls in total and 5 are red, so P = 5/8 = 0.625.",
+   "hint": "Probability is favourable outcomes divided by all outcomes."
   },
   {
    "external_key": "math-v15-61",
    "prompt": "What is the probability of rolling an even number on a die?",
-   "explanation": "Even numbers on a die are 2, 4, 6 — three out of six. P = 3/6 = 0.5."
+   "explanation": "Even numbers on a die are 2, 4, 6 — three out of six. P = 3/6 = 0.5.",
+   "hint": "How many even numbers are on a die?"
   },
   {
    "external_key": "math-v15-62",
@@ -4207,22 +4425,26 @@
      "id": "d",
      "text": "1"
     }
-   ]
+   ],
+   "hint": "Probability always lies between 0 and 1 inclusive."
   },
   {
    "external_key": "math-v15-63",
    "prompt": "A lottery has 100 tickets and 4 are winning. What is the probability of buying a winning ticket?",
-   "explanation": "There are 4 favourable outcomes out of 100, so P = 4/100 = 0.04."
+   "explanation": "There are 4 favourable outcomes out of 100, so P = 4/100 = 0.04.",
+   "hint": "Divide winning tickets by all tickets."
   },
   {
    "external_key": "math-v15-64",
    "prompt": "A coin is tossed twice. What is the probability of heads both times?",
-   "explanation": "The tosses are independent: P = 0.5 · 0.5 = 0.25."
+   "explanation": "The tosses are independent: P = 0.5 · 0.5 = 0.25.",
+   "hint": "The tosses are independent, so multiply the probabilities."
   },
   {
    "external_key": "math-v15-65",
    "prompt": "The probability of hitting a target is 0.8. Find the probability of two independent hits in a row.",
-   "explanation": "The events are independent, so P = 0.8 · 0.8 = 0.64."
+   "explanation": "The events are independent, so P = 0.8 · 0.8 = 0.64.",
+   "hint": "For independent events, multiply the probabilities."
   },
   {
    "external_key": "math-v15-66",
@@ -4245,22 +4467,26 @@
      "id": "d",
      "text": "0.35"
     }
-   ]
+   ],
+   "hint": "For independent events, multiply the probabilities."
   },
   {
    "external_key": "math-v15-67",
    "prompt": "Find the arithmetic mean of 2, 4, 6, 8.",
-   "explanation": "The sum is 20 and there are 4 numbers, so the mean is 20 / 4 = 5."
+   "explanation": "The sum is 20 and there are 4 numbers, so the mean is 20 / 4 = 5.",
+   "hint": "Add the numbers and divide by their count."
   },
   {
    "external_key": "math-v15-68",
    "prompt": "Find the median of the data set: 3, 1, 7, 5, 9.",
-   "explanation": "Sort the set: 1, 3, 5, 7, 9. The middle number is 5."
+   "explanation": "Sort the set: 1, 3, 5, 7, 9. The middle number is 5.",
+   "hint": "First sort the numbers and take the middle one."
   },
   {
    "external_key": "math-v15-69",
    "prompt": "Find the mode of the data set: 2, 3, 3, 5, 7, 3, 8.",
-   "explanation": "The number 3 appears most often — three times."
+   "explanation": "The number 3 appears most often — three times.",
+   "hint": "The mode is the number that appears most often."
   }
  ]
 }

@@ -14,7 +14,7 @@ ENV PYTHONDONTWRITEBYTECODE=1 \
     ASTRA_DATABASE_URL=sqlite:////data/astra.db \
     ASTRA_AUTO_CREATE=0 \
     ASTRA_SEED_ON_START=1 \
-    ASTRA_SEED_DEMO=1
+    ASTRA_SEED_DEMO=0
 COPY backend/requirements.txt backend/requirements.txt
 RUN pip install --no-cache-dir -r backend/requirements.txt
 COPY backend/ backend/
