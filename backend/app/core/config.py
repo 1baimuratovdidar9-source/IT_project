@@ -34,6 +34,15 @@ class Settings:
     tutor_rate_limit: int
     tutor_rate_window_seconds: int
     trusted_proxy_hops: int
+    smtp_host: str
+    smtp_port: int
+    smtp_user: str
+    smtp_password: str
+    email_from: str
+    app_url: str
+    email_rate_limit: int
+    email_rate_window_seconds: int
+    email_cooldown_seconds: int
 
     @property
     def is_sqlite(self) -> bool:
@@ -43,6 +52,11 @@ class Settings:
     def tutor_enabled(self) -> bool:
         """The AI tutor is on only when the LLM service is fully configured."""
         return bool(self.llm_base_url.strip() and self.llm_api_key.strip() and self.llm_model.strip())
+
+    @property
+    def email_enabled(self) -> bool:
+        """Email sending is on only when the SMTP host and sender address are set."""
+        return bool(self.smtp_host.strip() and self.email_from.strip())
 
 
 def load_settings() -> Settings:
@@ -65,6 +79,15 @@ def load_settings() -> Settings:
         tutor_rate_limit=int(os.getenv("ASTRA_TUTOR_RATE_LIMIT", "20")),
         tutor_rate_window_seconds=int(os.getenv("ASTRA_TUTOR_RATE_WINDOW_SECONDS", "60")),
         trusted_proxy_hops=max(0, int(os.getenv("ASTRA_TRUSTED_PROXY_HOPS", "0"))),
+        smtp_host=os.getenv("ASTRA_SMTP_HOST", "").strip(),
+        smtp_port=int(os.getenv("ASTRA_SMTP_PORT", "587")),
+        smtp_user=os.getenv("ASTRA_SMTP_USER", "").strip(),
+        smtp_password=os.getenv("ASTRA_SMTP_PASSWORD", ""),
+        email_from=os.getenv("ASTRA_EMAIL_FROM", "").strip(),
+        app_url=os.getenv("ASTRA_APP_URL", "http://localhost:3001").strip(),
+        email_rate_limit=int(os.getenv("ASTRA_EMAIL_RATE_LIMIT", "5")),
+        email_rate_window_seconds=int(os.getenv("ASTRA_EMAIL_RATE_WINDOW_SECONDS", "3600")),
+        email_cooldown_seconds=int(os.getenv("ASTRA_EMAIL_COOLDOWN_SECONDS", "60")),
     )
 
 

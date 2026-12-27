@@ -23,6 +23,10 @@ export default function SettingsPage() {
   const [passwordError, setPasswordError] = useState('')
   const [passwordBusy, setPasswordBusy] = useState(false)
 
+  const [verifyNote, setVerifyNote] = useState('')
+  const [verifyError, setVerifyError] = useState('')
+  const [verifyBusy, setVerifyBusy] = useState(false)
+
   const [dataError, setDataError] = useState('')
   const [deletePassword, setDeletePassword] = useState('')
   const [deleteError, setDeleteError] = useState('')
@@ -113,6 +117,20 @@ export default function SettingsPage() {
     }
   }
 
+  const sendVerify = async () => {
+    setVerifyError('')
+    setVerifyNote('')
+    setVerifyBusy(true)
+    try {
+      await api('/auth/verify-email/request', { method: 'POST' })
+      setVerifyNote(t('setVerifySent'))
+    } catch (err) {
+      setVerifyError(apiErrorText(err, t as never))
+    } finally {
+      setVerifyBusy(false)
+    }
+  }
+
   const changeUiLanguage = async (code: Lang) => {
     setLang(code)
     await patchPreferences({ ui_language: code, content_language: code })
@@ -196,6 +214,23 @@ export default function SettingsPage() {
                 <span>{t('setEmail')}</span>
                 <input className="input" value={user.email} disabled />
               </label>
+              {user.email_verified ? (
+                <div className="text-[12.5px] text-muted">{t('setEmailVerified')}</div>
+              ) : (
+                <div className="rounded-xl border border-border bg-panel-2 p-3 text-[13px]">
+                  <div className="font-semibold">{t('setEmailNotVerified')}</div>
+                  <div className="mt-1 text-muted">{t('setEmailNotVerifiedSub')}</div>
+                  {verifyNote && (
+                    <div role="status" className="mt-2 text-accent-text">
+                      {verifyNote}
+                    </div>
+                  )}
+                  {verifyError && <div className="mt-2 text-red">{verifyError}</div>}
+                  <button type="button" className="btn btn-soft btn-sm mt-2" onClick={() => void sendVerify()} disabled={verifyBusy}>
+                    {verifyBusy ? '…' : t('setVerifySend')}
+                  </button>
+                </div>
+              )}
               {profileError && <ErrorBox>{profileError}</ErrorBox>}
               <div>
                 <button type="submit" className="btn btn-primary" disabled={profileBusy}>

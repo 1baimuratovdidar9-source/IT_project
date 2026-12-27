@@ -551,6 +551,11 @@ export function apiErrorText(err: unknown, t: (key: never, params?: Record<strin
   if (code === 'email_taken') return t('err_email_taken' as never)
   if (code === 'invalid_email') return t('err_invalid_email' as never)
   if (code === 'wrong_password') return t('err_wrong_password' as never)
+  if (code === 'reset_token_invalid') return t('err_reset_token_invalid' as never)
+  if (code === 'verify_token_invalid') return t('err_verify_token_invalid' as never)
+  if (code === 'email_not_configured') return t('err_email_not_configured' as never)
+  if (code === 'email_failed') return t('err_email_failed' as never)
+  if (code === 'rate_limited') return t('err_rate_limited' as never)
   if (code === 'invalid_answer_format') return t('err_invalid_answer_format' as never)
   if (code.startsWith('invalid_question')) {
     const reason = code.replace(/^invalid_question:\s*/, '')

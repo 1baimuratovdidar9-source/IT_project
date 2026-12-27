@@ -12,6 +12,7 @@ export interface User {
   content_language: Lang
   theme: Theme
   consent_aggregate: boolean
+  email_verified: boolean
   created_at: string
 }
 

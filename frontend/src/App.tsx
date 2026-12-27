@@ -12,6 +12,7 @@ import KnowledgePage from './pages/KnowledgePage'
 import PlannerPage from './pages/PlannerPage'
 import AnalyticsPage from './pages/AnalyticsPage'
 import SettingsPage from './pages/SettingsPage'
+import { ForgotPasswordPage, ResetPasswordPage, VerifyEmailPage } from './pages/PasswordPages'
 
 const GraphPage = lazy(() => import('./pages/GraphPage'))
 import type { MessageKey } from './i18n/ru'
@@ -140,6 +141,9 @@ function AppRoutes() {
   return (
     <Routes>
       <Route path="/auth" element={<AuthRoute />} />
+      <Route path="/forgot-password" element={<ForgotPasswordPage />} />
+      <Route path="/reset-password" element={<ResetPasswordPage />} />
+      <Route path="/verify-email" element={<VerifyEmailPage />} />
       <Route element={<Protected />}>
         <Route path="/" element={<DashboardPage />} />
         <Route path="/learn" element={<LearnPage />} />

@@ -1,5 +1,5 @@
 import { useState, type FormEvent } from 'react'
-import { useNavigate } from 'react-router-dom'
+import { Link, useNavigate } from 'react-router-dom'
 import { useAuth } from '../auth'
 import { useI18n } from '../i18n'
 import { BrandMark, ErrorBox, Icon, LangMenu, apiErrorText } from '../ui'
@@ -171,6 +171,14 @@ export default function AuthPage() {
                 autoComplete={mode === 'register' ? 'new-password' : 'current-password'}
               />
             </label>
+
+            {mode === 'login' && (
+              <div className="-mt-1 text-right">
+                <Link to="/forgot-password" className="text-[13px] font-medium text-accent-text hover:underline">
+                  {t('authForgotLink')}
+                </Link>
+              </div>
+            )}
 
             {error && <ErrorBox>{error}</ErrorBox>}
 
