@@ -1,6 +1,6 @@
 import { lazy, Suspense } from 'react'
 import { BrowserRouter, Navigate, NavLink, Outlet, Route, Routes } from 'react-router-dom'
-import { AuthProvider, useAuth } from './auth'
+import { AuthProvider, JUST_REGISTERED_KEY, useAuth } from './auth'
 import { I18nProvider, useI18n } from './i18n'
 import { BrandMark, Icon } from './ui'
 import AuthPage from './pages/AuthPage'
@@ -12,6 +12,7 @@ import KnowledgePage from './pages/KnowledgePage'
 import PlannerPage from './pages/PlannerPage'
 import AnalyticsPage from './pages/AnalyticsPage'
 import SettingsPage from './pages/SettingsPage'
+import PlacementPage from './pages/PlacementPage'
 import { ForgotPasswordPage, ResetPasswordPage, VerifyEmailPage } from './pages/PasswordPages'
 
 const GraphPage = lazy(() => import('./pages/GraphPage'))
@@ -134,7 +135,16 @@ function Protected() {
 function AuthRoute() {
   const { user, loading } = useAuth()
   if (loading) return <FullLoader />
-  if (user) return <Navigate to="/" replace />
+  if (user) {
+    let to = '/'
+    try {
+      // The placement page clears this flag when it opens.
+      if (sessionStorage.getItem(JUST_REGISTERED_KEY)) to = '/placement'
+    } catch {
+      /* ignore */
+    }
+    return <Navigate to={to} replace />
+  }
   return <AuthPage />
 }
 
@@ -157,6 +167,7 @@ function AppRoutes() {
         <Route path="/" element={<DashboardPage />} />
         <Route path="/learn" element={<LearnPage />} />
         <Route path="/session" element={<SessionPage />} />
+        <Route path="/placement" element={<PlacementPage />} />
         <Route path="/library" element={<LibraryPage />} />
         <Route path="/knowledge" element={<KnowledgePage />} />
         <Route

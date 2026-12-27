@@ -6,6 +6,7 @@ import {
   ErrorBox,
   Icon,
   Loader,
+  ModalPortal,
   PageHead,
   Skeleton,
   STATUS_COLORS,
@@ -64,6 +65,7 @@ function NodeModal({
   }
 
   return (
+    <ModalPortal>
     <div className="modal-backdrop" role="presentation" onClick={onClose}>
       <div className="modal" role="dialog" aria-modal="true" aria-label={state.title} onClick={(e) => e.stopPropagation()}>
         <div className="modal-title">{state.title}</div>
@@ -91,6 +93,7 @@ function NodeModal({
         </form>
       </div>
     </div>
+    </ModalPortal>
   )
 }
 

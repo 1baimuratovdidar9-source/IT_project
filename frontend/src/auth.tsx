@@ -6,6 +6,9 @@ import type { Theme, User } from './types'
 
 const THEME_KEY = 'astra_mvp_theme'
 
+/** Set by the sign-up form, so a new learner goes to the placement check. */
+export const JUST_REGISTERED_KEY = 'astra_just_registered_v1'
+
 interface AuthValue {
   user: User | null
   loading: boolean

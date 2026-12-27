@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useState } from 'react'
 import { useI18n } from '../i18n'
-import { Icon, apiErrorText } from '../ui'
+import { Icon, ModalPortal, apiErrorText } from '../ui'
 import { deleteGraph, getGraph, listGraphs, setGraphShare, type GraphDetail, type GraphSummary } from './api'
 import { loadShareLinks, saveShareLinks } from './storage'
 
@@ -115,7 +115,8 @@ export default function GraphLibraryModal({ onClose, onOpen }: Props) {
   }
 
   return (
-    <div className="modal-backdrop" role="presentation" onClick={onClose}>
+    <ModalPortal>
+      <div className="modal-backdrop" role="presentation" onClick={onClose}>
       <div
         className="modal max-w-2xl"
         role="dialog"
@@ -180,28 +181,21 @@ export default function GraphLibraryModal({ onClose, onOpen }: Props) {
               const isOpening = busy === `open:${entry.id}`
               return (
                 <article key={entry.id} className="flex flex-col gap-3 rounded-xl border border-border bg-panel-2 p-3.5">
-                  <div className="flex flex-wrap items-start justify-between gap-3">
+                  <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
                     <div className="min-w-0 flex-1">
                       <div className="truncate text-[14px] font-semibold text-text">{entry.name}</div>
-                      <div className="mt-1 flex flex-wrap items-center gap-x-1.5 gap-y-0.5 text-[11.5px] text-muted">
-                        <span>{entry.mode === 'geometry' ? t('graphModeGeometry') : t('graphModeGraph')}</span>
-                        <span>·</span>
-                        <span>
-                          {new Date(entry.updated_at).toLocaleString(locale, {
-                            day: 'numeric',
-                            month: 'short',
-                            hour: '2-digit',
-                            minute: '2-digit',
-                          })}
-                        </span>
+                      <div className="mt-1 text-[11.5px] text-muted">
+                        {`${entry.mode === 'geometry' ? t('graphModeGeometry') : t('graphModeGraph')} · ${new Date(
+                          entry.updated_at,
+                        ).toLocaleString(locale, { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' })}`}
                       </div>
                       {(entry.topic_title || entry.skill_title) && (
                         <div className="mt-1 text-[11.5px] text-muted">
-                          {t('graphSavedAssoc')}: {[entry.topic_title, entry.skill_title].filter(Boolean).join(' · ')}
+                          {`${t('graphSavedAssoc')}: ${[entry.topic_title, entry.skill_title].filter(Boolean).join(' · ')}`}
                         </div>
                       )}
                     </div>
-                    <div className="flex shrink-0 items-center gap-1.5">
+                    <div className="flex flex-wrap items-center gap-1.5 sm:shrink-0">
                       <button
                         type="button"
                         className="btn btn-primary btn-sm"
@@ -279,6 +273,7 @@ export default function GraphLibraryModal({ onClose, onOpen }: Props) {
           </button>
         </div>
       </div>
-    </div>
+      </div>
+    </ModalPortal>
   )
 }

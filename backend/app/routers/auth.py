@@ -79,6 +79,8 @@ def user_view(user: User) -> dict:
         "consent_aggregate": user.consent_aggregate,
         "email_verified": user.email_verified_at is not None,
         "email_verified_at": iso(user.email_verified_at) if user.email_verified_at is not None else None,
+        "placement_done": user.placement_done_at is not None,
+        "placement_done_at": iso(user.placement_done_at) if user.placement_done_at is not None else None,
         "created_at": iso(user.created_at),
     }
 

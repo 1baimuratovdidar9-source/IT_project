@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from 'react'
+import { createPortal } from 'react-dom'
 import { Link } from 'react-router-dom'
 import { LANGS, useI18n } from './i18n'
 import type { ActionCode, Lang, Status } from './types'
@@ -388,6 +389,11 @@ export function PageHead({
       {children && <div className="page-head-actions">{children}</div>}
     </header>
   )
+}
+
+/** Renders a dialog at the top of the page, so the mobile bottom bar stays under it. */
+export function ModalPortal({ children }: { children: ReactNode }) {
+  return createPortal(children, document.body)
 }
 
 export function Loader({ label }: { label?: string }) {

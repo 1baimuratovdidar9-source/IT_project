@@ -78,7 +78,7 @@ curl -s http://localhost:8000/api/health
 
 - Код: верни предыдущий образ или коммит и перезапусти сервис.
 - Миграции в 1.5–1.7 только добавляют таблицы и столбцы (`library_files`, `questions.hint`,
-  `email_tokens`, `users.email_verified_at`, `graphs`).
+  `email_tokens`, `users.email_verified_at`, `graphs`, `users.placement_done_at`).
   Старый код их не трогает, поэтому откат кода без `alembic downgrade` безопасен.
 - `alembic downgrade` удаляет данные столбцов и таблиц. Делай его только по копии.
 - Если данные повреждены, восстанови копию во временную базу, проверь и только потом меняй основную.

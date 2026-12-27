@@ -13,6 +13,8 @@ export interface User {
   theme: Theme
   consent_aggregate: boolean
   email_verified: boolean
+  placement_done?: boolean
+  placement_done_at?: string | null
   created_at: string
 }
 

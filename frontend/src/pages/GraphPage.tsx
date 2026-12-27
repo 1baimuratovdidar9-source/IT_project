@@ -3,7 +3,7 @@ import { useNavigate, useSearchParams } from 'react-router-dom'
 import katex from 'katex'
 import { useAuth } from '../auth'
 import { useI18n } from '../i18n'
-import { Icon, PageHead, apiErrorText } from '../ui'
+import { Icon, ModalPortal, PageHead, apiErrorText } from '../ui'
 import GraphCanvas, { type PlotExpression } from '../graph/GraphCanvas'
 import GeometryCanvas from '../graph/GeometryCanvas'
 import { analyzeExpression, fmtNum, parseExpression } from '../graph/engine'
@@ -227,6 +227,20 @@ export default function GraphPage() {
 
   /* ------------------------------------------------------------- expressions */
   const addExpression = (input = '') => {
+    // A non-empty input fills the first empty row instead of adding a new row next to it.
+    const empty = input.trim() !== '' ? state.expressions.find((item) => item.input.trim() === '') : undefined
+    if (empty) {
+      setState((prev) => ({
+        ...prev,
+        expressions: prev.expressions.map((item) =>
+          item.id === empty.id
+            ? { ...item, input, color: nextColor(prev.expressions.filter((other) => other.input.trim() !== '')) }
+            : item,
+        ),
+        selectedId: empty.id,
+      }))
+      return
+    }
     const expression: ExpressionItem = {
       id: newId('expr'),
       input,
@@ -1032,6 +1046,7 @@ export default function GraphPage() {
 
       {/* ------------------------------------------------------------- modals */}
       {modal === 'save' && (
+        <ModalPortal>
         <div className="modal-backdrop" role="presentation" onClick={() => setModal(null)}>
           <div className="modal" role="dialog" aria-modal="true" aria-label={t('graphSaveTitle')} onClick={(event) => event.stopPropagation()}>
             <div className="modal-title">{t('graphSaveTitle')}</div>
@@ -1050,7 +1065,7 @@ export default function GraphPage() {
               </label>
               {(state.skillTitle || state.topicTitle) && (
                 <div className="text-[12px] text-muted">
-                  {t('graphSavedAssoc')}: {[state.topicTitle, state.skillTitle].filter(Boolean).join(' · ')}
+                  {`${t('graphSavedAssoc')}: ${[state.topicTitle, state.skillTitle].filter(Boolean).join(' · ')}`}
                 </div>
               )}
               <div className="text-[12px] text-muted">{t('graphSavedLocalNote')}</div>
@@ -1066,6 +1081,7 @@ export default function GraphPage() {
             </div>
           </div>
         </div>
+        </ModalPortal>
       )}
 
       {modal === 'saved' && <GraphLibraryModal onClose={() => setModal(null)} onOpen={applyOpenedGraph} />}

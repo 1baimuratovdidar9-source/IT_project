@@ -1,7 +1,7 @@
 import { useState, type FormEvent } from 'react'
 import { api } from '../api'
 import { useI18n } from '../i18n'
-import { ErrorBox, Icon, apiErrorText } from '../ui'
+import { ErrorBox, Icon, ModalPortal, apiErrorText } from '../ui'
 import type { Lang, Question } from '../types'
 
 export interface SkillOption {
@@ -104,6 +104,7 @@ export default function QuestionForm({ skills, initialSkillId, defaultLanguage, 
   }
 
   return (
+    <ModalPortal>
     <div className="modal-backdrop" role="presentation" onClick={onClose}>
       <div className="modal" role="dialog" aria-modal="true" aria-label={t('formTitle')} onClick={(e) => e.stopPropagation()}>
         <div>
@@ -278,5 +279,6 @@ export default function QuestionForm({ skills, initialSkillId, defaultLanguage, 
         </form>
       </div>
     </div>
+    </ModalPortal>
   )
 }

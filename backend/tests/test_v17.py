@@ -1,4 +1,4 @@
-"""Version 1.7 checks: item 1 (email) and item 2 (graphs on the server)."""
+"""Version 1.7 checks: item 1 (email), item 2 (graphs on the server) and item 3 (placement)."""
 from __future__ import annotations
 
 import os
@@ -485,3 +485,100 @@ def test_migration_0008_adds_graphs(tmp_path):
     assert {"user_id", "name", "state", "share_token_hash", "created_at", "updated_at"} <= columns
     indexes = {index["name"]: index for index in inspector.get_indexes("graphs")}
     assert indexes["ix_graphs_share_token_hash"]["unique"]
+
+
+# --- item 3: placement check ---------------------------------------------------------------
+
+
+def test_placement_queue_needs_login_and_returns_eight_questions_without_answers(client, register):
+    assert client.get("/api/placement/queue").status_code == 401
+    headers, user = register("placement@example.com")
+    assert user["placement_done"] is False
+
+    response = client.get("/api/placement/queue", headers=headers)
+    assert response.status_code == 200
+    data = response.json()
+    assert data["done"] is False
+    assert data["placement_done_at"] is None
+    assert data["count"] == 8
+    items = data["items"]
+    assert len(items) == 8
+    assert len({item["skill_id"] for item in items}) == 8
+    assert len({item["question"]["id"] for item in items}) == 8
+    for item in items:
+        question = item["question"]
+        assert question["status"] == "verified"
+        assert "answer_spec" not in question
+        assert "explanation" not in question
+        assert item["skill_title"]
+        assert item["topic_title"]
+        assert item["skill_id"] in [skill["skill_id"] for skill in question["skills"]]
+
+
+def test_placement_answers_are_normal_attempts_and_complete(client, register):
+    headers, _ = register("placement-flow@example.com")
+    items = client.get("/api/placement/queue", headers=headers).json()["items"]
+
+    for item in items:
+        question = item["question"]
+        question_id = question["id"]
+        # A choice needs an option id; a short numeric answer needs a number.
+        answer = question["options"][0]["id"] if question["type"] == "single_choice" else "0"
+        attempt = client.post(
+            f"/api/questions/{question_id}/attempts",
+            json={"answer": answer, "hints_used": False, "solution_seen": False},
+            headers=headers,
+        )
+        assert attempt.status_code == 201, attempt.text
+        body = attempt.json()
+        assert body["attempt"]["question_id"] == question_id
+        assert body["attempt"]["hints_used"] is False
+        assert body["skill_updates"]
+
+    history = client.get("/api/attempts?limit=50", headers=headers).json()["attempts"]
+    assert len(history) >= 8
+    answered_ids = {item["question"]["id"] for item in items}
+    assert answered_ids <= {attempt["question_id"] for attempt in history}
+
+    # Before the check is finished the profile still says it is not done.
+    me = client.get("/api/auth/me", headers=headers).json()["user"]
+    assert me["placement_done"] is False
+    assert me["placement_done_at"] is None
+
+    done = client.post("/api/placement/complete", headers=headers)
+    assert done.status_code == 200
+    first = done.json()
+    assert first["ok"] is True
+    assert first["placement_done"] is True
+    assert first["placement_done_at"]
+
+    again = client.post("/api/placement/complete", headers=headers)
+    assert again.status_code == 200
+    assert again.json()["placement_done_at"] == first["placement_done_at"]
+
+    me = client.get("/api/auth/me", headers=headers).json()["user"]
+    assert me["placement_done"] is True
+    assert me["placement_done_at"] == first["placement_done_at"]
+    assert client.get("/api/placement/queue", headers=headers).json()["done"] is True
+    assert client.post("/api/placement/complete").status_code == 401
+
+
+def test_migration_0009_adds_placement_done_at(tmp_path):
+    db_path = tmp_path / "migrate19.db"
+    env = os.environ.copy()
+    env["ASTRA_DATABASE_URL"] = f"sqlite:///{db_path}"
+    env["ASTRA_AUTO_CREATE"] = "false"
+    env["ASTRA_SEED_DEMO"] = "false"
+    result = subprocess.run(
+        [sys.executable, "-m", "alembic", "upgrade", "head"],
+        cwd=str(BACKEND_DIR),
+        env=env,
+        capture_output=True,
+        text=True,
+        timeout=120,
+    )
+    assert result.returncode == 0, result.stderr
+    engine = create_engine(f"sqlite:///{db_path}")
+    inspector = inspect(engine)
+    columns = {column["name"] for column in inspector.get_columns("users")}
+    assert "placement_done_at" in columns

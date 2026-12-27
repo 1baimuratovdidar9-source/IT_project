@@ -1,6 +1,6 @@
 import { useState, type FormEvent } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
-import { useAuth } from '../auth'
+import { JUST_REGISTERED_KEY, useAuth } from '../auth'
 import { useI18n } from '../i18n'
 import { BrandMark, ErrorBox, Icon, LangMenu, apiErrorText } from '../ui'
 
@@ -33,9 +33,26 @@ export default function AuthPage() {
     }
     setBusy('form')
     try {
-      if (mode === 'login') await login(form.email.trim(), form.password)
-      else await register(form.name.trim(), form.email.trim(), form.password)
-      navigate('/', { replace: true })
+      if (mode === 'login') {
+        await login(form.email.trim(), form.password)
+        navigate('/', { replace: true })
+      } else {
+        try {
+          sessionStorage.setItem(JUST_REGISTERED_KEY, '1')
+        } catch {
+          /* ignore */
+        }
+        try {
+          await register(form.name.trim(), form.email.trim(), form.password)
+        } catch (err) {
+          try {
+            sessionStorage.removeItem(JUST_REGISTERED_KEY)
+          } catch {
+            /* ignore */
+          }
+          throw err
+        }
+      }
     } catch (err) {
       setError(apiErrorText(err, t as never))
     } finally {

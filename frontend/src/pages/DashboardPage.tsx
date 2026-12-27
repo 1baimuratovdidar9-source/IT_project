@@ -232,9 +232,15 @@ export default function DashboardPage() {
               </h2>
               <div className="card-sub">{t('onboardSub')}</div>
             </div>
-            <button type="button" className="btn btn-ghost btn-sm" onClick={dismissOnboarding}>
-              {t('onboardDismiss')}
-            </button>
+            <div className="flex flex-wrap items-center justify-end gap-1.5">
+              <button type="button" className="btn btn-soft btn-sm" onClick={() => navigate('/placement')}>
+                <Icon name="target" size={14} />
+                {t('placementCardButton')}
+              </button>
+              <button type="button" className="btn btn-ghost btn-sm" onClick={dismissOnboarding}>
+                {t('onboardDismiss')}
+              </button>
+            </div>
           </div>
           <ol className="mt-4 flex list-none flex-col gap-3 p-0">
             <li className="flex flex-wrap items-center gap-2">
