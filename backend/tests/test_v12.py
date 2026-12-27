@@ -66,14 +66,18 @@ def flatten_tree(tree: dict) -> tuple[dict, dict]:
 def test_content_counts_and_grade_levels():
     data = load_math_content()
     topics, skills = flatten_content(data)
-    assert len(topics) == 22
-    assert len(skills) == 67
-    assert len(data["questions"]) == 156
+    assert len(topics) == 29
+    assert len(skills) == 88
+    assert len(data["questions"]) == 226
 
     grade_5 = [t for t in topics if t["grade"] == 5]
     grade_6 = [t for t in topics if t["grade"] == 6]
+    grade_10 = [t for t in topics if t["grade"] == 10]
+    grade_11 = [t for t in topics if t["grade"] == 11]
     assert len(grade_5) == 6
     assert len(grade_6) == 7
+    assert len(grade_10) == 4
+    assert len(grade_11) == 3
     for topic in topics:
         assert 5 <= topic["grade"] <= 11, topic["slug"]
 
@@ -221,8 +225,8 @@ def test_theory_api_builtin_is_read_only(client, register):
     headers, _ = register("theory@example.com")
     tree = get_tree(client, headers)
     topics, skills = flatten_tree(tree)
-    assert len(topics) == 22
-    assert len(skills) == 67
+    assert len(topics) == 29
+    assert len(skills) == 88
 
     response = client.get("/api/knowledge/theory", params={"topic_id": topics["Дроби"]["id"]}, headers=headers)
     assert response.status_code == 200, response.text

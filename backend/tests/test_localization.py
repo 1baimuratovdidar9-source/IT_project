@@ -28,8 +28,8 @@ def _has_no_cyrillic(value, path: str = "") -> None:
 
 def test_english_content_is_complete():
     en = _en()
-    assert len(en["topics"]) == 22
-    assert len(en["questions"]) == 156
+    assert len(en["topics"]) == 29
+    assert len(en["questions"]) == 226
     skills = [
         skill
         for topic in en["topics"]
@@ -37,7 +37,7 @@ def test_english_content_is_complete():
         for group in concept["skill_groups"]
         for skill in group["skills"]
     ]
-    assert len(skills) == 67
+    assert len(skills) == 88
     assert all(topic.get("theory") for topic in en["topics"])
     _has_no_cyrillic(en)
 

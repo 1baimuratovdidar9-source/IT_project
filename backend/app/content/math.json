@@ -1869,6 +1869,473 @@
      }
     ]
    }
+  },
+  {
+   "slug": "powers_roots",
+   "title": "Степени и корни",
+   "description": "Степени с целым и рациональным показателем, арифметические корни.",
+   "concepts": [
+    {
+     "slug": "powers_roots_core",
+     "title": "Степени и корни",
+     "skill_groups": [
+      {
+       "slug": "powers_roots_ops",
+       "title": "Степени и корни",
+       "skills": [
+        {
+         "slug": "power_properties",
+         "title": "Применять свойства степеней",
+         "description": "Умножать и делить степени, возводить степень в степень, считать степени с отрицательным показателем.",
+         "parent_slug": null
+        },
+        {
+         "slug": "roots_eval",
+         "title": "Вычислять арифметические корни",
+         "description": "Находить квадратные и кубические корни, складывать корни с числами.",
+         "parent_slug": null
+        },
+        {
+         "slug": "roots_properties",
+         "title": "Применять свойства корней",
+         "description": "Умножать и делить корни, выносить множитель из-под знака корня.",
+         "parent_slug": null
+        }
+       ]
+      }
+     ]
+    }
+   ],
+   "theory": {
+    "title": "Степени и корни",
+    "body": "Степень aⁿ показывает, сколько раз число a взяли множителем. При умножении степеней с одинаковым основанием показатели складывают, при делении — вычитают, а при возведении степени в степень — перемножают. Отрицательный показатель означает обратную величину: a⁻ⁿ = 1/aⁿ.\n\nАрифметический корень √a — это неотрицательное число, квадрат которого равен a. Корень из произведения равен произведению корней, а множитель можно выносить из-под знака корня: √50 = √(25 · 2) = 5√2. Эти правила помогают упрощать выражения и решать уравнения.",
+    "formulas": [
+     "aᵐ · aⁿ = aᵐ⁺ⁿ",
+     "aᵐ : aⁿ = aᵐ⁻ⁿ",
+     "(aᵐ)ⁿ = aᵐⁿ",
+     "a⁻ⁿ = 1/aⁿ",
+     "√(a · b) = √a · √b",
+     "√(a/b) = √a / √b"
+    ],
+    "examples": [
+     {
+      "title": "Умножение степеней",
+      "steps": [
+       "2⁵ · 2³",
+       "Основания равны, показатели складываем: 2⁵⁺³",
+       "2⁸ = 256"
+      ]
+     },
+     {
+      "title": "Вынесение множителя из корня",
+      "steps": [
+       "√50",
+       "50 = 25 · 2",
+       "√(25 · 2) = 5√2"
+      ]
+     }
+    ]
+   },
+   "grade": 10
+  },
+  {
+   "slug": "logarithms",
+   "title": "Логарифмы",
+   "description": "Определение логарифма, его свойства и вычисление значений.",
+   "concepts": [
+    {
+     "slug": "logarithms_core",
+     "title": "Логарифмы",
+     "skill_groups": [
+      {
+       "slug": "logarithms_ops",
+       "title": "Логарифмы",
+       "skills": [
+        {
+         "slug": "log_definition",
+         "title": "Понимать определение логарифма",
+         "description": "Записывать логарифм через степень и решать простейшие равенства.",
+         "parent_slug": null
+        },
+        {
+         "slug": "log_eval",
+         "title": "Вычислять логарифмы",
+         "description": "Находить значения логарифмов по определению и по табличным значениям.",
+         "parent_slug": null
+        },
+        {
+         "slug": "log_properties",
+         "title": "Применять свойства логарифмов",
+         "description": "Использовать логарифм произведения, частного и степени.",
+         "parent_slug": null
+        }
+       ]
+      }
+     ]
+    }
+   ],
+   "theory": {
+    "title": "Логарифмы",
+    "body": "Логарифм числа b по основанию a — это показатель степени c, в которую нужно возвести a, чтобы получить b: logₐ b = c означает aᶜ = b. Основание a больше нуля и не равно единице, а число b положительно.\n\nЛогарифм единицы равен нулю при любом основании, а логарифм самого основания равен единице. Полезные свойства: логарифм произведения равен сумме логарифмов, логарифм частного — разности, а показатель степени можно вынести множителем перед логарифмом.",
+    "formulas": [
+     "logₐ b = c ⇔ aᶜ = b",
+     "logₐ 1 = 0",
+     "logₐ a = 1",
+     "logₐ(x · y) = logₐ x + logₐ y",
+     "logₐ(x / y) = logₐ x − logₐ y",
+     "logₐ xᵏ = k · logₐ x"
+    ],
+    "examples": [
+     {
+      "title": "Вычисление логарифма",
+      "steps": [
+       "log₃ 27",
+       "3³ = 27",
+       "log₃ 27 = 3"
+      ]
+     },
+     {
+      "title": "Логарифм произведения",
+      "steps": [
+       "log₂ 3 + log₂ 5",
+       "log₂ (3 · 5)",
+       "log₂ 15"
+      ]
+     }
+    ]
+   },
+   "grade": 10
+  },
+  {
+   "slug": "trigonometry",
+   "title": "Тригонометрия",
+   "description": "Синус, косинус, тангенс, основное тригонометрическое тождество и простейшие уравнения.",
+   "concepts": [
+    {
+     "slug": "trigonometry_core",
+     "title": "Тригонометрия",
+     "skill_groups": [
+      {
+       "slug": "trigonometry_ops",
+       "title": "Тригонометрия",
+       "skills": [
+        {
+         "slug": "trig_values",
+         "title": "Значения синуса, косинуса и тангенса",
+         "description": "Находить значения тригонометрических функций для углов 0°, 30°, 45°, 60° и 90°.",
+         "parent_slug": null
+        },
+        {
+         "slug": "trig_identities",
+         "title": "Основное тригонометрическое тождество",
+         "description": "Применять равенство sin²x + cos²x = 1.",
+         "parent_slug": null
+        },
+        {
+         "slug": "trig_equations",
+         "title": "Простейшие тригонометрические уравнения",
+         "description": "Решать уравнения sin x = a и cos x = a на заданном отрезке.",
+         "parent_slug": null
+        }
+       ]
+      }
+     ]
+    }
+   ],
+   "theory": {
+    "title": "Тригонометрия",
+    "body": "В прямоугольном треугольнике синус острого угла — это отношение противолежащего катета к гипотенузе, а косинус — отношение прилежащего катета к гипотенузе. Для углов 0°, 30°, 45°, 60° и 90° значения известны: sin 30° = 0,5, cos 60° = 0,5, sin 45° = cos 45° = √2/2.\n\nИз теоремы Пифагора получается основное тригонометрическое тождество: sin²x + cos²x = 1. Оно связывает синус и косинус одного угла и помогает находить одно значение через другое. Простейшие уравнения sin x = a и cos x = a решают по таблице значений на нужном отрезке.",
+    "formulas": [
+     "sin²x + cos²x = 1",
+     "sin 30° = 1/2",
+     "cos 60° = 1/2",
+     "sin 45° = cos 45° = √2/2",
+     "tg x = sin x / cos x"
+    ],
+    "examples": [
+     {
+      "title": "Значение синуса",
+      "steps": [
+       "sin 30°",
+       "По таблице sin 30° = 0,5"
+      ]
+     },
+     {
+      "title": "Основное тождество",
+      "steps": [
+       "sin α = 0,6, α острый",
+       "cos²α = 1 − 0,36 = 0,64",
+       "cos α = 0,8"
+      ]
+     }
+    ]
+   },
+   "grade": 10
+  },
+  {
+   "slug": "derivative",
+   "title": "Производная",
+   "description": "Производная степенной функции, правила дифференцирования и задачи о касательной.",
+   "concepts": [
+    {
+     "slug": "derivative_core",
+     "title": "Производная",
+     "skill_groups": [
+      {
+       "slug": "derivative_ops",
+       "title": "Производная",
+       "skills": [
+        {
+         "slug": "derivative_power",
+         "title": "Производная степенной функции",
+         "description": "Находить производную xⁿ и константы.",
+         "parent_slug": null
+        },
+        {
+         "slug": "derivative_rules",
+         "title": "Правила дифференцирования",
+         "description": "Дифференцировать сумму, произведение и частное функций.",
+         "parent_slug": null
+        },
+        {
+         "slug": "derivative_apply",
+         "title": "Применять производную в задачах",
+         "description": "Находить угловой коэффициент касательной и точки экстремума.",
+         "parent_slug": null
+        }
+       ]
+      }
+     ]
+    }
+   ],
+   "theory": {
+    "title": "Производная",
+    "body": "Производная функции показывает, как быстро меняется её значение при изменении аргумента. Для степенной функции правило простое: производная xⁿ равна n · xⁿ⁻¹. Производная постоянной равна нулю.\n\nПроизводная суммы равна сумме производных. В точке производная равна угловому коэффициенту касательной к графику. Если производная меняет знак с минуса на плюс, в этой точке у функции минимум, а если с плюса на минус — максимум.",
+    "formulas": [
+     "(xⁿ)′ = n · xⁿ⁻¹",
+     "(c)′ = 0",
+     "(u + v)′ = u′ + v′",
+     "(u · v)′ = u′v + uv′",
+     "k = f′(x₀) — угловой коэффициент касательной"
+    ],
+    "examples": [
+     {
+      "title": "Производная степени",
+      "steps": [
+       "f(x) = x³",
+       "f′(x) = 3x²",
+       "f′(2) = 3 · 4 = 12"
+      ]
+     },
+     {
+      "title": "Производная суммы",
+      "steps": [
+       "f(x) = x² + 3x",
+       "f′(x) = 2x + 3",
+       "f′(2) = 7"
+      ]
+     }
+    ]
+   },
+   "grade": 10
+  },
+  {
+   "slug": "exp_log_equations",
+   "title": "Показательные и логарифмические уравнения",
+   "description": "Уравнения и неравенства со степенями и логарифмами.",
+   "concepts": [
+    {
+     "slug": "exp_log_equations_core",
+     "title": "Показательные и логарифмические уравнения",
+     "skill_groups": [
+      {
+       "slug": "exp_log_equations_ops",
+       "title": "Показательные и логарифмические уравнения",
+       "skills": [
+        {
+         "slug": "exp_equations",
+         "title": "Показательные уравнения",
+         "description": "Приводить степени к одному основанию и приравнивать показатели.",
+         "parent_slug": null
+        },
+        {
+         "slug": "log_equations",
+         "title": "Логарифмические уравнения",
+         "description": "Переходить от логарифма к степени и учитывать область определения.",
+         "parent_slug": null
+        },
+        {
+         "slug": "exp_inequalities",
+         "title": "Показательные неравенства",
+         "description": "Решать неравенства вида aˣ > aᵇ при a > 1.",
+         "parent_slug": null
+        }
+       ]
+      }
+     ]
+    }
+   ],
+   "theory": {
+    "title": "Показательные и логарифмические уравнения",
+    "body": "В показательном уравнении степени приводят к одному основанию. Если aᶜ = aᵈ и основание a больше нуля и не равно единице, то показатели равны: c = d. Так уравнение 2ˣ = 8 превращается в 2ˣ = 2³ с ответом x = 3.\n\nЛогарифмическое уравнение logₐ x = b решают по определению: x = aᵇ. При этом аргумент логарифма должен быть положительным. В показательных неравенствах при основании больше единицы знак неравенства сохраняется: из 2ˣ > 8 = 2³ следует x > 3.",
+    "formulas": [
+     "aᶜ = aᵈ ⇔ c = d (a > 0, a ≠ 1)",
+     "logₐ x = b ⇔ x = aᵇ, x > 0",
+     "aˣ > aᵇ ⇔ x > b при a > 1",
+     "aˣ < aᵇ ⇔ x < b при a > 1"
+    ],
+    "examples": [
+     {
+      "title": "Показательное уравнение",
+      "steps": [
+       "2ˣ = 8",
+       "8 = 2³",
+       "x = 3"
+      ]
+     },
+     {
+      "title": "Логарифмическое уравнение",
+      "steps": [
+       "log₂ x = 4",
+       "x = 2⁴",
+       "x = 16"
+      ]
+     }
+    ]
+   },
+   "grade": 11
+  },
+  {
+   "slug": "integrals",
+   "title": "Интегралы",
+   "description": "Первообразная, определённый интеграл и площадь под графиком.",
+   "concepts": [
+    {
+     "slug": "integrals_core",
+     "title": "Интегралы",
+     "skill_groups": [
+      {
+       "slug": "integrals_ops",
+       "title": "Интегралы",
+       "skills": [
+        {
+         "slug": "antiderivative",
+         "title": "Первообразная",
+         "description": "Находить первообразную функции и проверять её дифференцированием.",
+         "parent_slug": null
+        },
+        {
+         "slug": "definite_integral",
+         "title": "Определённый интеграл",
+         "description": "Вычислять определённый интеграл по формуле Ньютона — Лейбница.",
+         "parent_slug": null
+        },
+        {
+         "slug": "area_by_integral",
+         "title": "Площадь через интеграл",
+         "description": "Находить площадь под графиком функции на отрезке.",
+         "parent_slug": null
+        }
+       ]
+      }
+     ]
+    }
+   ],
+   "theory": {
+    "title": "Интегралы",
+    "body": "Первообразная функции f(x) — это такая функция F(x), производная которой равна f(x). Например, для f(x) = 2x первообразная равна x², потому что (x²)′ = 2x. Производная и первообразная — обратные операции.\n\nОпределённый интеграл от a до b находят по формуле Ньютона — Лейбница: это разность значений первообразной F(b) − F(a). Геометрически определённый интеграл неотрицательной функции равен площади фигуры под её графиком на отрезке от a до b.",
+    "formulas": [
+     "F′(x) = f(x)",
+     "∫ xⁿ dx = xⁿ⁺¹/(n + 1) + C (n ≠ −1)",
+     "∫ₐᵇ f(x) dx = F(b) − F(a)",
+     "S = ∫ₐᵇ f(x) dx при f(x) ≥ 0"
+    ],
+    "examples": [
+     {
+      "title": "Первообразная",
+      "steps": [
+       "f(x) = 2x",
+       "F(x) = x², так как (x²)′ = 2x"
+      ]
+     },
+     {
+      "title": "Определённый интеграл",
+      "steps": [
+       "∫₀² 2x dx",
+       "F(x) = x²",
+       "F(2) − F(0) = 4 − 0 = 4"
+      ]
+     }
+    ]
+   },
+   "grade": 11
+  },
+  {
+   "slug": "probability_statistics",
+   "title": "Вероятность и статистика",
+   "description": "Классическая вероятность, независимые события и средние характеристики ряда.",
+   "concepts": [
+    {
+     "slug": "probability_statistics_core",
+     "title": "Вероятность и статистика",
+     "skill_groups": [
+      {
+       "slug": "probability_statistics_ops",
+       "title": "Вероятность и статистика",
+       "skills": [
+        {
+         "slug": "probability_classical",
+         "title": "Классическая вероятность",
+         "description": "Находить вероятность события как отношение числа подходящих исходов к числу всех исходов.",
+         "parent_slug": null
+        },
+        {
+         "slug": "probability_events",
+         "title": "Независимые события",
+         "description": "Находить вероятность совместного наступления независимых событий.",
+         "parent_slug": null
+        },
+        {
+         "slug": "statistics_measures",
+         "title": "Среднее, мода и медиана",
+         "description": "Находить среднее арифметическое, моду и медиану ряда чисел.",
+         "parent_slug": null
+        }
+       ]
+      }
+     ]
+    }
+   ],
+   "theory": {
+    "title": "Вероятность и статистика",
+    "body": "Классическая вероятность события равна отношению числа подходящих исходов к числу всех равновозможных исходов: P = m/n. Вероятность всегда лежит от 0 до 1. Например, вероятность выбросить чётное число на кубике равна 3/6 = 0,5.\n\nЕсли события независимы, вероятность их совместного наступления равна произведению вероятностей: P(A · B) = P(A) · P(B). В статистике ряд чисел описывают средним арифметическим, модой (самым частым значением) и медианой (средним значением упорядоченного ряда).",
+    "formulas": [
+     "P = m / n",
+     "0 ≤ P(A) ≤ 1",
+     "P(A · B) = P(A) · P(B) для независимых событий",
+     "Среднее = сумма чисел / количество чисел",
+     "Медиана — центральное значение упорядоченного ряда"
+    ],
+    "examples": [
+     {
+      "title": "Вероятность",
+      "steps": [
+       "В коробке 5 красных и 3 синих шара",
+       "Всего 8 шаров, подходящих 5",
+       "P = 5/8 = 0,625"
+      ]
+     },
+     {
+      "title": "Среднее и медиана",
+      "steps": [
+       "Ряд: 3, 1, 7, 5, 9",
+       "Среднее: (3 + 1 + 7 + 5 + 9) / 5 = 5",
+       "Медиана упорядоченного ряда 1, 3, 5, 7, 9 равна 5"
+      ]
+     }
+    ]
+   },
+   "grade": 11
   }
  ],
  "relations": [
@@ -2025,6 +2492,111 @@
   {
    "from": "area_rectangle_square",
    "to": "volume_cuboid",
+   "type": "PREREQUISITE"
+  },
+  {
+   "from": "power_meaning",
+   "to": "power_properties",
+   "type": "PREREQUISITE"
+  },
+  {
+   "from": "power_properties",
+   "to": "roots_eval",
+   "type": "PREREQUISITE"
+  },
+  {
+   "from": "roots_eval",
+   "to": "roots_properties",
+   "type": "PREREQUISITE"
+  },
+  {
+   "from": "power_compute",
+   "to": "log_definition",
+   "type": "PREREQUISITE"
+  },
+  {
+   "from": "log_definition",
+   "to": "log_eval",
+   "type": "PREREQUISITE"
+  },
+  {
+   "from": "log_eval",
+   "to": "log_properties",
+   "type": "PREREQUISITE"
+  },
+  {
+   "from": "pythagoras",
+   "to": "trig_values",
+   "type": "PREREQUISITE"
+  },
+  {
+   "from": "trig_values",
+   "to": "trig_identities",
+   "type": "PREREQUISITE"
+  },
+  {
+   "from": "trig_identities",
+   "to": "trig_equations",
+   "type": "PREREQUISITE"
+  },
+  {
+   "from": "function_value",
+   "to": "derivative_power",
+   "type": "PREREQUISITE"
+  },
+  {
+   "from": "derivative_power",
+   "to": "derivative_rules",
+   "type": "PREREQUISITE"
+  },
+  {
+   "from": "derivative_rules",
+   "to": "derivative_apply",
+   "type": "PREREQUISITE"
+  },
+  {
+   "from": "power_properties",
+   "to": "exp_equations",
+   "type": "PREREQUISITE"
+  },
+  {
+   "from": "log_properties",
+   "to": "log_equations",
+   "type": "PREREQUISITE"
+  },
+  {
+   "from": "exp_equations",
+   "to": "exp_inequalities",
+   "type": "PREREQUISITE"
+  },
+  {
+   "from": "derivative_power",
+   "to": "antiderivative",
+   "type": "PREREQUISITE"
+  },
+  {
+   "from": "antiderivative",
+   "to": "definite_integral",
+   "type": "PREREQUISITE"
+  },
+  {
+   "from": "definite_integral",
+   "to": "area_by_integral",
+   "type": "PREREQUISITE"
+  },
+  {
+   "from": "fractions_add_sub",
+   "to": "probability_classical",
+   "type": "PREREQUISITE"
+  },
+  {
+   "from": "probability_classical",
+   "to": "probability_events",
+   "type": "PREREQUISITE"
+  },
+  {
+   "from": "mean_value",
+   "to": "statistics_measures",
    "type": "PREREQUISITE"
   }
  ],
@@ -5840,6 +6412,1671 @@
    "skills": [
     {
      "slug": "distance_symmetry",
+     "weight": 1.0,
+     "is_primary": true
+    }
+   ]
+  },
+  {
+   "external_key": "math-v15-0",
+   "type": "short_answer",
+   "prompt": "Вычисли: 2⁵ · 2³.",
+   "explanation": "Основания равны, показатели складываем: 2⁵⁺³ = 2⁸ = 256.",
+   "difficulty": 1,
+   "language": "ru",
+   "options": null,
+   "answer_spec": {
+    "mode": "number",
+    "value": "256",
+    "tolerance": "0.000001"
+   },
+   "skills": [
+    {
+     "slug": "power_properties",
+     "weight": 1.0,
+     "is_primary": true
+    }
+   ]
+  },
+  {
+   "external_key": "math-v15-1",
+   "type": "short_answer",
+   "prompt": "Вычисли: 3⁴ : 3².",
+   "explanation": "При делении показатели вычитают: 3⁴⁻² = 3² = 9.",
+   "difficulty": 1,
+   "language": "ru",
+   "options": null,
+   "answer_spec": {
+    "mode": "number",
+    "value": "9",
+    "tolerance": "0.000001"
+   },
+   "skills": [
+    {
+     "slug": "power_properties",
+     "weight": 1.0,
+     "is_primary": true
+    }
+   ]
+  },
+  {
+   "external_key": "math-v15-2",
+   "type": "short_answer",
+   "prompt": "Вычисли: 5⁻².",
+   "explanation": "Отрицательный показатель означает обратную величину: 5⁻² = 1/5² = 1/25 = 0,04.",
+   "difficulty": 2,
+   "language": "ru",
+   "options": null,
+   "answer_spec": {
+    "mode": "number",
+    "value": "0.04",
+    "tolerance": "0.000001"
+   },
+   "skills": [
+    {
+     "slug": "power_properties",
+     "weight": 1.0,
+     "is_primary": true
+    }
+   ]
+  },
+  {
+   "external_key": "math-v15-3",
+   "type": "single_choice",
+   "prompt": "Какое значение равно (2³)²?",
+   "explanation": "При возведении степени в степень показатели перемножают: (2³)² = 2⁶ = 64.",
+   "difficulty": 1,
+   "language": "ru",
+   "options": [
+    {
+     "id": "a",
+     "text": "64"
+    },
+    {
+     "id": "b",
+     "text": "32"
+    },
+    {
+     "id": "c",
+     "text": "16"
+    },
+    {
+     "id": "d",
+     "text": "128"
+    }
+   ],
+   "answer_spec": {
+    "correct_option_id": "a"
+   },
+   "skills": [
+    {
+     "slug": "power_properties",
+     "weight": 1.0,
+     "is_primary": true
+    }
+   ]
+  },
+  {
+   "external_key": "math-v15-4",
+   "type": "short_answer",
+   "prompt": "Вычисли: √196.",
+   "explanation": "14² = 196, поэтому √196 = 14.",
+   "difficulty": 1,
+   "language": "ru",
+   "options": null,
+   "answer_spec": {
+    "mode": "number",
+    "value": "14",
+    "tolerance": "0.000001"
+   },
+   "skills": [
+    {
+     "slug": "roots_eval",
+     "weight": 1.0,
+     "is_primary": true
+    }
+   ]
+  },
+  {
+   "external_key": "math-v15-5",
+   "type": "short_answer",
+   "prompt": "Вычисли: ∛27 + √16.",
+   "explanation": "∛27 = 3, √16 = 4, сумма 3 + 4 = 7.",
+   "difficulty": 2,
+   "language": "ru",
+   "options": null,
+   "answer_spec": {
+    "mode": "number",
+    "value": "7",
+    "tolerance": "0.000001"
+   },
+   "skills": [
+    {
+     "slug": "roots_eval",
+     "weight": 1.0,
+     "is_primary": true
+    }
+   ]
+  },
+  {
+   "external_key": "math-v15-6",
+   "type": "single_choice",
+   "prompt": "Чему равен √0,16?",
+   "explanation": "0,4² = 0,16, поэтому √0,16 = 0,4.",
+   "difficulty": 2,
+   "language": "ru",
+   "options": [
+    {
+     "id": "a",
+     "text": "0,4"
+    },
+    {
+     "id": "b",
+     "text": "0,16"
+    },
+    {
+     "id": "c",
+     "text": "0,8"
+    },
+    {
+     "id": "d",
+     "text": "4"
+    }
+   ],
+   "answer_spec": {
+    "correct_option_id": "a"
+   },
+   "skills": [
+    {
+     "slug": "roots_eval",
+     "weight": 1.0,
+     "is_primary": true
+    }
+   ]
+  },
+  {
+   "external_key": "math-v15-7",
+   "type": "short_answer",
+   "prompt": "Упрости: √50 = k√2. Найди k.",
+   "explanation": "√50 = √(25 · 2) = 5√2, значит k = 5.",
+   "difficulty": 2,
+   "language": "ru",
+   "options": null,
+   "answer_spec": {
+    "mode": "number",
+    "value": "5",
+    "tolerance": "0.000001"
+   },
+   "skills": [
+    {
+     "slug": "roots_properties",
+     "weight": 1.0,
+     "is_primary": true
+    }
+   ]
+  },
+  {
+   "external_key": "math-v15-8",
+   "type": "short_answer",
+   "prompt": "Вычисли: √3 · √12.",
+   "explanation": "√3 · √12 = √36 = 6.",
+   "difficulty": 1,
+   "language": "ru",
+   "options": null,
+   "answer_spec": {
+    "mode": "number",
+    "value": "6",
+    "tolerance": "0.000001"
+   },
+   "skills": [
+    {
+     "slug": "roots_properties",
+     "weight": 1.0,
+     "is_primary": true
+    }
+   ]
+  },
+  {
+   "external_key": "math-v15-9",
+   "type": "short_answer",
+   "prompt": "Вычисли: √72 : √2.",
+   "explanation": "√72 : √2 = √(72 : 2) = √36 = 6.",
+   "difficulty": 2,
+   "language": "ru",
+   "options": null,
+   "answer_spec": {
+    "mode": "number",
+    "value": "6",
+    "tolerance": "0.000001"
+   },
+   "skills": [
+    {
+     "slug": "roots_properties",
+     "weight": 1.0,
+     "is_primary": true
+    }
+   ]
+  },
+  {
+   "external_key": "math-v15-10",
+   "type": "single_choice",
+   "prompt": "Что такое log₂ 8?",
+   "explanation": "log₂ 8 — показатель степени, в которую нужно возвести 2, чтобы получить 8: 2³ = 8, значит log₂ 8 = 3.",
+   "difficulty": 1,
+   "language": "ru",
+   "options": [
+    {
+     "id": "a",
+     "text": "3"
+    },
+    {
+     "id": "b",
+     "text": "2"
+    },
+    {
+     "id": "c",
+     "text": "4"
+    },
+    {
+     "id": "d",
+     "text": "8"
+    }
+   ],
+   "answer_spec": {
+    "correct_option_id": "a"
+   },
+   "skills": [
+    {
+     "slug": "log_definition",
+     "weight": 1.0,
+     "is_primary": true
+    }
+   ]
+  },
+  {
+   "external_key": "math-v15-11",
+   "type": "short_answer",
+   "prompt": "Вычисли: log₃ 27.",
+   "explanation": "3³ = 27, поэтому log₃ 27 = 3.",
+   "difficulty": 1,
+   "language": "ru",
+   "options": null,
+   "answer_spec": {
+    "mode": "number",
+    "value": "3",
+    "tolerance": "0.000001"
+   },
+   "skills": [
+    {
+     "slug": "log_definition",
+     "weight": 1.0,
+     "is_primary": true
+    }
+   ]
+  },
+  {
+   "external_key": "math-v15-12",
+   "type": "short_answer",
+   "prompt": "Вычисли: log₅ 1.",
+   "explanation": "Любое число в нулевой степени равно 1: 5⁰ = 1, значит log₅ 1 = 0.",
+   "difficulty": 1,
+   "language": "ru",
+   "options": null,
+   "answer_spec": {
+    "mode": "number",
+    "value": "0",
+    "tolerance": "0.000001"
+   },
+   "skills": [
+    {
+     "slug": "log_definition",
+     "weight": 1.0,
+     "is_primary": true
+    }
+   ]
+  },
+  {
+   "external_key": "math-v15-13",
+   "type": "short_answer",
+   "prompt": "Вычисли: log₂ 32.",
+   "explanation": "2⁵ = 32, поэтому log₂ 32 = 5.",
+   "difficulty": 1,
+   "language": "ru",
+   "options": null,
+   "answer_spec": {
+    "mode": "number",
+    "value": "5",
+    "tolerance": "0.000001"
+   },
+   "skills": [
+    {
+     "slug": "log_eval",
+     "weight": 1.0,
+     "is_primary": true
+    }
+   ]
+  },
+  {
+   "external_key": "math-v15-14",
+   "type": "short_answer",
+   "prompt": "Вычисли: log₄ 16 + log₃ 9.",
+   "explanation": "log₄ 16 = 2 (4² = 16), log₃ 9 = 2 (3² = 9), сумма 2 + 2 = 4.",
+   "difficulty": 2,
+   "language": "ru",
+   "options": null,
+   "answer_spec": {
+    "mode": "number",
+    "value": "4",
+    "tolerance": "0.000001"
+   },
+   "skills": [
+    {
+     "slug": "log_eval",
+     "weight": 1.0,
+     "is_primary": true
+    }
+   ]
+  },
+  {
+   "external_key": "math-v15-15",
+   "type": "short_answer",
+   "prompt": "Вычисли: lg 1000, где lg — логарифм по основанию 10.",
+   "explanation": "10³ = 1000, поэтому lg 1000 = 3.",
+   "difficulty": 2,
+   "language": "ru",
+   "options": null,
+   "answer_spec": {
+    "mode": "number",
+    "value": "3",
+    "tolerance": "0.000001"
+   },
+   "skills": [
+    {
+     "slug": "log_eval",
+     "weight": 1.0,
+     "is_primary": true
+    }
+   ]
+  },
+  {
+   "external_key": "math-v15-16",
+   "type": "single_choice",
+   "prompt": "Чему равно log₂ 3 + log₂ 5?",
+   "explanation": "Сумма логарифмов с одним основанием равна логарифму произведения: log₂ 3 + log₂ 5 = log₂ (3 · 5) = log₂ 15.",
+   "difficulty": 2,
+   "language": "ru",
+   "options": [
+    {
+     "id": "a",
+     "text": "log₂ 15"
+    },
+    {
+     "id": "b",
+     "text": "log₂ 8"
+    },
+    {
+     "id": "c",
+     "text": "log₂ 2"
+    },
+    {
+     "id": "d",
+     "text": "log₅ 8"
+    }
+   ],
+   "answer_spec": {
+    "correct_option_id": "a"
+   },
+   "skills": [
+    {
+     "slug": "log_properties",
+     "weight": 1.0,
+     "is_primary": true
+    }
+   ]
+  },
+  {
+   "external_key": "math-v15-17",
+   "type": "short_answer",
+   "prompt": "Вычисли: log₆ 18 − log₆ 3.",
+   "explanation": "Разность логарифмов равна логарифму частного: log₆ (18 : 3) = log₆ 6 = 1.",
+   "difficulty": 2,
+   "language": "ru",
+   "options": null,
+   "answer_spec": {
+    "mode": "number",
+    "value": "1",
+    "tolerance": "0.000001"
+   },
+   "skills": [
+    {
+     "slug": "log_properties",
+     "weight": 1.0,
+     "is_primary": true
+    }
+   ]
+  },
+  {
+   "external_key": "math-v15-18",
+   "type": "short_answer",
+   "prompt": "Вычисли: 2 в степени log₂ 7.",
+   "explanation": "По определению логарифма 2 в степени log₂ 7 равно 7.",
+   "difficulty": 2,
+   "language": "ru",
+   "options": null,
+   "answer_spec": {
+    "mode": "number",
+    "value": "7",
+    "tolerance": "0.000001"
+   },
+   "skills": [
+    {
+     "slug": "log_definition",
+     "weight": 1.0,
+     "is_primary": true
+    }
+   ]
+  },
+  {
+   "external_key": "math-v15-19",
+   "type": "short_answer",
+   "prompt": "Вычисли: log₂ 24 − log₂ 6.",
+   "explanation": "log₂ (24 : 6) = log₂ 4 = 2, потому что 2² = 4.",
+   "difficulty": 1,
+   "language": "ru",
+   "options": null,
+   "answer_spec": {
+    "mode": "number",
+    "value": "2",
+    "tolerance": "0.000001"
+   },
+   "skills": [
+    {
+     "slug": "log_properties",
+     "weight": 1.0,
+     "is_primary": true
+    }
+   ]
+  },
+  {
+   "external_key": "math-v15-20",
+   "type": "short_answer",
+   "prompt": "Чему равен sin 30°?",
+   "explanation": "По таблице значений sin 30° = 1/2 = 0,5.",
+   "difficulty": 1,
+   "language": "ru",
+   "options": null,
+   "answer_spec": {
+    "mode": "number",
+    "value": "0.5",
+    "tolerance": "0.000001"
+   },
+   "skills": [
+    {
+     "slug": "trig_values",
+     "weight": 1.0,
+     "is_primary": true
+    }
+   ]
+  },
+  {
+   "external_key": "math-v15-21",
+   "type": "short_answer",
+   "prompt": "Чему равен cos 60°?",
+   "explanation": "По таблице значений cos 60° = 1/2 = 0,5.",
+   "difficulty": 1,
+   "language": "ru",
+   "options": null,
+   "answer_spec": {
+    "mode": "number",
+    "value": "0.5",
+    "tolerance": "0.000001"
+   },
+   "skills": [
+    {
+     "slug": "trig_values",
+     "weight": 1.0,
+     "is_primary": true
+    }
+   ]
+  },
+  {
+   "external_key": "math-v15-22",
+   "type": "short_answer",
+   "prompt": "Чему равен sin 90°?",
+   "explanation": "Для угла 90° противолежащий катет равен гипотенузе, поэтому sin 90° = 1.",
+   "difficulty": 1,
+   "language": "ru",
+   "options": null,
+   "answer_spec": {
+    "mode": "number",
+    "value": "1",
+    "tolerance": "0.000001"
+   },
+   "skills": [
+    {
+     "slug": "trig_values",
+     "weight": 1.0,
+     "is_primary": true
+    }
+   ]
+  },
+  {
+   "external_key": "math-v15-23",
+   "type": "single_choice",
+   "prompt": "Чему равен cos 0°?",
+   "explanation": "При угле 0° прилежащий катет равен гипотенузе, поэтому cos 0° = 1.",
+   "difficulty": 1,
+   "language": "ru",
+   "options": [
+    {
+     "id": "a",
+     "text": "1"
+    },
+    {
+     "id": "b",
+     "text": "0"
+    },
+    {
+     "id": "c",
+     "text": "−1"
+    },
+    {
+     "id": "d",
+     "text": "0,5"
+    }
+   ],
+   "answer_spec": {
+    "correct_option_id": "a"
+   },
+   "skills": [
+    {
+     "slug": "trig_values",
+     "weight": 1.0,
+     "is_primary": true
+    }
+   ]
+  },
+  {
+   "external_key": "math-v15-24",
+   "type": "short_answer",
+   "prompt": "Чему равен tg 45°?",
+   "explanation": "tg 45° = sin 45° / cos 45° = 1, потому что катеты равны.",
+   "difficulty": 1,
+   "language": "ru",
+   "options": null,
+   "answer_spec": {
+    "mode": "number",
+    "value": "1",
+    "tolerance": "0.000001"
+   },
+   "skills": [
+    {
+     "slug": "trig_values",
+     "weight": 1.0,
+     "is_primary": true
+    }
+   ]
+  },
+  {
+   "external_key": "math-v15-25",
+   "type": "short_answer",
+   "prompt": "Найди cos α, если sin α = 0,6 и α — острый угол.",
+   "explanation": "По основному тождеству cos²α = 1 − sin²α = 1 − 0,36 = 0,64. У острого угла косинус положителен: cos α = 0,8.",
+   "difficulty": 2,
+   "language": "ru",
+   "options": null,
+   "answer_spec": {
+    "mode": "number",
+    "value": "0.8",
+    "tolerance": "0.000001"
+   },
+   "skills": [
+    {
+     "slug": "trig_identities",
+     "weight": 1.0,
+     "is_primary": true
+    }
+   ]
+  },
+  {
+   "external_key": "math-v15-26",
+   "type": "short_answer",
+   "prompt": "Вычисли: sin²30° + cos²30°.",
+   "explanation": "По основному тригонометрическому тождеству сумма квадратов синуса и косинуса одного угла равна 1.",
+   "difficulty": 1,
+   "language": "ru",
+   "options": null,
+   "answer_spec": {
+    "mode": "number",
+    "value": "1",
+    "tolerance": "0.000001"
+   },
+   "skills": [
+    {
+     "slug": "trig_identities",
+     "weight": 1.0,
+     "is_primary": true
+    }
+   ]
+  },
+  {
+   "external_key": "math-v15-27",
+   "type": "single_choice",
+   "prompt": "Чему равно sin²x + cos²x для любого угла x?",
+   "explanation": "Это основное тригонометрическое тождество: sin²x + cos²x = 1 при любом x.",
+   "difficulty": 1,
+   "language": "ru",
+   "options": [
+    {
+     "id": "a",
+     "text": "1"
+    },
+    {
+     "id": "b",
+     "text": "0"
+    },
+    {
+     "id": "c",
+     "text": "2"
+    },
+    {
+     "id": "d",
+     "text": "зависит от x"
+    }
+   ],
+   "answer_spec": {
+    "correct_option_id": "a"
+   },
+   "skills": [
+    {
+     "slug": "trig_identities",
+     "weight": 1.0,
+     "is_primary": true
+    }
+   ]
+  },
+  {
+   "external_key": "math-v15-28",
+   "type": "short_answer",
+   "prompt": "Реши уравнение cos x = 0,5 на отрезке [0°; 90°]. Найди x в градусах.",
+   "explanation": "cos 60° = 0,5, и 60° входит в отрезок [0°; 90°], поэтому x = 60°.",
+   "difficulty": 2,
+   "language": "ru",
+   "options": null,
+   "answer_spec": {
+    "mode": "number",
+    "value": "60",
+    "tolerance": "0.000001"
+   },
+   "skills": [
+    {
+     "slug": "trig_equations",
+     "weight": 1.0,
+     "is_primary": true
+    }
+   ]
+  },
+  {
+   "external_key": "math-v15-29",
+   "type": "short_answer",
+   "prompt": "Реши уравнение sin x = 1 на отрезке [0°; 180°]. Найди x в градусах.",
+   "explanation": "sin 90° = 1 и 90° входит в отрезок [0°; 180°], поэтому x = 90°.",
+   "difficulty": 1,
+   "language": "ru",
+   "options": null,
+   "answer_spec": {
+    "mode": "number",
+    "value": "90",
+    "tolerance": "0.000001"
+   },
+   "skills": [
+    {
+     "slug": "trig_equations",
+     "weight": 1.0,
+     "is_primary": true
+    }
+   ]
+  },
+  {
+   "external_key": "math-v15-30",
+   "type": "short_answer",
+   "prompt": "f(x) = x³. Найди f′(2).",
+   "explanation": "f′(x) = 3x², поэтому f′(2) = 3 · 2² = 12.",
+   "difficulty": 1,
+   "language": "ru",
+   "options": null,
+   "answer_spec": {
+    "mode": "number",
+    "value": "12",
+    "tolerance": "0.000001"
+   },
+   "skills": [
+    {
+     "slug": "derivative_power",
+     "weight": 1.0,
+     "is_primary": true
+    }
+   ]
+  },
+  {
+   "external_key": "math-v15-31",
+   "type": "short_answer",
+   "prompt": "f(x) = 5x⁴. Найди f′(1).",
+   "explanation": "f′(x) = 5 · 4x³ = 20x³, поэтому f′(1) = 20.",
+   "difficulty": 2,
+   "language": "ru",
+   "options": null,
+   "answer_spec": {
+    "mode": "number",
+    "value": "20",
+    "tolerance": "0.000001"
+   },
+   "skills": [
+    {
+     "slug": "derivative_power",
+     "weight": 1.0,
+     "is_primary": true
+    }
+   ]
+  },
+  {
+   "external_key": "math-v15-32",
+   "type": "short_answer",
+   "prompt": "f(x) = 7. Найди f′(3).",
+   "explanation": "Производная постоянной равна нулю, поэтому f′(3) = 0.",
+   "difficulty": 1,
+   "language": "ru",
+   "options": null,
+   "answer_spec": {
+    "mode": "number",
+    "value": "0",
+    "tolerance": "0.000001"
+   },
+   "skills": [
+    {
+     "slug": "derivative_power",
+     "weight": 1.0,
+     "is_primary": true
+    }
+   ]
+  },
+  {
+   "external_key": "math-v15-33",
+   "type": "single_choice",
+   "prompt": "Чему равна производная константы?",
+   "explanation": "Значение постоянной не меняется, поэтому её производная равна нулю.",
+   "difficulty": 1,
+   "language": "ru",
+   "options": [
+    {
+     "id": "a",
+     "text": "0"
+    },
+    {
+     "id": "b",
+     "text": "1"
+    },
+    {
+     "id": "c",
+     "text": "сама константа"
+    },
+    {
+     "id": "d",
+     "text": "x"
+    }
+   ],
+   "answer_spec": {
+    "correct_option_id": "a"
+   },
+   "skills": [
+    {
+     "slug": "derivative_power",
+     "weight": 1.0,
+     "is_primary": true
+    }
+   ]
+  },
+  {
+   "external_key": "math-v15-34",
+   "type": "short_answer",
+   "prompt": "f(x) = x² + 3x. Найди f′(2).",
+   "explanation": "f′(x) = 2x + 3, поэтому f′(2) = 4 + 3 = 7.",
+   "difficulty": 2,
+   "language": "ru",
+   "options": null,
+   "answer_spec": {
+    "mode": "number",
+    "value": "7",
+    "tolerance": "0.000001"
+   },
+   "skills": [
+    {
+     "slug": "derivative_rules",
+     "weight": 1.0,
+     "is_primary": true
+    }
+   ]
+  },
+  {
+   "external_key": "math-v15-35",
+   "type": "short_answer",
+   "prompt": "f(x) = x⁵ − 2x². Найди f′(1).",
+   "explanation": "f′(x) = 5x⁴ − 4x, поэтому f′(1) = 5 − 4 = 1.",
+   "difficulty": 2,
+   "language": "ru",
+   "options": null,
+   "answer_spec": {
+    "mode": "number",
+    "value": "1",
+    "tolerance": "0.000001"
+   },
+   "skills": [
+    {
+     "slug": "derivative_rules",
+     "weight": 1.0,
+     "is_primary": true
+    }
+   ]
+  },
+  {
+   "external_key": "math-v15-36",
+   "type": "short_answer",
+   "prompt": "f(x) = 2x³ − 3x². Найди f′(1).",
+   "explanation": "f′(x) = 6x² − 6x, поэтому f′(1) = 6 − 6 = 0.",
+   "difficulty": 2,
+   "language": "ru",
+   "options": null,
+   "answer_spec": {
+    "mode": "number",
+    "value": "0",
+    "tolerance": "0.000001"
+   },
+   "skills": [
+    {
+     "slug": "derivative_rules",
+     "weight": 1.0,
+     "is_primary": true
+    }
+   ]
+  },
+  {
+   "external_key": "math-v15-37",
+   "type": "short_answer",
+   "prompt": "f(x) = x². Найди угловой коэффициент касательной в точке x = 3.",
+   "explanation": "Угловой коэффициент касательной равен производной в точке: f′(x) = 2x, f′(3) = 6.",
+   "difficulty": 2,
+   "language": "ru",
+   "options": null,
+   "answer_spec": {
+    "mode": "number",
+    "value": "6",
+    "tolerance": "0.000001"
+   },
+   "skills": [
+    {
+     "slug": "derivative_apply",
+     "weight": 1.0,
+     "is_primary": true
+    }
+   ]
+  },
+  {
+   "external_key": "math-v15-38",
+   "type": "short_answer",
+   "prompt": "f(x) = x² − 4x. Найди x, при котором f′(x) = 0.",
+   "explanation": "f′(x) = 2x − 4. Решаем 2x − 4 = 0, получаем x = 2.",
+   "difficulty": 2,
+   "language": "ru",
+   "options": null,
+   "answer_spec": {
+    "mode": "number",
+    "value": "2",
+    "tolerance": "0.000001"
+   },
+   "skills": [
+    {
+     "slug": "derivative_apply",
+     "weight": 1.0,
+     "is_primary": true
+    }
+   ]
+  },
+  {
+   "external_key": "math-v15-39",
+   "type": "short_answer",
+   "prompt": "f(x) = x³ − 3x. Найди f′(2).",
+   "explanation": "f′(x) = 3x² − 3, поэтому f′(2) = 12 − 3 = 9.",
+   "difficulty": 2,
+   "language": "ru",
+   "options": null,
+   "answer_spec": {
+    "mode": "number",
+    "value": "9",
+    "tolerance": "0.000001"
+   },
+   "skills": [
+    {
+     "slug": "derivative_apply",
+     "weight": 1.0,
+     "is_primary": true
+    }
+   ]
+  },
+  {
+   "external_key": "math-v15-40",
+   "type": "short_answer",
+   "prompt": "Реши уравнение 2ˣ = 8.",
+   "explanation": "8 = 2³, поэтому 2ˣ = 2³ и x = 3.",
+   "difficulty": 1,
+   "language": "ru",
+   "options": null,
+   "answer_spec": {
+    "mode": "number",
+    "value": "3",
+    "tolerance": "0.000001"
+   },
+   "skills": [
+    {
+     "slug": "exp_equations",
+     "weight": 1.0,
+     "is_primary": true
+    }
+   ]
+  },
+  {
+   "external_key": "math-v15-41",
+   "type": "short_answer",
+   "prompt": "Реши уравнение 3ˣ = 1/9.",
+   "explanation": "1/9 = 3⁻², поэтому x = −2.",
+   "difficulty": 2,
+   "language": "ru",
+   "options": null,
+   "answer_spec": {
+    "mode": "number",
+    "value": "-2",
+    "tolerance": "0.000001"
+   },
+   "skills": [
+    {
+     "slug": "exp_equations",
+     "weight": 1.0,
+     "is_primary": true
+    }
+   ]
+  },
+  {
+   "external_key": "math-v15-42",
+   "type": "short_answer",
+   "prompt": "Реши уравнение 5ˣ = 1.",
+   "explanation": "5⁰ = 1, поэтому x = 0.",
+   "difficulty": 1,
+   "language": "ru",
+   "options": null,
+   "answer_spec": {
+    "mode": "number",
+    "value": "0",
+    "tolerance": "0.000001"
+   },
+   "skills": [
+    {
+     "slug": "exp_equations",
+     "weight": 1.0,
+     "is_primary": true
+    }
+   ]
+  },
+  {
+   "external_key": "math-v15-43",
+   "type": "single_choice",
+   "prompt": "Какое число является корнем уравнения 2ˣ = 16?",
+   "explanation": "16 = 2⁴, поэтому x = 4.",
+   "difficulty": 1,
+   "language": "ru",
+   "options": [
+    {
+     "id": "a",
+     "text": "4"
+    },
+    {
+     "id": "b",
+     "text": "2"
+    },
+    {
+     "id": "c",
+     "text": "8"
+    },
+    {
+     "id": "d",
+     "text": "6"
+    }
+   ],
+   "answer_spec": {
+    "correct_option_id": "a"
+   },
+   "skills": [
+    {
+     "slug": "exp_equations",
+     "weight": 1.0,
+     "is_primary": true
+    }
+   ]
+  },
+  {
+   "external_key": "math-v15-44",
+   "type": "short_answer",
+   "prompt": "Реши уравнение 2 в степени x + 1 = 32.",
+   "explanation": "32 = 2⁵, поэтому x + 1 = 5 и x = 4.",
+   "difficulty": 2,
+   "language": "ru",
+   "options": null,
+   "answer_spec": {
+    "mode": "number",
+    "value": "4",
+    "tolerance": "0.000001"
+   },
+   "skills": [
+    {
+     "slug": "exp_equations",
+     "weight": 1.0,
+     "is_primary": true
+    }
+   ]
+  },
+  {
+   "external_key": "math-v15-45",
+   "type": "short_answer",
+   "prompt": "Реши уравнение log₂ x = 4.",
+   "explanation": "По определению логарифма x = 2⁴ = 16.",
+   "difficulty": 1,
+   "language": "ru",
+   "options": null,
+   "answer_spec": {
+    "mode": "number",
+    "value": "16",
+    "tolerance": "0.000001"
+   },
+   "skills": [
+    {
+     "slug": "log_equations",
+     "weight": 1.0,
+     "is_primary": true
+    }
+   ]
+  },
+  {
+   "external_key": "math-v15-46",
+   "type": "short_answer",
+   "prompt": "Реши уравнение lg x = 2.",
+   "explanation": "lg — логарифм по основанию 10, поэтому x = 10² = 100.",
+   "difficulty": 2,
+   "language": "ru",
+   "options": null,
+   "answer_spec": {
+    "mode": "number",
+    "value": "100",
+    "tolerance": "0.000001"
+   },
+   "skills": [
+    {
+     "slug": "log_equations",
+     "weight": 1.0,
+     "is_primary": true
+    }
+   ]
+  },
+  {
+   "external_key": "math-v15-47",
+   "type": "single_choice",
+   "prompt": "Какое число является корнем уравнения log₂ x = 5?",
+   "explanation": "x = 2⁵ = 32.",
+   "difficulty": 1,
+   "language": "ru",
+   "options": [
+    {
+     "id": "a",
+     "text": "32"
+    },
+    {
+     "id": "b",
+     "text": "25"
+    },
+    {
+     "id": "c",
+     "text": "10"
+    },
+    {
+     "id": "d",
+     "text": "5"
+    }
+   ],
+   "answer_spec": {
+    "correct_option_id": "a"
+   },
+   "skills": [
+    {
+     "slug": "log_equations",
+     "weight": 1.0,
+     "is_primary": true
+    }
+   ]
+  },
+  {
+   "external_key": "math-v15-48",
+   "type": "short_answer",
+   "prompt": "Реши неравенство 2ˣ > 8. Найди наименьшее целое x.",
+   "explanation": "8 = 2³, основание 2 больше 1, поэтому x > 3. Наименьшее целое x = 4.",
+   "difficulty": 2,
+   "language": "ru",
+   "options": null,
+   "answer_spec": {
+    "mode": "number",
+    "value": "4",
+    "tolerance": "0.000001"
+   },
+   "skills": [
+    {
+     "slug": "exp_inequalities",
+     "weight": 1.0,
+     "is_primary": true
+    }
+   ]
+  },
+  {
+   "external_key": "math-v15-49",
+   "type": "short_answer",
+   "prompt": "Реши неравенство 2ˣ < 16. Найди наибольшее целое x.",
+   "explanation": "16 = 2⁴, поэтому x < 4. Наибольшее целое x = 3.",
+   "difficulty": 2,
+   "language": "ru",
+   "options": null,
+   "answer_spec": {
+    "mode": "number",
+    "value": "3",
+    "tolerance": "0.000001"
+   },
+   "skills": [
+    {
+     "slug": "exp_inequalities",
+     "weight": 1.0,
+     "is_primary": true
+    }
+   ]
+  },
+  {
+   "external_key": "math-v15-50",
+   "type": "short_answer",
+   "prompt": "Для f(x) = 2x найди первообразную F с F(0) = 0. Чему равно F(3)?",
+   "explanation": "Первообразная f(x) = 2x равна F(x) = x². Тогда F(3) = 3² = 9.",
+   "difficulty": 2,
+   "language": "ru",
+   "options": null,
+   "answer_spec": {
+    "mode": "number",
+    "value": "9",
+    "tolerance": "0.000001"
+   },
+   "skills": [
+    {
+     "slug": "antiderivative",
+     "weight": 1.0,
+     "is_primary": true
+    }
+   ]
+  },
+  {
+   "external_key": "math-v15-51",
+   "type": "single_choice",
+   "prompt": "Какая функция является первообразной для f(x) = x²?",
+   "explanation": "Производная x³/3 равна (1/3) · 3x² = x².",
+   "difficulty": 2,
+   "language": "ru",
+   "options": [
+    {
+     "id": "a",
+     "text": "x³/3"
+    },
+    {
+     "id": "b",
+     "text": "2x"
+    },
+    {
+     "id": "c",
+     "text": "x³"
+    },
+    {
+     "id": "d",
+     "text": "3x²"
+    }
+   ],
+   "answer_spec": {
+    "correct_option_id": "a"
+   },
+   "skills": [
+    {
+     "slug": "antiderivative",
+     "weight": 1.0,
+     "is_primary": true
+    }
+   ]
+  },
+  {
+   "external_key": "math-v15-52",
+   "type": "short_answer",
+   "prompt": "Для f(x) = 3x² первообразная равна x³ + C. Найди её значение при x = 2, если C = 0.",
+   "explanation": "При C = 0 первообразная равна x³. При x = 2 получаем 2³ = 8.",
+   "difficulty": 2,
+   "language": "ru",
+   "options": null,
+   "answer_spec": {
+    "mode": "number",
+    "value": "8",
+    "tolerance": "0.000001"
+   },
+   "skills": [
+    {
+     "slug": "antiderivative",
+     "weight": 1.0,
+     "is_primary": true
+    }
+   ]
+  },
+  {
+   "external_key": "math-v15-53",
+   "type": "short_answer",
+   "prompt": "Вычисли: интеграл от 0 до 2 функции 2x.",
+   "explanation": "Первообразная x². По формуле Ньютона — Лейбница: F(2) − F(0) = 4 − 0 = 4.",
+   "difficulty": 2,
+   "language": "ru",
+   "options": null,
+   "answer_spec": {
+    "mode": "number",
+    "value": "4",
+    "tolerance": "0.000001"
+   },
+   "skills": [
+    {
+     "slug": "definite_integral",
+     "weight": 1.0,
+     "is_primary": true
+    }
+   ]
+  },
+  {
+   "external_key": "math-v15-54",
+   "type": "short_answer",
+   "prompt": "Вычисли: интеграл от 0 до 1 функции 3x².",
+   "explanation": "Первообразная x³: F(1) − F(0) = 1 − 0 = 1.",
+   "difficulty": 2,
+   "language": "ru",
+   "options": null,
+   "answer_spec": {
+    "mode": "number",
+    "value": "1",
+    "tolerance": "0.000001"
+   },
+   "skills": [
+    {
+     "slug": "definite_integral",
+     "weight": 1.0,
+     "is_primary": true
+    }
+   ]
+  },
+  {
+   "external_key": "math-v15-55",
+   "type": "short_answer",
+   "prompt": "Вычисли: интеграл от 1 до 2 функции 2x.",
+   "explanation": "Первообразная x²: F(2) − F(1) = 4 − 1 = 3.",
+   "difficulty": 2,
+   "language": "ru",
+   "options": null,
+   "answer_spec": {
+    "mode": "number",
+    "value": "3",
+    "tolerance": "0.000001"
+   },
+   "skills": [
+    {
+     "slug": "definite_integral",
+     "weight": 1.0,
+     "is_primary": true
+    }
+   ]
+  },
+  {
+   "external_key": "math-v15-56",
+   "type": "single_choice",
+   "prompt": "Чему равен интеграл от 0 до 1 функции 1?",
+   "explanation": "Первообразная 1 — это x, поэтому F(1) − F(0) = 1 − 0 = 1.",
+   "difficulty": 1,
+   "language": "ru",
+   "options": [
+    {
+     "id": "a",
+     "text": "1"
+    },
+    {
+     "id": "b",
+     "text": "0"
+    },
+    {
+     "id": "c",
+     "text": "2"
+    },
+    {
+     "id": "d",
+     "text": "0,5"
+    }
+   ],
+   "answer_spec": {
+    "correct_option_id": "a"
+   },
+   "skills": [
+    {
+     "slug": "definite_integral",
+     "weight": 1.0,
+     "is_primary": true
+    }
+   ]
+  },
+  {
+   "external_key": "math-v15-57",
+   "type": "short_answer",
+   "prompt": "Найди площадь под графиком y = x на отрезке [0; 2].",
+   "explanation": "Площадь равна интегралу x от 0 до 2. Первообразная x²/2, поэтому F(2) − F(0) = 2 − 0 = 2.",
+   "difficulty": 2,
+   "language": "ru",
+   "options": null,
+   "answer_spec": {
+    "mode": "number",
+    "value": "2",
+    "tolerance": "0.000001"
+   },
+   "skills": [
+    {
+     "slug": "area_by_integral",
+     "weight": 1.0,
+     "is_primary": true
+    }
+   ]
+  },
+  {
+   "external_key": "math-v15-58",
+   "type": "short_answer",
+   "prompt": "Найди площадь под графиком y = 2x на отрезке [0; 3].",
+   "explanation": "Площадь равна интегралу 2x от 0 до 3. Первообразная x², поэтому F(3) − F(0) = 9 − 0 = 9.",
+   "difficulty": 2,
+   "language": "ru",
+   "options": null,
+   "answer_spec": {
+    "mode": "number",
+    "value": "9",
+    "tolerance": "0.000001"
+   },
+   "skills": [
+    {
+     "slug": "area_by_integral",
+     "weight": 1.0,
+     "is_primary": true
+    }
+   ]
+  },
+  {
+   "external_key": "math-v15-59",
+   "type": "short_answer",
+   "prompt": "Найди площадь под графиком y = x² на отрезке [0; 3].",
+   "explanation": "Площадь равна интегралу x² от 0 до 3. Первообразная x³/3, поэтому F(3) − F(0) = 27/3 = 9.",
+   "difficulty": 3,
+   "language": "ru",
+   "options": null,
+   "answer_spec": {
+    "mode": "number",
+    "value": "9",
+    "tolerance": "0.000001"
+   },
+   "skills": [
+    {
+     "slug": "area_by_integral",
+     "weight": 1.0,
+     "is_primary": true
+    }
+   ]
+  },
+  {
+   "external_key": "math-v15-60",
+   "type": "short_answer",
+   "prompt": "В коробке 5 красных и 3 синих шара. Какова вероятность вынуть красный шар?",
+   "explanation": "Всего 8 шаров, красных 5, поэтому P = 5/8 = 0,625.",
+   "difficulty": 1,
+   "language": "ru",
+   "options": null,
+   "answer_spec": {
+    "mode": "number",
+    "value": "0.625",
+    "tolerance": "0.000001"
+   },
+   "skills": [
+    {
+     "slug": "probability_classical",
+     "weight": 1.0,
+     "is_primary": true
+    }
+   ]
+  },
+  {
+   "external_key": "math-v15-61",
+   "type": "short_answer",
+   "prompt": "Какова вероятность выпадения чётного числа при одном броске кубика?",
+   "explanation": "Чётные числа на кубике: 2, 4, 6 — три из шести. P = 3/6 = 0,5.",
+   "difficulty": 1,
+   "language": "ru",
+   "options": null,
+   "answer_spec": {
+    "mode": "number",
+    "value": "0.5",
+    "tolerance": "0.000001"
+   },
+   "skills": [
+    {
+     "slug": "probability_classical",
+     "weight": 1.0,
+     "is_primary": true
+    }
+   ]
+  },
+  {
+   "external_key": "math-v15-62",
+   "type": "single_choice",
+   "prompt": "Какое значение не может быть вероятностью события?",
+   "explanation": "Вероятность всегда лежит от 0 до 1, поэтому −0,2 быть не может.",
+   "difficulty": 1,
+   "language": "ru",
+   "options": [
+    {
+     "id": "a",
+     "text": "−0,2"
+    },
+    {
+     "id": "b",
+     "text": "0"
+    },
+    {
+     "id": "c",
+     "text": "0,5"
+    },
+    {
+     "id": "d",
+     "text": "1"
+    }
+   ],
+   "answer_spec": {
+    "correct_option_id": "a"
+   },
+   "skills": [
+    {
+     "slug": "probability_classical",
+     "weight": 1.0,
+     "is_primary": true
+    }
+   ]
+  },
+  {
+   "external_key": "math-v15-63",
+   "type": "short_answer",
+   "prompt": "В лотерее 100 билетов, из них 4 выигрышных. Какова вероятность купить выигрышный билет?",
+   "explanation": "Подходящих исходов 4 из 100, поэтому P = 4/100 = 0,04.",
+   "difficulty": 1,
+   "language": "ru",
+   "options": null,
+   "answer_spec": {
+    "mode": "number",
+    "value": "0.04",
+    "tolerance": "0.000001"
+   },
+   "skills": [
+    {
+     "slug": "probability_classical",
+     "weight": 1.0,
+     "is_primary": true
+    }
+   ]
+  },
+  {
+   "external_key": "math-v15-64",
+   "type": "short_answer",
+   "prompt": "Монету бросают дважды. Какова вероятность, что оба раза выпадет орёл?",
+   "explanation": "Броски независимы: P = 0,5 · 0,5 = 0,25.",
+   "difficulty": 2,
+   "language": "ru",
+   "options": null,
+   "answer_spec": {
+    "mode": "number",
+    "value": "0.25",
+    "tolerance": "0.000001"
+   },
+   "skills": [
+    {
+     "slug": "probability_events",
+     "weight": 1.0,
+     "is_primary": true
+    }
+   ]
+  },
+  {
+   "external_key": "math-v15-65",
+   "type": "short_answer",
+   "prompt": "Вероятность попадания в цель — 0,8. Найди вероятность двух независимых попаданий подряд.",
+   "explanation": "События независимы, поэтому P = 0,8 · 0,8 = 0,64.",
+   "difficulty": 2,
+   "language": "ru",
+   "options": null,
+   "answer_spec": {
+    "mode": "number",
+    "value": "0.64",
+    "tolerance": "0.000001"
+   },
+   "skills": [
+    {
+     "slug": "probability_events",
+     "weight": 1.0,
+     "is_primary": true
+    }
+   ]
+  },
+  {
+   "external_key": "math-v15-66",
+   "type": "single_choice",
+   "prompt": "Вероятность A равна 0,3, вероятность B равна 0,5. A и B независимы. Чему равна вероятность обоих событий?",
+   "explanation": "Для независимых событий вероятности перемножают: 0,3 · 0,5 = 0,15.",
+   "difficulty": 2,
+   "language": "ru",
+   "options": [
+    {
+     "id": "a",
+     "text": "0,15"
+    },
+    {
+     "id": "b",
+     "text": "0,8"
+    },
+    {
+     "id": "c",
+     "text": "0,2"
+    },
+    {
+     "id": "d",
+     "text": "0,35"
+    }
+   ],
+   "answer_spec": {
+    "correct_option_id": "a"
+   },
+   "skills": [
+    {
+     "slug": "probability_events",
+     "weight": 1.0,
+     "is_primary": true
+    }
+   ]
+  },
+  {
+   "external_key": "math-v15-67",
+   "type": "short_answer",
+   "prompt": "Найди среднее арифметическое чисел: 2, 4, 6, 8.",
+   "explanation": "Сумма равна 20, чисел 4, поэтому среднее 20 / 4 = 5.",
+   "difficulty": 1,
+   "language": "ru",
+   "options": null,
+   "answer_spec": {
+    "mode": "number",
+    "value": "5",
+    "tolerance": "0.000001"
+   },
+   "skills": [
+    {
+     "slug": "statistics_measures",
+     "weight": 1.0,
+     "is_primary": true
+    }
+   ]
+  },
+  {
+   "external_key": "math-v15-68",
+   "type": "short_answer",
+   "prompt": "Найди медиану ряда: 3, 1, 7, 5, 9.",
+   "explanation": "Упорядочим ряд: 1, 3, 5, 7, 9. Среднее число — 5.",
+   "difficulty": 2,
+   "language": "ru",
+   "options": null,
+   "answer_spec": {
+    "mode": "number",
+    "value": "5",
+    "tolerance": "0.000001"
+   },
+   "skills": [
+    {
+     "slug": "statistics_measures",
+     "weight": 1.0,
+     "is_primary": true
+    }
+   ]
+  },
+  {
+   "external_key": "math-v15-69",
+   "type": "short_answer",
+   "prompt": "Найди моду ряда: 2, 3, 3, 5, 7, 3, 8.",
+   "explanation": "Чаще всего встречается число 3 — три раза.",
+   "difficulty": 1,
+   "language": "ru",
+   "options": null,
+   "answer_spec": {
+    "mode": "number",
+    "value": "3",
+    "tolerance": "0.000001"
+   },
+   "skills": [
+    {
+     "slug": "statistics_measures",
      "weight": 1.0,
      "is_primary": true
     }

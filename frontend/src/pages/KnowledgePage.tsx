@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useMemo, useState, type FormEvent } from 'react'
 import { useNavigate } from 'react-router-dom'
-import { api } from '../api'
+import { api, apiDownload } from '../api'
 import { useI18n } from '../i18n'
 import {
   ErrorBox,
@@ -18,7 +18,7 @@ import {
   statusLabel,
 } from '../ui'
 import KnowledgeGraph, { type KnowledgeRelationItem } from '../KnowledgeGraph'
-import type { SkillDetail, Status, TreeResponse, TreeSkill, TreeSubject } from '../types'
+import type { LibraryFileItem, SkillDetail, Status, TreeResponse, TreeSkill, TreeSubject } from '../types'
 
 const STATUS_ORDER: Status[] = ['ESTABLISHED', 'DEVELOPING', 'PROVISIONAL', 'UNASSESSED', 'REQUIRES_REASSESSMENT']
 
@@ -103,6 +103,7 @@ export default function KnowledgePage() {
   const [notice, setNotice] = useState('')
   const [selectedId, setSelectedId] = useState<number | null>(null)
   const [detail, setDetail] = useState<SkillDetail | null>(null)
+  const [skillFiles, setSkillFiles] = useState<LibraryFileItem[]>([])
   const [detailLoading, setDetailLoading] = useState(false)
   const [modal, setModal] = useState<ModalState | null>(null)
   const [modalError, setModalError] = useState('')
@@ -114,7 +115,12 @@ export default function KnowledgePage() {
     async (skillId: number) => {
       setDetailLoading(true)
       try {
-        setDetail(await api<SkillDetail>(`/knowledge/skills/${skillId}`))
+        const [skillDetail, files] = await Promise.all([
+          api<SkillDetail>(`/knowledge/skills/${skillId}`),
+          api<{ files: LibraryFileItem[] }>(`/library/files?skill_id=${skillId}`),
+        ])
+        setDetail(skillDetail)
+        setSkillFiles(files.files)
       } catch (err) {
         setError(apiErrorText(err, t as never))
       } finally {
@@ -145,6 +151,7 @@ export default function KnowledgePage() {
   const openSkill = (skillId: number) => {
     setSelectedId(skillId)
     setDetail(null)
+    setSkillFiles([])
     void loadDetail(skillId)
   }
 
@@ -553,6 +560,27 @@ export default function KnowledgePage() {
                       >
                         <Icon name="arrowRight" size={14} />
                         {rel.title}
+                      </button>
+                    ))}
+                  </div>
+                )}
+              </div>
+
+              <div>
+                <div className="rec-meta">{t('libFilesTitle')}</div>
+                {skillFiles.length === 0 ? (
+                  <div className="thinking mt-3">{t('libNoFiles')}</div>
+                ) : (
+                  <div className="mt-2 flex flex-wrap gap-2">
+                    {skillFiles.map((file) => (
+                      <button
+                        key={file.id}
+                        type="button"
+                        className="inline-flex cursor-pointer items-center gap-1.5 rounded-xl border border-border bg-panel-2 px-3 py-2 text-left text-[13px] font-semibold text-text-2 transition hover:border-accent-text hover:text-text"
+                        onClick={() => void apiDownload(`/library/files/${file.id}/download`, file.name).catch((err) => setError(apiErrorText(err, t as never)))}
+                      >
+                        <Icon name="download" size={14} />
+                        {file.name}
                       </button>
                     ))}
                   </div>

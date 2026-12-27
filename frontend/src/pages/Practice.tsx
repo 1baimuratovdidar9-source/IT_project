@@ -6,6 +6,7 @@ import { extractExpressionsFromText } from '../graph/storage'
 import { ErrorBox, Icon, fmtDecimal, fmtPercent, statusLabel, apiErrorText, STATUS_COLORS } from '../ui'
 import { choiceOptions, choiceText } from '../choices'
 import ErrorReason from '../ErrorReason'
+import HypothesisCard from '../HypothesisCard'
 import TutorPanel, { useTutorStatus } from '../TutorPanel'
 import type { AttemptResult, Question, SkillState } from '../types'
 
@@ -561,11 +562,14 @@ export default function Practice({ queue, skillTitle, source, skillId, topicTitl
                 </div>
               )}
               {!result.validation.is_correct && result.attempt.id > 0 && (
-                <ErrorReason
-                  key={result.attempt.id}
-                  attemptId={result.attempt.id}
-                  suggested={result.attempt.suggested_error_type}
-                />
+                <>
+                  <ErrorReason
+                    key={result.attempt.id}
+                    attemptId={result.attempt.id}
+                    suggested={result.attempt.suggested_error_type}
+                  />
+                  <HypothesisCard key={`hyp-${result.attempt.id}`} attemptId={result.attempt.id} />
+                </>
               )}
             </div>
 

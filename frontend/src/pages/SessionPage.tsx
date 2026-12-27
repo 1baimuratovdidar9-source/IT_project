@@ -3,6 +3,7 @@ import { useNavigate } from 'react-router-dom'
 import { api } from '../api'
 import { choiceOptions, choiceText } from '../choices'
 import ErrorReason from '../ErrorReason'
+import HypothesisCard from '../HypothesisCard'
 import { useI18n } from '../i18n'
 import { ErrorBox, Icon, Loader, PageHead, apiErrorText } from '../ui'
 import type { AttemptResult, SessionItem, SessionToday } from '../types'
@@ -272,6 +273,7 @@ export default function SessionPage() {
                       attemptId={result.attempt.id}
                       suggested={result.attempt.suggested_error_type}
                     />
+                    <HypothesisCard key={`hyp-${result.attempt.id}`} attemptId={result.attempt.id} />
                   </>
                 )}
               </div>
