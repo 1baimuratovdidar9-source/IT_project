@@ -159,6 +159,22 @@ class QuestionImportIn(BaseModel):
     questions: list[dict] = Field(default_factory=list)
 
 
+class LibraryFileIn(BaseModel):
+    name: str = Field(min_length=1, max_length=255)
+    content_type: str = Field(default="application/octet-stream", max_length=100)
+    data_base64: str = Field(min_length=1)
+    subject_id: int | None = None
+    topic_id: int | None = None
+    skill_id: int | None = None
+
+
+class LibraryFileUpdate(BaseModel):
+    name: str | None = Field(default=None, min_length=1, max_length=255)
+    subject_id: int | None = None
+    topic_id: int | None = None
+    skill_id: int | None = None
+
+
 TutorMode = Literal["explain", "hint", "mistake", "custom"]
 
 

@@ -1801,6 +1801,452 @@
      }
     ]
    }
+  },
+  {
+   "slug": "powers_roots",
+   "title": "Powers and Roots",
+   "description": "Powers with integer and rational exponents, arithmetic roots.",
+   "concepts": [
+    {
+     "slug": "powers_roots_core",
+     "title": "Powers and Roots",
+     "description": "",
+     "skill_groups": [
+      {
+       "slug": "powers_roots_ops",
+       "title": "Powers and Roots",
+       "skills": [
+        {
+         "slug": "power_properties",
+         "title": "Apply properties of powers",
+         "description": "Multiply and divide powers, raise a power to a power, evaluate negative exponents."
+        },
+        {
+         "slug": "roots_eval",
+         "title": "Evaluate arithmetic roots",
+         "description": "Find square and cube roots, add roots and numbers."
+        },
+        {
+         "slug": "roots_properties",
+         "title": "Apply properties of roots",
+         "description": "Multiply and divide roots and take a factor out of a root."
+        }
+       ]
+      }
+     ]
+    }
+   ],
+   "theory": {
+    "title": "Powers and Roots",
+    "body": "A power aⁿ shows how many times the number a is taken as a factor. To multiply powers with the same base, add the exponents; to divide, subtract them; to raise a power to a power, multiply them. A negative exponent means a reciprocal: a⁻ⁿ = 1/aⁿ.\n\nThe arithmetic root √a is a non-negative number whose square equals a. The root of a product equals the product of the roots, and a factor can be taken out of a root: √50 = √(25 · 2) = 5√2. These rules help to simplify expressions and solve equations.",
+    "formulas": [
+     "aᵐ · aⁿ = aᵐ⁺ⁿ",
+     "aᵐ : aⁿ = aᵐ⁻ⁿ",
+     "(aᵐ)ⁿ = aᵐⁿ",
+     "a⁻ⁿ = 1/aⁿ",
+     "√(a · b) = √a · √b",
+     "√(a/b) = √a / √b"
+    ],
+    "examples": [
+     {
+      "title": "Multiplying powers",
+      "steps": [
+       "2⁵ · 2³",
+       "The bases are equal, add the exponents: 2⁵⁺³",
+       "2⁸ = 256"
+      ]
+     },
+     {
+      "title": "Taking a factor out of a root",
+      "steps": [
+       "√50",
+       "50 = 25 · 2",
+       "√(25 · 2) = 5√2"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "slug": "logarithms",
+   "title": "Logarithms",
+   "description": "Definition of a logarithm, its properties and evaluation.",
+   "concepts": [
+    {
+     "slug": "logarithms_core",
+     "title": "Logarithms",
+     "description": "",
+     "skill_groups": [
+      {
+       "slug": "logarithms_ops",
+       "title": "Logarithms",
+       "skills": [
+        {
+         "slug": "log_definition",
+         "title": "Understand the definition of a logarithm",
+         "description": "Write a logarithm as a power and solve basic equalities."
+        },
+        {
+         "slug": "log_eval",
+         "title": "Evaluate logarithms",
+         "description": "Find logarithm values from the definition and basic values."
+        },
+        {
+         "slug": "log_properties",
+         "title": "Apply properties of logarithms",
+         "description": "Use the logarithm of a product, quotient and power."
+        }
+       ]
+      }
+     ]
+    }
+   ],
+   "theory": {
+    "title": "Logarithms",
+    "body": "The logarithm of b to base a is the power c to which a must be raised to get b: logₐ b = c means aᶜ = b. The base a is greater than zero and not equal to one, and the number b is positive.\n\nThe logarithm of one is zero for any base, and the logarithm of the base itself is one. Useful properties: the logarithm of a product is the sum of the logarithms, the logarithm of a quotient is the difference, and an exponent can be moved in front of the logarithm as a factor.",
+    "formulas": [
+     "logₐ b = c ⇔ aᶜ = b",
+     "logₐ 1 = 0",
+     "logₐ a = 1",
+     "logₐ(x · y) = logₐ x + logₐ y",
+     "logₐ(x / y) = logₐ x − logₐ y",
+     "logₐ xᵏ = k · logₐ x"
+    ],
+    "examples": [
+     {
+      "title": "Evaluating a logarithm",
+      "steps": [
+       "log₃ 27",
+       "3³ = 27",
+       "log₃ 27 = 3"
+      ]
+     },
+     {
+      "title": "Logarithm of a product",
+      "steps": [
+       "log₂ 3 + log₂ 5",
+       "log₂ (3 · 5)",
+       "log₂ 15"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "slug": "trigonometry",
+   "title": "Trigonometry",
+   "description": "Sine, cosine, tangent, the basic trigonometric identity and simple equations.",
+   "concepts": [
+    {
+     "slug": "trigonometry_core",
+     "title": "Trigonometry",
+     "description": "",
+     "skill_groups": [
+      {
+       "slug": "trigonometry_ops",
+       "title": "Trigonometry",
+       "skills": [
+        {
+         "slug": "trig_values",
+         "title": "Values of sine, cosine and tangent",
+         "description": "Find trigonometric values for the angles 0°, 30°, 45°, 60° and 90°."
+        },
+        {
+         "slug": "trig_identities",
+         "title": "Basic trigonometric identity",
+         "description": "Use the equality sin²x + cos²x = 1."
+        },
+        {
+         "slug": "trig_equations",
+         "title": "Simple trigonometric equations",
+         "description": "Solve sin x = a and cos x = a on a given interval."
+        }
+       ]
+      }
+     ]
+    }
+   ],
+   "theory": {
+    "title": "Trigonometry",
+    "body": "In a right triangle the sine of an acute angle is the ratio of the opposite leg to the hypotenuse, and the cosine is the ratio of the adjacent leg to the hypotenuse. For the angles 0°, 30°, 45°, 60° and 90° the values are known: sin 30° = 0.5, cos 60° = 0.5, sin 45° = cos 45° = √2/2.\n\nThe Pythagorean theorem gives the basic trigonometric identity: sin²x + cos²x = 1. It links the sine and cosine of one angle and helps to find one value from the other. Simple equations sin x = a and cos x = a are solved with the value table on the given interval.",
+    "formulas": [
+     "sin²x + cos²x = 1",
+     "sin 30° = 1/2",
+     "cos 60° = 1/2",
+     "sin 45° = cos 45° = √2/2",
+     "tg x = sin x / cos x"
+    ],
+    "examples": [
+     {
+      "title": "Sine value",
+      "steps": [
+       "sin 30°",
+       "From the table sin 30° = 0.5"
+      ]
+     },
+     {
+      "title": "Basic identity",
+      "steps": [
+       "sin α = 0.6, α is acute",
+       "cos²α = 1 − 0.36 = 0.64",
+       "cos α = 0.8"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "slug": "derivative",
+   "title": "Derivative",
+   "description": "Derivative of a power function, differentiation rules and tangent problems.",
+   "concepts": [
+    {
+     "slug": "derivative_core",
+     "title": "Derivative",
+     "description": "",
+     "skill_groups": [
+      {
+       "slug": "derivative_ops",
+       "title": "Derivative",
+       "skills": [
+        {
+         "slug": "derivative_power",
+         "title": "Derivative of a power function",
+         "description": "Find the derivative of xⁿ and of a constant."
+        },
+        {
+         "slug": "derivative_rules",
+         "title": "Differentiation rules",
+         "description": "Differentiate sums, products and quotients of functions."
+        },
+        {
+         "slug": "derivative_apply",
+         "title": "Apply the derivative",
+         "description": "Find the slope of a tangent and extremum points."
+        }
+       ]
+      }
+     ]
+    }
+   ],
+   "theory": {
+    "title": "Derivative",
+    "body": "The derivative of a function shows how fast its value changes when the argument changes. For a power function the rule is simple: the derivative of xⁿ is n · xⁿ⁻¹. The derivative of a constant is zero.\n\nThe derivative of a sum is the sum of the derivatives. At a point the derivative equals the slope of the tangent to the graph. If the derivative changes sign from minus to plus, the function has a minimum at that point, and from plus to minus — a maximum.",
+    "formulas": [
+     "(xⁿ)′ = n · xⁿ⁻¹",
+     "(c)′ = 0",
+     "(u + v)′ = u′ + v′",
+     "(u · v)′ = u′v + uv′",
+     "k = f′(x₀) is the slope of the tangent"
+    ],
+    "examples": [
+     {
+      "title": "Derivative of a power",
+      "steps": [
+       "f(x) = x³",
+       "f′(x) = 3x²",
+       "f′(2) = 3 · 4 = 12"
+      ]
+     },
+     {
+      "title": "Derivative of a sum",
+      "steps": [
+       "f(x) = x² + 3x",
+       "f′(x) = 2x + 3",
+       "f′(2) = 7"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "slug": "exp_log_equations",
+   "title": "Exponential and Logarithmic Equations",
+   "description": "Equations and inequalities with powers and logarithms.",
+   "concepts": [
+    {
+     "slug": "exp_log_equations_core",
+     "title": "Exponential and Logarithmic Equations",
+     "description": "",
+     "skill_groups": [
+      {
+       "slug": "exp_log_equations_ops",
+       "title": "Exponential and Logarithmic Equations",
+       "skills": [
+        {
+         "slug": "exp_equations",
+         "title": "Exponential equations",
+         "description": "Reduce powers to a common base and equate the exponents."
+        },
+        {
+         "slug": "log_equations",
+         "title": "Logarithmic equations",
+         "description": "Move from a logarithm to a power and respect the domain."
+        },
+        {
+         "slug": "exp_inequalities",
+         "title": "Exponential inequalities",
+         "description": "Solve inequalities like aˣ > aᵇ for a > 1."
+        }
+       ]
+      }
+     ]
+    }
+   ],
+   "theory": {
+    "title": "Exponential and Logarithmic Equations",
+    "body": "In an exponential equation the powers are reduced to a common base. If aᶜ = aᵈ and the base a is greater than zero and not equal to one, the exponents are equal: c = d. So the equation 2ˣ = 8 turns into 2ˣ = 2³ with the answer x = 3.\n\nA logarithmic equation logₐ x = b is solved by definition: x = aᵇ. The argument of the logarithm must be positive. In exponential inequalities with a base greater than one the inequality sign stays the same: from 2ˣ > 8 = 2³ it follows that x > 3.",
+    "formulas": [
+     "aᶜ = aᵈ ⇔ c = d (a > 0, a ≠ 1)",
+     "logₐ x = b ⇔ x = aᵇ, x > 0",
+     "aˣ > aᵇ ⇔ x > b for a > 1",
+     "aˣ < aᵇ ⇔ x < b for a > 1"
+    ],
+    "examples": [
+     {
+      "title": "Exponential equation",
+      "steps": [
+       "2ˣ = 8",
+       "8 = 2³",
+       "x = 3"
+      ]
+     },
+     {
+      "title": "Logarithmic equation",
+      "steps": [
+       "log₂ x = 4",
+       "x = 2⁴",
+       "x = 16"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "slug": "integrals",
+   "title": "Integrals",
+   "description": "Antiderivative, definite integral and the area under a curve.",
+   "concepts": [
+    {
+     "slug": "integrals_core",
+     "title": "Integrals",
+     "description": "",
+     "skill_groups": [
+      {
+       "slug": "integrals_ops",
+       "title": "Integrals",
+       "skills": [
+        {
+         "slug": "antiderivative",
+         "title": "Antiderivative",
+         "description": "Find an antiderivative and check it by differentiation."
+        },
+        {
+         "slug": "definite_integral",
+         "title": "Definite integral",
+         "description": "Evaluate a definite integral with the Newton–Leibniz formula."
+        },
+        {
+         "slug": "area_by_integral",
+         "title": "Area by integral",
+         "description": "Find the area under a graph on an interval."
+        }
+       ]
+      }
+     ]
+    }
+   ],
+   "theory": {
+    "title": "Integrals",
+    "body": "An antiderivative of a function f(x) is a function F(x) whose derivative equals f(x). For example, an antiderivative of f(x) = 2x is x² because (x²)′ = 2x. Differentiation and finding an antiderivative are inverse operations.\n\nA definite integral from a to b is found with the Newton–Leibniz formula: it is the difference of the antiderivative values F(b) − F(a). Geometrically, the definite integral of a non-negative function equals the area of the figure under its graph on the interval from a to b.",
+    "formulas": [
+     "F′(x) = f(x)",
+     "∫ xⁿ dx = xⁿ⁺¹/(n + 1) + C (n ≠ −1)",
+     "∫ₐᵇ f(x) dx = F(b) − F(a)",
+     "S = ∫ₐᵇ f(x) dx for f(x) ≥ 0"
+    ],
+    "examples": [
+     {
+      "title": "Antiderivative",
+      "steps": [
+       "f(x) = 2x",
+       "F(x) = x² because (x²)′ = 2x"
+      ]
+     },
+     {
+      "title": "Definite integral",
+      "steps": [
+       "∫₀² 2x dx",
+       "F(x) = x²",
+       "F(2) − F(0) = 4 − 0 = 4"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "slug": "probability_statistics",
+   "title": "Probability and Statistics",
+   "description": "Classical probability, independent events and summary measures of data.",
+   "concepts": [
+    {
+     "slug": "probability_statistics_core",
+     "title": "Probability and Statistics",
+     "description": "",
+     "skill_groups": [
+      {
+       "slug": "probability_statistics_ops",
+       "title": "Probability and Statistics",
+       "skills": [
+        {
+         "slug": "probability_classical",
+         "title": "Classical probability",
+         "description": "Find a probability as the ratio of favourable outcomes to all outcomes."
+        },
+        {
+         "slug": "probability_events",
+         "title": "Independent events",
+         "description": "Find the probability of independent events happening together."
+        },
+        {
+         "slug": "statistics_measures",
+         "title": "Mean, mode and median",
+         "description": "Find the arithmetic mean, mode and median of a data set."
+        }
+       ]
+      }
+     ]
+    }
+   ],
+   "theory": {
+    "title": "Probability and Statistics",
+    "body": "The classical probability of an event is the ratio of favourable outcomes to all equally possible outcomes: P = m/n. A probability always lies between 0 and 1. For example, the probability of rolling an even number on a die is 3/6 = 0.5.\n\nFor independent events the probability that both happen equals the product of the probabilities: P(A · B) = P(A) · P(B). In statistics a data set is described by the arithmetic mean, the mode (the most frequent value) and the median (the middle value of the sorted set).",
+    "formulas": [
+     "P = m / n",
+     "0 ≤ P(A) ≤ 1",
+     "P(A · B) = P(A) · P(B) for independent events",
+     "Mean = sum of numbers / number of numbers",
+     "Median is the middle value of the sorted set"
+    ],
+    "examples": [
+     {
+      "title": "Probability",
+      "steps": [
+       "A box has 5 red and 3 blue balls",
+       "8 balls in total, 5 are favourable",
+       "P = 5/8 = 0.625"
+      ]
+     },
+     {
+      "title": "Mean and median",
+      "steps": [
+       "Data set: 3, 1, 7, 5, 9",
+       "Mean: (3 + 1 + 7 + 5 + 9) / 5 = 5",
+       "The median of the sorted set 1, 3, 5, 7, 9 is 5"
+      ]
+     }
+    ]
+   }
   }
  ],
  "questions": [
@@ -3231,6 +3677,590 @@
    "external_key": "math-v12-71",
    "prompt": "Points (−1; 2) and (2; 6) are opposite vertices of a rectangle with sides parallel to the axes. Find its area.",
    "explanation": "Width: 2 − (−1) = 3. Height: 6 − 2 = 4. Area: 3 · 4 = 12."
+  },
+  {
+   "external_key": "math-v15-0",
+   "prompt": "Evaluate: 2⁵ · 2³.",
+   "explanation": "The bases are equal, so add the exponents: 2⁵⁺³ = 2⁸ = 256."
+  },
+  {
+   "external_key": "math-v15-1",
+   "prompt": "Evaluate: 3⁴ : 3².",
+   "explanation": "Subtract the exponents: 3⁴⁻² = 3² = 9."
+  },
+  {
+   "external_key": "math-v15-2",
+   "prompt": "Evaluate: 5⁻².",
+   "explanation": "A negative exponent means a reciprocal: 5⁻² = 1/5² = 1/25 = 0.04."
+  },
+  {
+   "external_key": "math-v15-3",
+   "prompt": "Which value equals (2³)²?",
+   "explanation": "When raising a power to a power, multiply the exponents: (2³)² = 2⁶ = 64.",
+   "options": [
+    {
+     "id": "a",
+     "text": "64"
+    },
+    {
+     "id": "b",
+     "text": "32"
+    },
+    {
+     "id": "c",
+     "text": "16"
+    },
+    {
+     "id": "d",
+     "text": "128"
+    }
+   ]
+  },
+  {
+   "external_key": "math-v15-4",
+   "prompt": "Evaluate: √196.",
+   "explanation": "14² = 196, so √196 = 14."
+  },
+  {
+   "external_key": "math-v15-5",
+   "prompt": "Evaluate: ∛27 + √16.",
+   "explanation": "∛27 = 3 and √16 = 4, so the sum is 3 + 4 = 7."
+  },
+  {
+   "external_key": "math-v15-6",
+   "prompt": "What is √0.16?",
+   "explanation": "0.4² = 0.16, so √0.16 = 0.4.",
+   "options": [
+    {
+     "id": "a",
+     "text": "0.4"
+    },
+    {
+     "id": "b",
+     "text": "0.16"
+    },
+    {
+     "id": "c",
+     "text": "0.8"
+    },
+    {
+     "id": "d",
+     "text": "4"
+    }
+   ]
+  },
+  {
+   "external_key": "math-v15-7",
+   "prompt": "Simplify: √50 = k√2. Find k.",
+   "explanation": "√50 = √(25 · 2) = 5√2, so k = 5."
+  },
+  {
+   "external_key": "math-v15-8",
+   "prompt": "Evaluate: √3 · √12.",
+   "explanation": "√3 · √12 = √36 = 6."
+  },
+  {
+   "external_key": "math-v15-9",
+   "prompt": "Evaluate: √72 : √2.",
+   "explanation": "√72 : √2 = √(72 : 2) = √36 = 6."
+  },
+  {
+   "external_key": "math-v15-10",
+   "prompt": "What is log₂ 8?",
+   "explanation": "log₂ 8 is the power you raise 2 to in order to get 8: 2³ = 8, so log₂ 8 = 3.",
+   "options": [
+    {
+     "id": "a",
+     "text": "3"
+    },
+    {
+     "id": "b",
+     "text": "2"
+    },
+    {
+     "id": "c",
+     "text": "4"
+    },
+    {
+     "id": "d",
+     "text": "8"
+    }
+   ]
+  },
+  {
+   "external_key": "math-v15-11",
+   "prompt": "Evaluate: log₃ 27.",
+   "explanation": "3³ = 27, so log₃ 27 = 3."
+  },
+  {
+   "external_key": "math-v15-12",
+   "prompt": "Evaluate: log₅ 1.",
+   "explanation": "Any number to the power 0 equals 1: 5⁰ = 1, so log₅ 1 = 0."
+  },
+  {
+   "external_key": "math-v15-13",
+   "prompt": "Evaluate: log₂ 32.",
+   "explanation": "2⁵ = 32, so log₂ 32 = 5."
+  },
+  {
+   "external_key": "math-v15-14",
+   "prompt": "Evaluate: log₄ 16 + log₃ 9.",
+   "explanation": "log₄ 16 = 2 because 4² = 16, log₃ 9 = 2 because 3² = 9, the sum is 2 + 2 = 4."
+  },
+  {
+   "external_key": "math-v15-15",
+   "prompt": "Evaluate: lg 1000, where lg means the base-10 logarithm.",
+   "explanation": "10³ = 1000, so lg 1000 = 3."
+  },
+  {
+   "external_key": "math-v15-16",
+   "prompt": "What is log₂ 3 + log₂ 5?",
+   "explanation": "The sum of logarithms with the same base is the logarithm of the product: log₂ 3 + log₂ 5 = log₂ (3 · 5) = log₂ 15.",
+   "options": [
+    {
+     "id": "a",
+     "text": "log₂ 15"
+    },
+    {
+     "id": "b",
+     "text": "log₂ 8"
+    },
+    {
+     "id": "c",
+     "text": "log₂ 2"
+    },
+    {
+     "id": "d",
+     "text": "log₅ 8"
+    }
+   ]
+  },
+  {
+   "external_key": "math-v15-17",
+   "prompt": "Evaluate: log₆ 18 − log₆ 3.",
+   "explanation": "The difference of logarithms is the logarithm of the quotient: log₆ (18 : 3) = log₆ 6 = 1."
+  },
+  {
+   "external_key": "math-v15-18",
+   "prompt": "Evaluate: 2 to the power log₂ 7.",
+   "explanation": "By the definition of a logarithm, 2 to the power log₂ 7 equals 7."
+  },
+  {
+   "external_key": "math-v15-19",
+   "prompt": "Evaluate: log₂ 24 − log₂ 6.",
+   "explanation": "log₂ (24 : 6) = log₂ 4 = 2 because 2² = 4."
+  },
+  {
+   "external_key": "math-v15-20",
+   "prompt": "What is sin 30°?",
+   "explanation": "From the value table sin 30° = 1/2 = 0.5."
+  },
+  {
+   "external_key": "math-v15-21",
+   "prompt": "What is cos 60°?",
+   "explanation": "From the value table cos 60° = 1/2 = 0.5."
+  },
+  {
+   "external_key": "math-v15-22",
+   "prompt": "What is sin 90°?",
+   "explanation": "At 90° the opposite side equals the hypotenuse, so sin 90° = 1."
+  },
+  {
+   "external_key": "math-v15-23",
+   "prompt": "What is cos 0°?",
+   "explanation": "At 0° the adjacent side equals the hypotenuse, so cos 0° = 1.",
+   "options": [
+    {
+     "id": "a",
+     "text": "1"
+    },
+    {
+     "id": "b",
+     "text": "0"
+    },
+    {
+     "id": "c",
+     "text": "-1"
+    },
+    {
+     "id": "d",
+     "text": "0.5"
+    }
+   ]
+  },
+  {
+   "external_key": "math-v15-24",
+   "prompt": "What is tg 45°?",
+   "explanation": "tg 45° = sin 45° / cos 45° = 1 because the legs are equal."
+  },
+  {
+   "external_key": "math-v15-25",
+   "prompt": "Find cos α if sin α = 0.6 and α is an acute angle.",
+   "explanation": "By the basic identity cos²α = 1 − sin²α = 1 − 0.36 = 0.64. The cosine of an acute angle is positive: cos α = 0.8."
+  },
+  {
+   "external_key": "math-v15-26",
+   "prompt": "Evaluate: sin²30° + cos²30°.",
+   "explanation": "By the basic trigonometric identity, the sum of the squares of sine and cosine of the same angle is 1."
+  },
+  {
+   "external_key": "math-v15-27",
+   "prompt": "What is sin²x + cos²x for any angle x?",
+   "explanation": "This is the basic trigonometric identity: sin²x + cos²x = 1 for any x.",
+   "options": [
+    {
+     "id": "a",
+     "text": "1"
+    },
+    {
+     "id": "b",
+     "text": "0"
+    },
+    {
+     "id": "c",
+     "text": "2"
+    },
+    {
+     "id": "d",
+     "text": "depends on x"
+    }
+   ]
+  },
+  {
+   "external_key": "math-v15-28",
+   "prompt": "Solve cos x = 0.5 on [0°; 90°]. Find x in degrees.",
+   "explanation": "cos 60° = 0.5 and 60° lies in [0°; 90°], so x = 60°."
+  },
+  {
+   "external_key": "math-v15-29",
+   "prompt": "Solve sin x = 1 on [0°; 180°]. Find x in degrees.",
+   "explanation": "sin 90° = 1 and 90° lies in [0°; 180°], so x = 90°."
+  },
+  {
+   "external_key": "math-v15-30",
+   "prompt": "f(x) = x³. Find f′(2).",
+   "explanation": "f′(x) = 3x², so f′(2) = 3 · 2² = 12."
+  },
+  {
+   "external_key": "math-v15-31",
+   "prompt": "f(x) = 5x⁴. Find f′(1).",
+   "explanation": "f′(x) = 5 · 4x³ = 20x³, so f′(1) = 20."
+  },
+  {
+   "external_key": "math-v15-32",
+   "prompt": "f(x) = 7. Find f′(3).",
+   "explanation": "The derivative of a constant is zero, so f′(3) = 0."
+  },
+  {
+   "external_key": "math-v15-33",
+   "prompt": "What is the derivative of a constant?",
+   "explanation": "A constant does not change, so its derivative is zero.",
+   "options": [
+    {
+     "id": "a",
+     "text": "0"
+    },
+    {
+     "id": "b",
+     "text": "1"
+    },
+    {
+     "id": "c",
+     "text": "the constant itself"
+    },
+    {
+     "id": "d",
+     "text": "x"
+    }
+   ]
+  },
+  {
+   "external_key": "math-v15-34",
+   "prompt": "f(x) = x² + 3x. Find f′(2).",
+   "explanation": "f′(x) = 2x + 3, so f′(2) = 4 + 3 = 7."
+  },
+  {
+   "external_key": "math-v15-35",
+   "prompt": "f(x) = x⁵ − 2x². Find f′(1).",
+   "explanation": "f′(x) = 5x⁴ − 4x, so f′(1) = 5 − 4 = 1."
+  },
+  {
+   "external_key": "math-v15-36",
+   "prompt": "f(x) = 2x³ − 3x². Find f′(1).",
+   "explanation": "f′(x) = 6x² − 6x, so f′(1) = 6 − 6 = 0."
+  },
+  {
+   "external_key": "math-v15-37",
+   "prompt": "f(x) = x². Find the slope of the tangent at x = 3.",
+   "explanation": "The tangent slope equals the derivative at the point: f′(x) = 2x, f′(3) = 6."
+  },
+  {
+   "external_key": "math-v15-38",
+   "prompt": "f(x) = x² − 4x. Find x such that f′(x) = 0.",
+   "explanation": "f′(x) = 2x − 4. Solving 2x − 4 = 0 gives x = 2."
+  },
+  {
+   "external_key": "math-v15-39",
+   "prompt": "f(x) = x³ − 3x. Find f′(2).",
+   "explanation": "f′(x) = 3x² − 3, so f′(2) = 12 − 3 = 9."
+  },
+  {
+   "external_key": "math-v15-40",
+   "prompt": "Solve 2ˣ = 8.",
+   "explanation": "8 = 2³, so 2ˣ = 2³ and x = 3."
+  },
+  {
+   "external_key": "math-v15-41",
+   "prompt": "Solve 3ˣ = 1/9.",
+   "explanation": "1/9 = 3⁻², so x = -2."
+  },
+  {
+   "external_key": "math-v15-42",
+   "prompt": "Solve 5ˣ = 1.",
+   "explanation": "5⁰ = 1, so x = 0."
+  },
+  {
+   "external_key": "math-v15-43",
+   "prompt": "Which number is a root of 2ˣ = 16?",
+   "explanation": "16 = 2⁴, so x = 4.",
+   "options": [
+    {
+     "id": "a",
+     "text": "4"
+    },
+    {
+     "id": "b",
+     "text": "2"
+    },
+    {
+     "id": "c",
+     "text": "8"
+    },
+    {
+     "id": "d",
+     "text": "6"
+    }
+   ]
+  },
+  {
+   "external_key": "math-v15-44",
+   "prompt": "Solve 2 to the power x + 1 = 32.",
+   "explanation": "32 = 2⁵, so x + 1 = 5 and x = 4."
+  },
+  {
+   "external_key": "math-v15-45",
+   "prompt": "Solve log₂ x = 4.",
+   "explanation": "By the definition of a logarithm x = 2⁴ = 16."
+  },
+  {
+   "external_key": "math-v15-46",
+   "prompt": "Solve lg x = 2.",
+   "explanation": "lg is the base-10 logarithm, so x = 10² = 100."
+  },
+  {
+   "external_key": "math-v15-47",
+   "prompt": "Which number is a root of log₂ x = 5?",
+   "explanation": "x = 2⁵ = 32.",
+   "options": [
+    {
+     "id": "a",
+     "text": "32"
+    },
+    {
+     "id": "b",
+     "text": "25"
+    },
+    {
+     "id": "c",
+     "text": "10"
+    },
+    {
+     "id": "d",
+     "text": "5"
+    }
+   ]
+  },
+  {
+   "external_key": "math-v15-48",
+   "prompt": "Solve 2ˣ > 8. Find the smallest integer x.",
+   "explanation": "8 = 2³ and the base 2 is greater than 1, so x > 3. The smallest integer is x = 4."
+  },
+  {
+   "external_key": "math-v15-49",
+   "prompt": "Solve 2ˣ < 16. Find the largest integer x.",
+   "explanation": "16 = 2⁴, so x < 4. The largest integer is x = 3."
+  },
+  {
+   "external_key": "math-v15-50",
+   "prompt": "For f(x) = 2x find the antiderivative F with F(0) = 0. What is F(3)?",
+   "explanation": "An antiderivative of f(x) = 2x is F(x) = x². Then F(3) = 3² = 9."
+  },
+  {
+   "external_key": "math-v15-51",
+   "prompt": "Which function is an antiderivative of f(x) = x²?",
+   "explanation": "The derivative of x³/3 is (1/3) · 3x² = x².",
+   "options": [
+    {
+     "id": "a",
+     "text": "x³/3"
+    },
+    {
+     "id": "b",
+     "text": "2x"
+    },
+    {
+     "id": "c",
+     "text": "x³"
+    },
+    {
+     "id": "d",
+     "text": "3x²"
+    }
+   ]
+  },
+  {
+   "external_key": "math-v15-52",
+   "prompt": "For f(x) = 3x² the antiderivative is x³ + C. Find its value at x = 2 if C = 0.",
+   "explanation": "For C = 0 the antiderivative is x³. At x = 2 we get 2³ = 8."
+  },
+  {
+   "external_key": "math-v15-53",
+   "prompt": "Evaluate: the integral of 2x from 0 to 2.",
+   "explanation": "An antiderivative is x². By the Newton–Leibniz formula: F(2) − F(0) = 4 − 0 = 4."
+  },
+  {
+   "external_key": "math-v15-54",
+   "prompt": "Evaluate: the integral of 3x² from 0 to 1.",
+   "explanation": "An antiderivative is x³: F(1) − F(0) = 1 − 0 = 1."
+  },
+  {
+   "external_key": "math-v15-55",
+   "prompt": "Evaluate: the integral of 2x from 1 to 2.",
+   "explanation": "An antiderivative is x²: F(2) − F(1) = 4 − 1 = 3."
+  },
+  {
+   "external_key": "math-v15-56",
+   "prompt": "What is the integral of 1 from 0 to 1?",
+   "explanation": "An antiderivative of 1 is x, so F(1) − F(0) = 1 − 0 = 1.",
+   "options": [
+    {
+     "id": "a",
+     "text": "1"
+    },
+    {
+     "id": "b",
+     "text": "0"
+    },
+    {
+     "id": "c",
+     "text": "2"
+    },
+    {
+     "id": "d",
+     "text": "0.5"
+    }
+   ]
+  },
+  {
+   "external_key": "math-v15-57",
+   "prompt": "Find the area under y = x on [0; 2].",
+   "explanation": "The area equals the integral of x from 0 to 2. An antiderivative is x²/2, so F(2) − F(0) = 2 − 0 = 2."
+  },
+  {
+   "external_key": "math-v15-58",
+   "prompt": "Find the area under y = 2x on [0; 3].",
+   "explanation": "The area equals the integral of 2x from 0 to 3. An antiderivative is x², so F(3) − F(0) = 9 − 0 = 9."
+  },
+  {
+   "external_key": "math-v15-59",
+   "prompt": "Find the area under y = x² on [0; 3].",
+   "explanation": "The area equals the integral of x² from 0 to 3. An antiderivative is x³/3, so F(3) − F(0) = 27/3 = 9."
+  },
+  {
+   "external_key": "math-v15-60",
+   "prompt": "A box has 5 red and 3 blue balls. What is the probability of drawing a red ball?",
+   "explanation": "There are 8 balls in total and 5 are red, so P = 5/8 = 0.625."
+  },
+  {
+   "external_key": "math-v15-61",
+   "prompt": "What is the probability of rolling an even number on a die?",
+   "explanation": "Even numbers on a die are 2, 4, 6 — three out of six. P = 3/6 = 0.5."
+  },
+  {
+   "external_key": "math-v15-62",
+   "prompt": "Which value cannot be the probability of an event?",
+   "explanation": "A probability always lies between 0 and 1, so -0.2 is impossible.",
+   "options": [
+    {
+     "id": "a",
+     "text": "-0.2"
+    },
+    {
+     "id": "b",
+     "text": "0"
+    },
+    {
+     "id": "c",
+     "text": "0.5"
+    },
+    {
+     "id": "d",
+     "text": "1"
+    }
+   ]
+  },
+  {
+   "external_key": "math-v15-63",
+   "prompt": "A lottery has 100 tickets and 4 are winning. What is the probability of buying a winning ticket?",
+   "explanation": "There are 4 favourable outcomes out of 100, so P = 4/100 = 0.04."
+  },
+  {
+   "external_key": "math-v15-64",
+   "prompt": "A coin is tossed twice. What is the probability of heads both times?",
+   "explanation": "The tosses are independent: P = 0.5 · 0.5 = 0.25."
+  },
+  {
+   "external_key": "math-v15-65",
+   "prompt": "The probability of hitting a target is 0.8. Find the probability of two independent hits in a row.",
+   "explanation": "The events are independent, so P = 0.8 · 0.8 = 0.64."
+  },
+  {
+   "external_key": "math-v15-66",
+   "prompt": "P(A) = 0.3 and P(B) = 0.5. A and B are independent. What is the probability of both events?",
+   "explanation": "For independent events multiply the probabilities: 0.3 · 0.5 = 0.15.",
+   "options": [
+    {
+     "id": "a",
+     "text": "0.15"
+    },
+    {
+     "id": "b",
+     "text": "0.8"
+    },
+    {
+     "id": "c",
+     "text": "0.2"
+    },
+    {
+     "id": "d",
+     "text": "0.35"
+    }
+   ]
+  },
+  {
+   "external_key": "math-v15-67",
+   "prompt": "Find the arithmetic mean of 2, 4, 6, 8.",
+   "explanation": "The sum is 20 and there are 4 numbers, so the mean is 20 / 4 = 5."
+  },
+  {
+   "external_key": "math-v15-68",
+   "prompt": "Find the median of the data set: 3, 1, 7, 5, 9.",
+   "explanation": "Sort the set: 1, 3, 5, 7, 9. The middle number is 5."
+  },
+  {
+   "external_key": "math-v15-69",
+   "prompt": "Find the mode of the data set: 2, 3, 3, 5, 7, 3, 8.",
+   "explanation": "The number 3 appears most often — three times."
   }
  ]
 }

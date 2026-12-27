@@ -103,6 +103,8 @@ const ICONS: Record<string, ReactNode> = {
   ),
   flame: <path d="M12 22c4 0 7-2.7 7-6.6 0-2.8-1.7-4.7-3.6-6.3C14 7.8 13 6.2 13 3c-3 1.6-5 4.5-5 7.5 0 1.5.5 2.7 1.3 3.7-.8-.2-1.6-.7-2.2-1.4C6.4 14 6 15.8 6 17.2 6 20.1 8.6 22 12 22z" />,
   book: <path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20M4 19.5V5a2 2 0 0 1 2-2h13a1 1 0 0 1 1 1v13H6.5A2.5 2.5 0 0 0 4 19.5z" />,
+  folder: <path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z" />,
+  file: <path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8zM14 3v5h5" />,
   mathFraction: (
     <>
       <text x="7" y="11" textAnchor="middle" fontSize="9" fontWeight="700" fill="currentColor" stroke="none">a</text>

@@ -13,7 +13,7 @@ from starlette.exceptions import HTTPException as StarletteHTTPException
 from .core.config import BASE_DIR, settings
 from .core.database import Base, SessionLocal, engine
 from .domain.mastery import MODEL_VERSION
-from .routers import account, analytics, attempts, auth, knowledge, planning, questions, tutor
+from .routers import account, analytics, attempts, auth, knowledge, library, planning, questions, tutor
 from .services.seed import init_seed
 
 
@@ -66,6 +66,7 @@ def create_app() -> FastAPI:
     app.include_router(planning.router, prefix=api_prefix)
     app.include_router(analytics.router, prefix=api_prefix)
     app.include_router(tutor.router, prefix=api_prefix)
+    app.include_router(library.router, prefix=api_prefix)
 
     @app.get("/api/health")
     def health():

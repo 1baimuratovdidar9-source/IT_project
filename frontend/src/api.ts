@@ -106,6 +106,38 @@ export async function apiStream(path: string, { body, signal, onText }: StreamOp
   if (tail) onText(tail)
 }
 
+/** Download a private file with the auth header and save it under the given name. */
+export async function apiDownload(path: string, filename: string): Promise<void> {
+  const headers: Record<string, string> = {}
+  const token = getToken()
+  if (token) headers.Authorization = `Bearer ${token}`
+  let res: Response
+  try {
+    res = await fetch(`/api${path}`, { headers })
+  } catch {
+    throw new ApiError('network', 0, 'network')
+  }
+  if (!res.ok) {
+    let code = 'generic'
+    try {
+      const detail = ((await res.json()) as { detail?: unknown } | null)?.detail
+      if (typeof detail === 'string') code = detail
+    } catch {
+      // keep the generic code
+    }
+    throw new ApiError(code, res.status, code)
+  }
+  const blob = await res.blob()
+  const url = URL.createObjectURL(blob)
+  const anchor = document.createElement('a')
+  anchor.href = url
+  anchor.download = filename
+  document.body.appendChild(anchor)
+  anchor.click()
+  anchor.remove()
+  URL.revokeObjectURL(url)
+}
+
 export function downloadJson(filename: string, data: unknown): void {
   const blob = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' })
   const url = URL.createObjectURL(blob)

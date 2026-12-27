@@ -11,17 +11,18 @@ from ..core.timeutil import iso, utcnow
 from ..deps import get_current_user
 from ..models import (
     Attempt,
+    Concept,
     Goal,
     LearnerSkillState,
+    LibraryFile,
     Question,
     QuestionSkill,
     RecommendationFeedback,
     ReviewItem,
     Skill,
+    SkillGroup,
     Subject,
     Topic,
-    Concept,
-    SkillGroup,
     TutorMessage,
     User,
 )
@@ -214,6 +215,22 @@ def export_data(current: User = Depends(get_current_user), db: Session = Depends
         ).scalars()
     ]
 
+    library_files = [
+        {
+            "id": f.id,
+            "name": f.name,
+            "content_type": f.content_type,
+            "size_bytes": f.size_bytes,
+            "subject_id": f.subject_id,
+            "topic_id": f.topic_id,
+            "skill_id": f.skill_id,
+            "created_at": iso(f.created_at),
+        }
+        for f in db.execute(
+            select(LibraryFile).where(LibraryFile.owner_id == current.id).order_by(LibraryFile.id)
+        ).scalars()
+    ]
+
     return {
         "exported_at": iso(utcnow()),
         "user": user_view(current),
@@ -225,6 +242,7 @@ def export_data(current: User = Depends(get_current_user), db: Session = Depends
         "goals": goals,
         "tutor_messages": tutor_messages,
         "recommendation_feedback": feedback,
+        "library_files": library_files,
     }
 
 

@@ -207,6 +207,31 @@ export interface SkillDetail {
   model_version: string
 }
 
+export interface LibraryFileItem {
+  id: number
+  name: string
+  content_type: string
+  size_bytes: number
+  subject_id: number | null
+  subject_title: string | null
+  topic_id: number | null
+  topic_title: string | null
+  skill_id: number | null
+  skill_title: string | null
+  created_at: string
+}
+
+export interface Hypothesis {
+  skill_id: number
+  skill_title: string
+  topic_title: string
+  reason: 'weak' | 'unchecked'
+  mastery: number | null
+  strength: 'high' | 'medium'
+  message: string
+  diagnostic_question: Question
+}
+
 export interface SessionItem {
   step: 'review' | 'weak' | 'new' | 'check'
   reason: string

@@ -9,6 +9,7 @@ from ..core.database import get_db
 from ..core.timeutil import iso
 from ..deps import get_current_user
 from ..domain.errors import ERROR_TYPES, MAX_NOTE_LENGTH, NOTE_REQUIRED
+from ..domain.hypotheses import build_hypothesis
 from ..models import Attempt, Question, QuestionSkill, Skill, User
 from ..schemas import AttemptIn, ErrorReasonIn
 from ..services.attempt_service import AttemptError, record_attempt
@@ -95,6 +96,21 @@ def set_error_reason(
     db.commit()
     db.refresh(attempt)
     return {"attempt": attempt_view(attempt)}
+
+
+@router.get("/attempts/{attempt_id}/hypothesis")
+def attempt_hypothesis(
+    attempt_id: int,
+    current: User = Depends(get_current_user),
+    db: Session = Depends(get_db),
+):
+    """A checkable guess: the wrong answer may come from a weak prerequisite skill."""
+    attempt = db.execute(
+        select(Attempt).where(Attempt.id == attempt_id, Attempt.user_id == current.id)
+    ).scalar_one_or_none()
+    if attempt is None:
+        raise HTTPException(status_code=404, detail="attempt_not_found")
+    return {"hypothesis": build_hypothesis(db, current, attempt)}
 
 
 @router.get("/attempts")

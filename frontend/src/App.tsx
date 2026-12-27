@@ -6,6 +6,7 @@ import { BrandMark, Icon } from './ui'
 import AuthPage from './pages/AuthPage'
 import DashboardPage from './pages/DashboardPage'
 import LearnPage from './pages/LearnPage'
+import LibraryPage from './pages/LibraryPage'
 import SessionPage from './pages/SessionPage'
 import KnowledgePage from './pages/KnowledgePage'
 import PlannerPage from './pages/PlannerPage'
@@ -18,6 +19,7 @@ import type { MessageKey } from './i18n/ru'
 const NAV_LEARN: { to: string; key: MessageKey; icon: string; end?: boolean }[] = [
   { to: '/', key: 'home', icon: 'home', end: true },
   { to: '/learn', key: 'learn', icon: 'learn' },
+  { to: '/library', key: 'library', icon: 'folder' },
   { to: '/knowledge', key: 'knowledge', icon: 'knowledge' },
   { to: '/graph', key: 'graphCalc', icon: 'graph' },
 ]
@@ -142,6 +144,7 @@ function AppRoutes() {
         <Route path="/" element={<DashboardPage />} />
         <Route path="/learn" element={<LearnPage />} />
         <Route path="/session" element={<SessionPage />} />
+        <Route path="/library" element={<LibraryPage />} />
         <Route path="/knowledge" element={<KnowledgePage />} />
         <Route
           path="/graph"
