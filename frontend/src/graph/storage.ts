@@ -2,6 +2,7 @@ import { createDefaultState, newId, type GraphState, type SavedGraph } from './m
 
 const CURRENT_KEY = 'astra_graph_current_v1'
 const SAVED_KEY = 'astra_graph_saved_v1'
+const SHARE_LINKS_KEY = 'astra_graph_share_links_v1'
 
 function isObject(value: unknown): value is Record<string, unknown> {
   return typeof value === 'object' && value !== null
@@ -126,6 +127,32 @@ export function clearLocalGraphs(): void {
   try {
     localStorage.removeItem(SAVED_KEY)
     localStorage.removeItem(CURRENT_KEY)
+  } catch {
+    /* storage is blocked */
+  }
+}
+
+/** Share links for the owner's graphs, kept in this browser only. */
+export function loadShareLinks(): Record<number, string> {
+  try {
+    const raw = localStorage.getItem(SHARE_LINKS_KEY)
+    if (!raw) return {}
+    const parsed: unknown = JSON.parse(raw)
+    if (!isObject(parsed)) return {}
+    const links: Record<number, string> = {}
+    for (const [key, value] of Object.entries(parsed)) {
+      const id = Number(key)
+      if (Number.isFinite(id) && typeof value === 'string') links[id] = value
+    }
+    return links
+  } catch {
+    return {}
+  }
+}
+
+export function saveShareLinks(links: Record<number, string>): void {
+  try {
+    localStorage.setItem(SHARE_LINKS_KEY, JSON.stringify(links))
   } catch {
     /* storage is blocked */
   }
