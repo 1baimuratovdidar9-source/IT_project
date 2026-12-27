@@ -7,7 +7,7 @@ function isObject(value: unknown): value is Record<string, unknown> {
   return typeof value === 'object' && value !== null
 }
 
-function sanitizeState(raw: unknown): GraphState | null {
+export function sanitizeState(raw: unknown): GraphState | null {
   if (!isObject(raw) || raw.version !== 1) return null
   const base = createDefaultState()
   const expressions = Array.isArray(raw.expressions)
@@ -97,7 +97,8 @@ export function saveCurrentState(state: GraphState): void {
   }
 }
 
-export function listSavedGraphs(): SavedGraph[] {
+/** Saved graphs in the browser. Only used to move old graphs to the account once. */
+export function listLocalGraphs(): SavedGraph[] {
   try {
     const raw = localStorage.getItem(SAVED_KEY)
     if (!raw) return []
@@ -121,28 +122,23 @@ export function listSavedGraphs(): SavedGraph[] {
   }
 }
 
-function writeSaved(list: SavedGraph[]): void {
+export function clearLocalGraphs(): void {
   try {
-    localStorage.setItem(SAVED_KEY, JSON.stringify(list))
+    localStorage.removeItem(SAVED_KEY)
+    localStorage.removeItem(CURRENT_KEY)
   } catch {
-    /* storage is full or blocked */
+    /* storage is blocked */
   }
 }
 
-export function saveGraph(name: string, state: GraphState): SavedGraph {
-  const entry: SavedGraph = {
-    id: newId('graph'),
-    name: name.trim() || new Date().toLocaleString(),
-    savedAt: new Date().toISOString(),
-    state: { ...state, updatedAt: new Date().toISOString() },
-  }
-  const list = [entry, ...listSavedGraphs()]
-  writeSaved(list)
-  return entry
-}
-
-export function deleteSavedGraph(id: string): void {
-  writeSaved(listSavedGraphs().filter((item) => item.id !== id))
+/** True when the graph has something worth saving (not the empty start state). */
+export function hasGraphContent(state: GraphState): boolean {
+  return (
+    state.expressions.some((item) => item.input.trim() !== '') ||
+    state.sliders.length > 0 ||
+    state.geometry.objects.length > 0 ||
+    state.guided.scenarioId !== null
+  )
 }
 
 /** Extract expressions from a task prompt (for example "y = kx + b"). */

@@ -15,6 +15,7 @@ import SettingsPage from './pages/SettingsPage'
 import { ForgotPasswordPage, ResetPasswordPage, VerifyEmailPage } from './pages/PasswordPages'
 
 const GraphPage = lazy(() => import('./pages/GraphPage'))
+const SharedGraphPage = lazy(() => import('./pages/SharedGraphPage'))
 import type { MessageKey } from './i18n/ru'
 
 const NAV_LEARN: { to: string; key: MessageKey; icon: string; end?: boolean }[] = [
@@ -144,6 +145,14 @@ function AppRoutes() {
       <Route path="/forgot-password" element={<ForgotPasswordPage />} />
       <Route path="/reset-password" element={<ResetPasswordPage />} />
       <Route path="/verify-email" element={<VerifyEmailPage />} />
+      <Route
+        path="/g/:token"
+        element={
+          <Suspense fallback={<FullLoader />}>
+            <SharedGraphPage />
+          </Suspense>
+        }
+      />
       <Route element={<Protected />}>
         <Route path="/" element={<DashboardPage />} />
         <Route path="/learn" element={<LearnPage />} />

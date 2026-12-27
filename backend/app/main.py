@@ -18,7 +18,7 @@ from starlette.exceptions import HTTPException as StarletteHTTPException
 from .core.config import BASE_DIR, settings
 from .core.database import Base, SessionLocal, engine, get_db
 from .domain.mastery import MODEL_VERSION
-from .routers import account, analytics, attempts, auth, knowledge, library, planning, questions, tutor
+from .routers import account, analytics, attempts, auth, graphs, knowledge, library, planning, questions, tutor
 from .services.seed import init_seed
 
 logger = logging.getLogger("astra")
@@ -99,6 +99,7 @@ def create_app() -> FastAPI:
     app.include_router(analytics.router, prefix=api_prefix)
     app.include_router(tutor.router, prefix=api_prefix)
     app.include_router(library.router, prefix=api_prefix)
+    app.include_router(graphs.router, prefix=api_prefix)
 
     @app.get("/api/health")
     def health(db: Session = Depends(get_db)):

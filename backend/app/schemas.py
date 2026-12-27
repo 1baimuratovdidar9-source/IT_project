@@ -186,6 +186,20 @@ class LibraryFileUpdate(BaseModel):
     skill_id: int | None = None
 
 
+class GraphIn(BaseModel):
+    name: str = Field(min_length=1, max_length=200)
+    state: dict
+
+
+class GraphUpdate(BaseModel):
+    name: str | None = Field(default=None, min_length=1, max_length=200)
+    state: dict | None = None
+
+
+class GraphShareIn(BaseModel):
+    enabled: bool
+
+
 TutorMode = Literal["explain", "hint", "mistake", "custom"]
 
 

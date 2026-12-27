@@ -1,5 +1,6 @@
 import { createContext, useCallback, useContext, useEffect, useState, type ReactNode } from 'react'
 import { api, getToken, setToken } from './api'
+import { migrateLocalGraphs } from './graph/api'
 import { useI18n } from './i18n'
 import type { Theme, User } from './types'
 
@@ -37,6 +38,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       setUserState(next)
       setLang(next.ui_language)
       setThemeState(next.theme)
+      void migrateLocalGraphs()
     },
     [setLang],
   )

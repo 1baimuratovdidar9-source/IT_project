@@ -3,7 +3,7 @@ import { useNavigate, useSearchParams } from 'react-router-dom'
 import katex from 'katex'
 import { useAuth } from '../auth'
 import { useI18n } from '../i18n'
-import { Icon, PageHead } from '../ui'
+import { Icon, PageHead, apiErrorText } from '../ui'
 import GraphCanvas, { type PlotExpression } from '../graph/GraphCanvas'
 import GeometryCanvas from '../graph/GeometryCanvas'
 import { analyzeExpression, fmtNum, parseExpression } from '../graph/engine'
@@ -17,7 +17,8 @@ import {
   type SliderDef,
   type Viewport,
 } from '../graph/model'
-import { deleteSavedGraph, listSavedGraphs, saveCurrentState, saveGraph } from '../graph/storage'
+import { saveCurrentState } from '../graph/storage'
+import { createGraph, deleteGraph, getGraph, listGraphs, setGraphShare, type GraphSummary } from '../graph/api'
 import { findScenario, guidedScenarios, type GuidedStep } from '../graph/guided'
 import type { Lang } from '../types'
 
@@ -145,7 +146,9 @@ export default function GraphPage() {
   const [notice, setNotice] = useState('')
   const [modal, setModal] = useState<'save' | 'saved' | null>(null)
   const [saveName, setSaveName] = useState('')
-  const [savedList, setSavedList] = useState(() => listSavedGraphs())
+  const [savedList, setSavedList] = useState<GraphSummary[]>([])
+  const [savedLoading, setSavedLoading] = useState(false)
+  const [shareLinks, setShareLinks] = useState<Record<number, string>>({})
   const [analysisOpen, setAnalysisOpen] = useState(true)
   const dirsRef = useRef<Record<string, number>>({})
   const noticeTimer = useRef<number | null>(null)
@@ -388,25 +391,88 @@ export default function GraphPage() {
     setModal('save')
   }
 
-  const confirmSave = () => {
-    saveGraph(saveName, state)
-    setSavedList(listSavedGraphs())
-    setModal(null)
-    flash(t('graphSavedOk'))
+  const refreshSaved = async () => {
+    setSavedLoading(true)
+    try {
+      setSavedList(await listGraphs())
+    } catch (err) {
+      flash(apiErrorText(err, t))
+    } finally {
+      setSavedLoading(false)
+    }
   }
 
-  const openSaved = (id: string) => {
+  const openSavedModal = () => {
+    setModal('saved')
+    void refreshSaved()
+  }
+
+  const confirmSave = async () => {
+    try {
+      await createGraph(saveName, state)
+      setSavedList(await listGraphs())
+      setModal(null)
+      flash(t('graphSavedOk'))
+    } catch (err) {
+      flash(apiErrorText(err, t))
+    }
+  }
+
+  const openSaved = async (id: number) => {
+    try {
+      const entry = await getGraph(id)
+      setState({ ...entry.state, sliders: entry.state.sliders.map((s) => ({ ...s, playing: false })), updatedAt: new Date().toISOString() })
+      setPicked(null)
+      setGuidedOpen(entry.state.guided.scenarioId !== null)
+      setModal(null)
+    } catch (err) {
+      flash(apiErrorText(err, t))
+    }
+  }
+
+  const removeSaved = async (id: number) => {
+    try {
+      await deleteGraph(id)
+      setShareLinks((prev) => {
+        const next = { ...prev }
+        delete next[id]
+        return next
+      })
+      await refreshSaved()
+    } catch (err) {
+      flash(apiErrorText(err, t))
+    }
+  }
+
+  const toggleShare = async (id: number) => {
     const entry = savedList.find((item) => item.id === id)
     if (!entry) return
-    setState({ ...entry.state, sliders: entry.state.sliders.map((s) => ({ ...s, playing: false })), updatedAt: new Date().toISOString() })
-    setPicked(null)
-    setGuidedOpen(entry.state.guided.scenarioId !== null)
-    setModal(null)
+    try {
+      const result = await setGraphShare(id, !entry.shared)
+      setSavedList((prev) => prev.map((item) => (item.id === id ? { ...item, shared: result.shared } : item)))
+      if (result.shared && result.token) {
+        setShareLinks((prev) => ({ ...prev, [id]: `${window.location.origin}/g/${result.token}` }))
+      } else {
+        setShareLinks((prev) => {
+          const next = { ...prev }
+          delete next[id]
+          return next
+        })
+      }
+    } catch (err) {
+      flash(apiErrorText(err, t))
+    }
   }
 
-  const removeSaved = (id: string) => {
-    deleteSavedGraph(id)
-    setSavedList(listSavedGraphs())
+  const copyShareLink = async (id: number) => {
+    const link = shareLinks[id]
+    if (!link) return
+    try {
+      await navigator.clipboard.writeText(link)
+      flash(t('graphShareCopied'))
+    } catch {
+      flash(t('graphShareHint'))
+    }
   }
 
   /* ------------------------------------------------------------------ view */
@@ -462,7 +528,7 @@ export default function GraphPage() {
             {t('graphGuided')}
           </button>
         )}
-        <button type="button" className="btn btn-soft btn-sm" onClick={() => setModal('saved')}>
+        <button type="button" className="btn btn-soft btn-sm" onClick={openSavedModal}>
           <Icon name="book" size={15} />
           {t('graphMyGraphs')}
         </button>
@@ -1073,7 +1139,9 @@ export default function GraphPage() {
         <div className="modal-backdrop" role="presentation" onClick={() => setModal(null)}>
           <div className="modal" role="dialog" aria-modal="true" aria-label={t('graphSavedTitle')} onClick={(event) => event.stopPropagation()}>
             <div className="modal-title">{t('graphSavedTitle')}</div>
-            {savedList.length === 0 ? (
+            {savedLoading && savedList.length === 0 ? (
+              <div className="mini-empty">…</div>
+            ) : savedList.length === 0 ? (
               <div className="mini-empty">{t('graphSavedEmpty')}</div>
             ) : (
               <div className="flex max-h-[60vh] flex-col gap-2 overflow-y-auto">
@@ -1083,18 +1151,21 @@ export default function GraphPage() {
                       <div className="min-w-0">
                         <div className="truncate text-[13.5px] font-semibold text-text">{entry.name}</div>
                         <div className="mt-0.5 text-[11.5px] text-muted">
-                          {entry.state.mode === 'geometry' ? t('graphModeGeometry') : t('graphModeGraph')} ·{' '}
-                          {new Date(entry.savedAt).toLocaleString(locale, { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' })}
+                          {entry.mode === 'geometry' ? t('graphModeGeometry') : t('graphModeGraph')} ·{' '}
+                          {new Date(entry.updated_at).toLocaleString(locale, { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' })}
                         </div>
-                        {(entry.state.topicTitle || entry.state.skillTitle) && (
+                        {(entry.topic_title || entry.skill_title) && (
                           <div className="mt-0.5 text-[11.5px] text-muted">
-                            {t('graphSavedAssoc')}: {[entry.state.topicTitle, entry.state.skillTitle].filter(Boolean).join(' · ')}
+                            {t('graphSavedAssoc')}: {[entry.topic_title, entry.skill_title].filter(Boolean).join(' · ')}
                           </div>
                         )}
                       </div>
-                      <div className="flex shrink-0 items-center gap-1.5">
+                      <div className="flex shrink-0 flex-wrap items-center justify-end gap-1.5">
                         <button type="button" className="btn btn-primary btn-sm" onClick={() => openSaved(entry.id)}>
                           {t('graphSavedLoad')}
+                        </button>
+                        <button type="button" className="btn btn-soft btn-sm" onClick={() => toggleShare(entry.id)}>
+                          {entry.shared ? t('graphShareOff') : t('graphShareOn')}
                         </button>
                         <button
                           type="button"
@@ -1107,6 +1178,27 @@ export default function GraphPage() {
                         </button>
                       </div>
                     </div>
+                    {entry.shared && (
+                      <div className="flex flex-col gap-1.5 border-t border-border pt-2">
+                        <span className="text-[11.5px] text-muted">{t('graphShareHint')}</span>
+                        {shareLinks[entry.id] ? (
+                          <div className="flex items-center gap-1.5">
+                            <input
+                              className="input h-8 min-w-0 flex-1 px-2 py-1 font-mono text-[11.5px]"
+                              value={shareLinks[entry.id]}
+                              readOnly
+                              onFocus={(event) => event.target.select()}
+                              aria-label={t('graphShareOn')}
+                            />
+                            <button type="button" className="btn btn-soft btn-sm shrink-0" onClick={() => copyShareLink(entry.id)}>
+                              {t('graphShareCopy')}
+                            </button>
+                          </div>
+                        ) : (
+                          <span className="text-[11.5px] text-muted">{t('graphShareRotate')}</span>
+                        )}
+                      </div>
+                    )}
                   </div>
                 ))}
               </div>

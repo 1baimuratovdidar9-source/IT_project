@@ -13,6 +13,7 @@ from ..models import (
     Attempt,
     Concept,
     Goal,
+    Graph,
     LearnerSkillState,
     LibraryFile,
     Question,
@@ -232,6 +233,20 @@ def export_data(current: User = Depends(get_current_user), db: Session = Depends
         ).scalars()
     ]
 
+    graphs = [
+        {
+            "id": g.id,
+            "name": g.name,
+            "state": g.state,
+            "shared": g.share_token_hash is not None,
+            "created_at": iso(g.created_at),
+            "updated_at": iso(g.updated_at),
+        }
+        for g in db.execute(
+            select(Graph).where(Graph.user_id == current.id).order_by(Graph.id)
+        ).scalars()
+    ]
+
     return {
         "exported_at": iso(utcnow()),
         "user": user_view(current),
@@ -244,6 +259,7 @@ def export_data(current: User = Depends(get_current_user), db: Session = Depends
         "tutor_messages": tutor_messages,
         "recommendation_feedback": feedback,
         "library_files": library_files,
+        "graphs": graphs,
     }
 
 

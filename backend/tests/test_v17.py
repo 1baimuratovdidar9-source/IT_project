@@ -1,4 +1,4 @@
-"""Version 1.7 checks, item 1: email password reset and address confirmation."""
+"""Version 1.7 checks: item 1 (email) and item 2 (graphs on the server)."""
 from __future__ import annotations
 
 import os
@@ -276,3 +276,212 @@ def test_v17_translation_keys_exist_in_all_languages():
     ru, en, kk = keys("ru.ts"), keys("en.ts"), keys("kk.ts")
     assert len(ru) >= 15
     assert ru == en == kk
+
+
+def test_v17_graph_translation_keys_exist_in_all_languages():
+    def keys(name: str) -> set[str]:
+        text = (ROOT_DIR / "frontend" / "src" / "i18n" / name).read_text(encoding="utf-8")
+        pattern = r"^  ((?:graphShare|graphShared|graphSaved)[A-Za-z0-9_]*):"
+        return set(re.findall(pattern, text, re.MULTILINE))
+
+    ru, en, kk = keys("ru.ts"), keys("en.ts"), keys("kk.ts")
+    assert len(ru) >= 12
+    assert ru == en == kk
+
+
+# ---------------------------------------------------------------- item 2: graphs
+
+def graph_state(input_text: str = "x^2") -> dict:
+    return {
+        "version": 1,
+        "mode": "graph",
+        "expressions": [{"id": "e1", "input": input_text, "color": "var(--blue)", "visible": True}],
+        "sliders": [{"name": "a", "min": -5, "max": 5, "step": 0.5, "value": 2, "initial": 1, "playing": True}],
+        "viewport": {"xMin": -10, "xMax": 10, "yMin": -6.5, "yMax": 6.5},
+        "selectedId": "e1",
+        "guided": {"scenarioId": None, "completed": [], "answers": {}},
+        "geometry": {"objects": []},
+        "skillId": None,
+        "skillTitle": "Квадратичная функция",
+        "topicTitle": None,
+        "updatedAt": "2026-12-27T10:00:00.000Z",
+        "extra": "dropped",
+    }
+
+
+def create_graph_request(client, headers, name="Парабола", state=None):
+    return client.post(
+        "/api/graphs", json={"name": name, "state": state or graph_state()}, headers=headers
+    )
+
+
+def test_graph_create_list_open_update_delete(client, register):
+    headers, _ = register("graphs@example.com")
+    created = create_graph_request(client, headers)
+    assert created.status_code == 201, created.text
+    graph = created.json()["graph"]
+    graph_id = graph["id"]
+    assert graph["name"] == "Парабола"
+    assert graph["state"]["expressions"][0]["input"] == "x^2"
+    # The state is checked and cleaned on the server.
+    assert "extra" not in graph["state"]
+    assert graph["state"]["sliders"][0]["playing"] is False
+
+    listed = client.get("/api/graphs", headers=headers)
+    assert listed.status_code == 200
+    items = listed.json()["graphs"]
+    assert len(items) == 1
+    assert items[0]["id"] == graph_id
+    assert items[0]["skill_title"] == "Квадратичная функция"
+    assert "state" not in items[0]
+    assert items[0]["shared"] is False
+
+    opened = client.get(f"/api/graphs/{graph_id}", headers=headers)
+    assert opened.status_code == 200
+    assert opened.json()["graph"]["state"]["version"] == 1
+
+    updated = client.put(
+        f"/api/graphs/{graph_id}",
+        json={"name": "Новая парабола", "state": graph_state("x^2 + 1")},
+        headers=headers,
+    )
+    assert updated.status_code == 200
+    assert updated.json()["graph"]["name"] == "Новая парабола"
+    assert updated.json()["graph"]["state"]["expressions"][0]["input"] == "x^2 + 1"
+
+    removed = client.delete(f"/api/graphs/{graph_id}", headers=headers)
+    assert removed.status_code == 204
+    assert client.get(f"/api/graphs/{graph_id}", headers=headers).status_code == 404
+    assert client.get("/api/graphs", headers=headers).json()["count"] == 0
+
+
+def test_graph_is_private_to_owner(client, register):
+    owner_headers, _ = register("owner@example.com")
+    other_headers, _ = register("other@example.com")
+    graph_id = create_graph_request(client, owner_headers).json()["graph"]["id"]
+
+    assert client.get(f"/api/graphs/{graph_id}", headers=other_headers).status_code == 404
+    assert (
+        client.put(f"/api/graphs/{graph_id}", json={"name": "Чужой"}, headers=other_headers).status_code
+        == 404
+    )
+    assert client.delete(f"/api/graphs/{graph_id}", headers=other_headers).status_code == 404
+    assert (
+        client.post(
+            f"/api/graphs/{graph_id}/share", json={"enabled": True}, headers=other_headers
+        ).status_code
+        == 404
+    )
+    assert client.get("/api/graphs", headers=other_headers).json()["graphs"] == []
+    # Not shared: an unknown link gives nothing.
+    assert client.get("/api/graphs/shared/not-a-real-token-123").status_code == 404
+    # Without sign-in the list and the graph are closed.
+    assert client.get("/api/graphs").status_code == 401
+    assert client.get(f"/api/graphs/{graph_id}").status_code == 401
+
+
+def test_graph_share_link_is_read_only_and_can_be_closed(client, register):
+    headers, _ = register("share@example.com")
+    graph_id = create_graph_request(client, headers).json()["graph"]["id"]
+
+    enabled = client.post(f"/api/graphs/{graph_id}/share", json={"enabled": True}, headers=headers)
+    assert enabled.status_code == 200
+    data = enabled.json()
+    assert data["shared"] is True
+    token = data["token"]
+    assert token and len(token) >= 20
+    # The server keeps only the hash of the link.
+    listed = client.get("/api/graphs", headers=headers).json()["graphs"][0]
+    assert listed["shared"] is True
+    assert "token" not in listed and "share_token" not in listed
+
+    shared = client.get(f"/api/graphs/shared/{token}")
+    assert shared.status_code == 200
+    body = shared.json()
+    assert body["name"] == "Парабола"
+    assert body["state"]["expressions"][0]["input"] == "x^2"
+    assert "user_id" not in body and "email" not in body
+    # The public link gives no way to change or delete the graph.
+    assert client.put(f"/api/graphs/shared/{token}", json={"name": "hack"}).status_code in (404, 405)
+    assert client.delete(f"/api/graphs/shared/{token}").status_code in (404, 405)
+
+    disabled = client.post(f"/api/graphs/{graph_id}/share", json={"enabled": False}, headers=headers)
+    assert disabled.json() == {"shared": False, "token": None}
+    assert client.get(f"/api/graphs/shared/{token}").status_code == 404
+
+    # A new link replaces the old one.
+    first = client.post(f"/api/graphs/{graph_id}/share", json={"enabled": True}, headers=headers).json()["token"]
+    second = client.post(f"/api/graphs/{graph_id}/share", json={"enabled": True}, headers=headers).json()["token"]
+    assert first != second
+    assert client.get(f"/api/graphs/shared/{first}").status_code == 404
+    assert client.get(f"/api/graphs/shared/{second}").status_code == 200
+
+
+def test_graph_limits_count_and_size(client, register):
+    headers, _ = register("limits@example.com")
+    for index in range(20):
+        response = create_graph_request(client, headers, name=f"График {index}")
+        assert response.status_code == 201, response.text
+    over = create_graph_request(client, headers, name="Лишний")
+    assert over.status_code == 422
+    assert over.json()["detail"] == "graph_limit"
+
+    other_headers, _ = register("biggraph@example.com")
+    big = graph_state("x" * (210 * 1024))
+    too_big = create_graph_request(client, other_headers, name="Большой", state=big)
+    assert too_big.status_code == 413
+    assert too_big.json()["detail"] == "graph_state_too_large"
+
+
+def test_graph_state_validation(client, register):
+    headers, _ = register("state@example.com")
+    bad_version = graph_state()
+    bad_version["version"] = 2
+    assert create_graph_request(client, headers, state=bad_version).status_code == 422
+
+    bad_viewport = graph_state()
+    bad_viewport["viewport"] = {"xMin": 5, "xMax": 5, "yMin": -1, "yMax": 1}
+    response = create_graph_request(client, headers, state=bad_viewport)
+    assert response.status_code == 422
+    assert response.json()["detail"] == "graph_state_invalid"
+
+    assert client.post("/api/graphs", json={"name": "", "state": graph_state()}, headers=headers).status_code == 422
+
+
+def test_export_includes_graphs(client, register):
+    headers, _ = register("exportgraphs@example.com")
+    graph_id = create_graph_request(client, headers).json()["graph"]["id"]
+    client.post(f"/api/graphs/{graph_id}/share", json={"enabled": True}, headers=headers)
+
+    export = client.get("/api/me/export", headers=headers)
+    assert export.status_code == 200
+    graphs = export.json()["graphs"]
+    assert len(graphs) == 1
+    assert graphs[0]["name"] == "Парабола"
+    assert graphs[0]["state"]["expressions"][0]["input"] == "x^2"
+    assert graphs[0]["shared"] is True
+    assert "share_token_hash" not in graphs[0]
+
+
+def test_migration_0008_adds_graphs(tmp_path):
+    db_path = tmp_path / "migrate18.db"
+    env = os.environ.copy()
+    env["ASTRA_DATABASE_URL"] = f"sqlite:///{db_path}"
+    env["ASTRA_AUTO_CREATE"] = "false"
+    env["ASTRA_SEED_DEMO"] = "false"
+    result = subprocess.run(
+        [sys.executable, "-m", "alembic", "upgrade", "head"],
+        cwd=str(BACKEND_DIR),
+        env=env,
+        capture_output=True,
+        text=True,
+        timeout=120,
+    )
+    assert result.returncode == 0, result.stderr
+    engine = create_engine(f"sqlite:///{db_path}")
+    inspector = inspect(engine)
+    assert "graphs" in inspector.get_table_names()
+    columns = {column["name"] for column in inspector.get_columns("graphs")}
+    assert {"user_id", "name", "state", "share_token_hash", "created_at", "updated_at"} <= columns
+    indexes = {index["name"]: index for index in inspector.get_indexes("graphs")}
+    assert indexes["ix_graphs_share_token_hash"]["unique"]
