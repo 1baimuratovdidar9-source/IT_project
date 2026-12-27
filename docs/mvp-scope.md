@@ -85,7 +85,7 @@ PDF/DOCX, ИИ-функции, интеграции, Telegram, граф связ
 
 - Backend: Python, FastAPI, Pydantic, SQLAlchemy 2, Alembic. Модульный монолит, логика в `app/domain/`.
 - База: SQLite для разработки, PostgreSQL для продукта (адрес в `ASTRA_DATABASE_URL`).
-- Frontend: React, TypeScript, Vite. Дизайн-система перенесена из прототипа (CSS), без Tailwind.
+- Frontend: React, TypeScript, Vite, Tailwind CSS 4. Дизайн-система перенесена из прототипа.
 - Тесты: pytest + httpx TestClient. Автопроверка: GitHub Actions.
 - Секреты и токены: пароль — PBKDF2-SHA256 с солью, токен сессии — случайная строка, в базе
   хранится только её SHA-256.

@@ -36,7 +36,7 @@ MVP построен на новой структуре «Предмет → Т�
 - Backend: Python 3.12, FastAPI, Pydantic, SQLAlchemy 2, Alembic. Модульный монолит, логика
   в `backend/app/domain/`.
 - База: SQLite для разработки, PostgreSQL для продукта (адрес в `ASTRA_DATABASE_URL`).
-- Frontend: React 19, TypeScript, Vite. Дизайн-система перенесена из прототипа (CSS).
+- Frontend: React 19, TypeScript, Vite, Tailwind CSS 4. Дизайн-система перенесена из прототипа.
 - Тесты: pytest + httpx TestClient. Автопроверка: GitHub Actions. Проверки английского
   контента и новых тем — `backend/tests/test_localization.py`.
 
