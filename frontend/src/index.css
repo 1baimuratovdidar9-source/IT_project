@@ -354,6 +354,15 @@
     @apply inline-flex items-center gap-1.5 text-[13px] font-semibold text-accent-text hover:underline;
   }
 
+  /* On phones every text link gets a 44 px tap area without changing the layout. */
+  @media (max-width: 900px) {
+    .text-link {
+      min-height: 44px;
+      padding: 10px 6px;
+      margin: -10px -6px;
+    }
+  }
+
   /* buttons */
   .btn {
     @apply inline-flex cursor-pointer items-center justify-center gap-2 rounded-xl border border-border bg-panel-2 px-4 py-2.5 text-sm leading-none font-semibold whitespace-nowrap text-text transition-all duration-150 hover:-translate-y-px hover:border-border-strong active:translate-y-0 disabled:pointer-events-none disabled:opacity-50;

@@ -927,7 +927,7 @@ export default function KnowledgeGraph({
                   >
                     <span className="flex items-center gap-2">
                       <span className="type-dot" style={{ background: STATUS_COLORS[node.status] }} />
-                      <span className="min-w-0 flex-1 truncate text-[13px] font-medium text-text">{node.title}</span>
+                      <span className="min-w-0 flex-1 truncate text-[13px] font-medium text-text max-[900px]:line-clamp-2 max-[900px]:whitespace-normal">{node.title}</span>
                       {node.blindSpot && (
                         <span className="chip chip-sm shrink-0" title={t('blindMapMark')}>
                           {t('blindMapMark')}

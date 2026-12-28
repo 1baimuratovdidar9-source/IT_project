@@ -128,6 +128,7 @@ export default function AnalyticsPage() {
                 })}
               </div>
             </div>
+            <div className="mt-1 hidden text-[11px] text-muted max-[900px]:block">{t('anHeatScroll')}</div>
             <div className="mt-3 flex items-center gap-1.5 text-xs text-muted">
               <span>{t('anLegendLess')}</span>
               {[0, 1, 2, 3, 4].map((level) => (
