@@ -395,6 +395,7 @@ export interface SearchResults {
 
 export interface PublicTopic {
   id: number
+  slug: string | null
   title: string
   description: string
   grade: number | null

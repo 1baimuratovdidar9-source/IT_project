@@ -204,7 +204,7 @@ export default function LandingPage() {
               {topics.map((topic) => (
                 <div key={topic.id} className="flex items-center gap-3 rounded-xl border border-border bg-panel px-3.5 py-3">
                   <span className="grid size-8 shrink-0 place-items-center rounded-lg bg-accent-soft text-accent-text">
-                    <Icon name={topicIcon(topic.title)} size={15} />
+                    <Icon name={topicIcon(topic.title, topic.slug)} size={15} />
                   </span>
                   <span className="min-w-0 flex-1 text-[13.5px] leading-snug font-semibold">{topic.title}</span>
                   <span className="shrink-0 text-[11.5px] font-semibold text-muted">{t('landingTopicSkills', { n: topic.skills })}</span>

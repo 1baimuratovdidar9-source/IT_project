@@ -36,6 +36,7 @@ def overview(
             topics_out.append(
                 {
                     "id": topic.id,
+                    "slug": topic.slug,
                     "title": title,
                     "description": description,
                     "grade": topic.grade,

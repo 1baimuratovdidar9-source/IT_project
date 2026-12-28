@@ -171,6 +171,13 @@ const ICONS: Record<string, ReactNode> = {
       <path d="M17 6l3 3-3 3" />
     </>
   ),
+  mathTrig: <path d="M2 12c2-5 4-5 6 0s4 5 6 0 4-5 6 0" />,
+  mathCalculus: (
+    <>
+      <path d="M15 4c-2.4 0-3.4 1.6-3.9 4.4L9.4 18c-.5 2.6-1.6 3.8-3.9 3.6" />
+      <path d="M7 11h8" />
+    </>
+  ),
   planReview: (
     <>
       <path d="M21 12a9 9 0 1 1-2.6-6.4" />
@@ -494,20 +501,60 @@ export const ACTION_ICONS: Record<ActionCode, string> = {
   recheck: 'eye',
 }
 
-export function topicIcon(title: string): string {
+/** Icon for a built-in topic, keyed by its stable slug so every language matches. */
+const TOPIC_ICONS: Record<string, string> = {
+  fractions: 'mathFraction',
+  percents: 'mathPercent',
+  proportions: 'mathProportion',
+  expressions: 'mathExpression',
+  identities: 'mathAlgebra',
+  linear: 'mathEquation',
+  systems: 'mathEquation',
+  quadratics: 'mathEquation',
+  functions: 'graph',
+  quadratic_functions: 'graph',
+  triangles: 'mathGeometry',
+  similarity: 'mathGeometry',
+  word_problems: 'lightbulb',
+  natural_numbers: 'mathNumbers',
+  decimals: 'mathFraction',
+  area_volume: 'mathMeasure',
+  average: 'mathNumbers',
+  powers: 'mathNumbers',
+  divisibility: 'mathNumbers',
+  negative_numbers: 'mathNumbers',
+  equations_basic: 'mathEquation',
+  coordinates: 'mathCoordinate',
+  powers_roots: 'mathNumbers',
+  logarithms: 'graph',
+  trigonometry: 'mathTrig',
+  derivative: 'mathCalculus',
+  exp_log_equations: 'mathEquation',
+  integrals: 'mathCalculus',
+  probability_statistics: 'analytics',
+}
+
+export function topicIcon(title: string, slug?: string | null): string {
+  const bySlug = slug ? TOPIC_ICONS[slug] : undefined
+  if (bySlug) return bySlug
   const t = (title || '').toLowerCase()
-  if (t.includes('дроб') || t.includes('fraction')) return 'mathFraction'
+  if (t.includes('дроб') || t.includes('fraction') || t.includes('decimal')) return 'mathFraction'
   if (t.includes('процент') || t.includes('percent')) return 'mathPercent'
-  if (t.includes('пропорц') || t.includes('proportion') || t.includes('similar')) return 'mathProportion'
+  if (t.includes('пропорц') || t.includes('proportion')) return 'mathProportion'
   if (t.includes('уравнен') || t.includes('equation') || t.includes('system')) return 'mathEquation'
   if (t.includes('выражен') || t.includes('скоб') || t.includes('expression') || t.includes('bracket')) return 'mathExpression'
   if (t.includes('функц') || t.includes('график') || t.includes('function') || t.includes('graph') || t.includes('parabola')) return 'graph'
-  if (t.includes('геометр') || t.includes('треуголь') || t.includes('треугольник') || t.includes('triangle') || t.includes('geometr') || t.includes('area')) return 'mathGeometry'
+  if (t.includes('геометр') || t.includes('треуголь') || t.includes('triangle') || t.includes('geometr') || t.includes('area') || t.includes('подоби') || t.includes('similar')) return 'mathGeometry'
   if (t.includes('координат') || t.includes('точк') || t.includes('coordinate') || t.includes('point')) return 'mathCoordinate'
   if (t.includes('площад') || t.includes('объ') || t.includes('масштаб') || t.includes('volume') || t.includes('measure') || t.includes('unit')) return 'mathMeasure'
-  if (t.includes('алгебр') || t.includes('перемен') || t.includes('algebra') || t.includes('formula') || t.includes('identit')) return 'mathAlgebra'
-  if (t.includes('арифмет') || t.includes('числ') || t.includes('действ') || t.includes('number') || t.includes('divisib') || t.includes('power') || t.includes('decimal') || t.includes('natural') || t.includes('negative') || t.includes('average') || t.includes('mean')) return 'mathNumbers'
-  return 'mathNumbers'
+  if (t.includes('тригонометр') || t.includes('trigonometry') || t.includes('trig')) return 'mathTrig'
+  if (t.includes('логарифм') || t.includes('logarithm')) return 'graph'
+  if (t.includes('производн') || t.includes('интеграл') || t.includes('derivative') || t.includes('integral') || t.includes('calculus')) return 'mathCalculus'
+  if (t.includes('вероятн') || t.includes('статистик') || t.includes('probability') || t.includes('statistic')) return 'analytics'
+  if (t.includes('задач') || t.includes('word problem')) return 'lightbulb'
+  if (t.includes('алгебр') || t.includes('перемен') || t.includes('algebra') || t.includes('formula') || t.includes('identit') || t.includes('формул') || t.includes('тождеств')) return 'mathAlgebra'
+  if (t.includes('средн') || t.includes('арифмет') || t.includes('числ') || t.includes('действ') || t.includes('number') || t.includes('divisib') || t.includes('power') || t.includes('natural') || t.includes('negative') || t.includes('average') || t.includes('mean')) return 'mathNumbers'
+  return 'book'
 }
 
 export function fmtPercent(value: number | null | undefined): string {
