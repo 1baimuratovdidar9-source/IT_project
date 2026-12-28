@@ -1,4 +1,4 @@
-import { lazy, Suspense } from 'react'
+import { lazy, Suspense, type ReactNode } from 'react'
 import { BrowserRouter, Navigate, NavLink, Outlet, Route, Routes } from 'react-router-dom'
 import { AuthProvider, JUST_REGISTERED_KEY, useAuth } from './auth'
 import { I18nProvider, useI18n } from './i18n'
@@ -13,6 +13,7 @@ import PlannerPage from './pages/PlannerPage'
 import AnalyticsPage from './pages/AnalyticsPage'
 import SettingsPage from './pages/SettingsPage'
 import PlacementPage from './pages/PlacementPage'
+import LandingPage from './pages/LandingPage'
 import { ForgotPasswordPage, ResetPasswordPage, VerifyEmailPage } from './pages/PasswordPages'
 
 const GraphPage = lazy(() => import('./pages/GraphPage'))
@@ -38,7 +39,7 @@ const NAV_ACTIVE =
   'border-border bg-panel-2 text-text shadow-[inset_2px_0_0_var(--accent)] [&_svg]:text-accent-text max-[900px]:shadow-none'
 const NAV_IDLE = 'border-transparent text-text-2 hover:bg-panel hover:text-text'
 
-function Shell() {
+function Shell({ children }: { children?: ReactNode }) {
   const { user, logout, theme, setTheme } = useAuth()
   const { t } = useI18n()
   const isLightTheme = theme === 'light' || theme === 'sunset'
@@ -132,7 +133,7 @@ function Shell() {
 
       <main className="min-w-0 focus:outline-none" id="main-content" tabIndex={-1}>
         <div className="mx-auto w-full max-w-[1220px] px-8 pt-7 pb-16 max-[900px]:px-4 max-[900px]:pt-5 max-[900px]:pb-28">
-          <Outlet />
+          {children ?? <Outlet />}
         </div>
       </main>
     </div>
@@ -152,6 +153,18 @@ function Protected() {
   if (loading) return <FullLoader />
   if (!user) return <Navigate to="/auth" replace />
   return <Shell />
+}
+
+/** Guests see the public main page at /; signed-in users see their Dashboard. */
+function HomeRoute() {
+  const { user, loading } = useAuth()
+  if (loading) return <FullLoader />
+  if (!user) return <LandingPage />
+  return (
+    <Shell>
+      <DashboardPage />
+    </Shell>
+  )
 }
 
 function AuthRoute() {
@@ -185,8 +198,8 @@ function AppRoutes() {
           </Suspense>
         }
       />
+      <Route path="/" element={<HomeRoute />} />
       <Route element={<Protected />}>
-        <Route path="/" element={<DashboardPage />} />
         <Route path="/learn" element={<LearnPage />} />
         <Route path="/session" element={<SessionPage />} />
         <Route path="/placement" element={<PlacementPage />} />

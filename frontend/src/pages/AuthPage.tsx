@@ -1,5 +1,5 @@
 import { useState, type FormEvent } from 'react'
-import { Link, useNavigate } from 'react-router-dom'
+import { Link, useNavigate, useSearchParams } from 'react-router-dom'
 import { JUST_REGISTERED_KEY, useAuth } from '../auth'
 import { useI18n } from '../i18n'
 import { BrandMark, ErrorBox, Icon, LangMenu, apiErrorText } from '../ui'
@@ -8,7 +8,8 @@ export default function AuthPage() {
   const { login, register } = useAuth()
   const { t } = useI18n()
   const navigate = useNavigate()
-  const [mode, setMode] = useState<'login' | 'register'>('login')
+  const [params] = useSearchParams()
+  const [mode, setMode] = useState<'login' | 'register'>(params.get('mode') === 'register' ? 'register' : 'login')
   const [form, setForm] = useState({ name: '', email: '', password: '' })
   const [error, setError] = useState('')
   const [busy, setBusy] = useState('')
