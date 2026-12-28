@@ -5,6 +5,8 @@ import { useAuth } from '../auth'
 import { useI18n } from '../i18n'
 import { ActivityChart } from '../charts'
 import RecommendationCard from '../rec'
+import SearchBox from '../SearchBox'
+import Tour from '../Tour'
 import {
   ACTION_ICONS,
   ArrowLink,
@@ -206,6 +208,7 @@ export default function DashboardPage() {
 
   return (
     <div className="page">
+      <Tour />
       <PageHead eyebrow={todayLabel(locale)} title={t('greetingTitle', { name: user?.name || '' })} sub={t('greetingSub')}>
         <button type="button" className="btn btn-soft" onClick={() => navigate('/session')}>
           <Icon name="play" size={16} />
@@ -220,6 +223,8 @@ export default function DashboardPage() {
           {t('startPractice')}
         </button>
       </PageHead>
+
+      <SearchBox />
 
       {error && <ErrorBox>{error}</ErrorBox>}
 

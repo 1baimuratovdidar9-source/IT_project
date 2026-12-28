@@ -376,3 +376,34 @@ export interface BlindSpotsReport {
   unchecked: number
   items: BlindSpot[]
 }
+
+export interface SearchResults {
+  query: string
+  topics: { id: number; title: string; subject_title: string }[]
+  skills: { id: number; title: string; topic_id: number; topic_title: string }[]
+  theory: {
+    id: number
+    title: string
+    topic_id: number | null
+    skill_id: number | null
+    topic_title: string | null
+    skill_title: string | null
+  }[]
+  files: { id: number; name: string; topic_title: string | null; skill_title: string | null }[]
+  total: number
+}
+
+export interface PublicTopic {
+  id: number
+  title: string
+  description: string
+  grade: number | null
+  skills: number
+}
+
+export interface PublicOverview {
+  topics_total: number
+  skills_total: number
+  questions_total: number
+  topics: PublicTopic[]
+}
