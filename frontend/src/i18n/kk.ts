@@ -786,4 +786,18 @@ export const kk: Record<MessageKey, string> = {
   landingStatTopics: 'тақырып',
   landingStatSkills: 'дағды',
   landingStatQuestions: 'тапсырма',
+  // knowledge page tabs, map filters and detail sheet
+  kmTabMap: 'Карта',
+  kmTabTree: 'Ағаш',
+  kmFilterLabel: 'Карта сүзгісі',
+  kmFilterAll: 'Барлығы',
+  kmFilterGaps: 'Олқылықтар',
+  kmStatusFilterHint: 'Картада сол дағдыларды ерекшелеу үшін күйді басыңыз.',
+  kmCheckedN: 'Тексерілген: {n} / {total}',
+  kmGapsN: 'Олқылықтар: {n}',
+  kmShownN: 'Картада: {n} / {total}',
+  kmMapFull: 'Толық экран',
+  kmMapFullHint: 'Картаны сырғытып, дағдыны басыңыз. Тақырыпты бассаңыз, оның дағдылары ерекшеленеді.',
+  kmClose: 'Жабу',
+  kmTheory: 'Теория',
 }

@@ -785,6 +785,20 @@ export const ru = {
   landingStatTopics: 'тем',
   landingStatSkills: 'навыков',
   landingStatQuestions: 'заданий',
+  // knowledge page tabs, map filters and detail sheet
+  kmTabMap: 'Карта',
+  kmTabTree: 'Дерево',
+  kmFilterLabel: 'Фильтр карты',
+  kmFilterAll: 'Все',
+  kmFilterGaps: 'Пробелы',
+  kmStatusFilterHint: 'Нажмите на статус, чтобы выделить такие навыки на карте.',
+  kmCheckedN: 'Проверено: {n} из {total}',
+  kmGapsN: 'Пробелы: {n}',
+  kmShownN: 'На карте: {n} из {total}',
+  kmMapFull: 'На весь экран',
+  kmMapFullHint: 'Листайте карту и нажмите на навык. Нажмите на тему, чтобы выделить её навыки.',
+  kmClose: 'Закрыть',
+  kmTheory: 'Теория',
 } as const
 
 export type MessageKey = keyof typeof ru

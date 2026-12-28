@@ -787,4 +787,18 @@ export const en: Record<MessageKey, string> = {
   landingStatTopics: 'topics',
   landingStatSkills: 'skills',
   landingStatQuestions: 'tasks',
+  // knowledge page tabs, map filters and detail sheet
+  kmTabMap: 'Map',
+  kmTabTree: 'Tree',
+  kmFilterLabel: 'Map filter',
+  kmFilterAll: 'All',
+  kmFilterGaps: 'Gaps',
+  kmStatusFilterHint: 'Tap a status to highlight those skills on the map.',
+  kmCheckedN: 'Checked: {n} of {total}',
+  kmGapsN: 'Gaps: {n}',
+  kmShownN: 'On the map: {n} of {total}',
+  kmMapFull: 'Full screen',
+  kmMapFullHint: 'Scroll the map and tap a skill. Tap a topic to highlight its skills.',
+  kmClose: 'Close',
+  kmTheory: 'Theory',
 }

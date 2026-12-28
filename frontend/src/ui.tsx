@@ -96,6 +96,7 @@ const ICONS: Record<string, ReactNode> = {
     </>
   ),
   chevronDown: <path d="m6 9 6 6 6-6" />,
+  expand: <path d="M8 3H3v5M16 3h5v5M8 21H3v-5M16 21h5v-5" />,
   search: (
     <>
       <circle cx="11" cy="11" r="7" />

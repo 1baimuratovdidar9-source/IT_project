@@ -1,4 +1,4 @@
-import { memo, useMemo, useState } from 'react'
+import { memo, useEffect, useMemo, useRef, useState } from 'react'
 import { Icon, STATUS_COLORS, fmtPercent, statusLabel } from './ui'
 import { useI18n } from './i18n'
 import type { Status, TreeResponse } from './types'
@@ -49,6 +49,9 @@ interface BranchEdge {
   d: string
   childId: number
 }
+
+/** Map filter: all skills, blind spots only, or one skill state. */
+export type MapFilter = 'all' | 'gaps' | Status
 
 const STATUS_ORDER: Status[] = ['ESTABLISHED', 'DEVELOPING', 'PROVISIONAL', 'UNASSESSED', 'REQUIRES_REASSESSMENT']
 
@@ -345,11 +348,15 @@ export default function KnowledgeGraph({
   relations,
   selectedId,
   onSelect,
+  filter = 'all',
+  fullscreen = false,
 }: {
   tree: TreeResponse
   relations: KnowledgeRelationItem[]
   selectedId: number | null
   onSelect: (skillId: number) => void
+  filter?: MapFilter
+  fullscreen?: boolean
 }) {
   const { t } = useI18n()
   const [zoom, setZoom] = useState(1)
@@ -360,6 +367,20 @@ export default function KnowledgeGraph({
     | null
   >(null)
   const [focusTopic, setFocusTopic] = useState<number | null>(null)
+  const scrollerRef = useRef<HTMLDivElement>(null)
+
+  // A filter applies to the whole map, so leave any single-topic focus.
+  useEffect(() => {
+    setFocusTopic(null)
+  }, [filter])
+
+  // In full screen on a phone the map is wider than the screen: start centered on the subject.
+  useEffect(() => {
+    if (!fullscreen) return
+    const el = scrollerRef.current
+    if (!el) return
+    el.scrollLeft = Math.max(0, (el.scrollWidth - el.clientWidth) / 2)
+  }, [fullscreen])
 
   const { rootTitle, topics, byId, edges, branches } = useMemo(() => {
     const activeSubjects = tree.subjects.filter((subject) => subject.topics.length > 0)
@@ -581,8 +602,13 @@ export default function KnowledgeGraph({
     },
   }
 
-  const topicDimmed = (topicId: number) => focusTopic !== null && topicId !== focusTopic
-  const skillDimmed = (node: SkillNode) => focusTopic !== null && node.topicId !== focusTopic
+  const matchesFilter = (node: SkillNode) =>
+    filter === 'all' || (filter === 'gaps' ? node.blindSpot : node.status === filter)
+  const topicDimmed = (topicId: number) =>
+    (focusTopic !== null && topicId !== focusTopic) ||
+    (filter !== 'all' && !(topicById.get(topicId)?.skills.some(matchesFilter) ?? false))
+  const skillDimmed = (node: SkillNode) =>
+    (focusTopic !== null && node.topicId !== focusTopic) || (filter !== 'all' && !matchesFilter(node))
 
   const tooltipPos = tooltipSkill
     ? { x: zoomed(tooltipSkill.x), y: zoomed(tooltipSkill.y) }
@@ -602,12 +628,16 @@ export default function KnowledgeGraph({
   )
 
   return (
-    <div className="grid grid-cols-1 gap-4 lg:grid-cols-[minmax(0,1fr)_290px]">
+    <div className={`grid grid-cols-1 gap-4 ${fullscreen ? '' : 'lg:grid-cols-[minmax(0,1fr)_290px]'}`}>
       <div className="flex min-w-0 flex-col self-start overflow-hidden rounded-2xl border border-[#1e3048] bg-[#060a10] shadow-card">
         <div className="relative">
-          <div className="overflow-x-auto">
+          <div className="overflow-x-auto" ref={scrollerRef}>
             <svg
-              className="block h-auto w-full min-[720px]:min-w-0 max-[720px]:min-w-[720px]"
+              className={
+                fullscreen
+                  ? 'block h-auto w-full min-w-[1000px]'
+                  : 'block h-auto w-full min-[720px]:min-w-0 max-[720px]:min-w-[720px]'
+              }
               viewBox={`0 0 ${W} ${H}`}
               role="img"
               aria-label={t('kmGraphTitle')}
@@ -888,6 +918,7 @@ export default function KnowledgeGraph({
       </div>
 
       {/* side list grouped by topic */}
+      {!fullscreen && (
       <aside className="flex min-w-0 flex-col rounded-xl border border-border bg-panel-2">
         <div className="flex items-center justify-between gap-2 border-b border-border px-4 py-3">
           <span className="text-[12px] font-bold tracking-[0.08em] text-muted uppercase">{t('kmGraphList')}</span>
@@ -916,8 +947,8 @@ export default function KnowledgeGraph({
                     key={node.id}
                     type="button"
                     className={`flex cursor-pointer flex-col gap-1.5 rounded-lg border px-3 py-2 text-left transition ${
-                      isSelected ? 'border-accent-text bg-accent-soft' : 'border-transparent hover:border-border hover:bg-panel'
-                    }`}
+                      filter !== 'all' && !matchesFilter(node) ? 'opacity-40 ' : ''
+                    }${isSelected ? 'border-accent-text bg-accent-soft' : 'border-transparent hover:border-border hover:bg-panel'}`}
                     onClick={() => {
                       setFocusTopic(topic.id)
                       onSelect(node.id)
@@ -953,6 +984,7 @@ export default function KnowledgeGraph({
         </div>
         <p className="border-t border-border px-4 py-3 text-[11px] leading-relaxed text-muted">{t('kmGraphHint')}</p>
       </aside>
+      )}
     </div>
   )
 }

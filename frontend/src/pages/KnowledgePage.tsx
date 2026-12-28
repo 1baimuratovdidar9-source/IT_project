@@ -18,7 +18,7 @@ import {
   fmtPercent,
   statusLabel,
 } from '../ui'
-import KnowledgeGraph, { type KnowledgeRelationItem } from '../KnowledgeGraph'
+import KnowledgeGraph, { type KnowledgeRelationItem, type MapFilter } from '../KnowledgeGraph'
 import type { LibraryFileItem, SkillDetail, Status, TreeResponse, TreeSkill, TreeSubject } from '../types'
 
 const STATUS_ORDER: Status[] = ['ESTABLISHED', 'DEVELOPING', 'PROVISIONAL', 'UNASSESSED', 'REQUIRES_REASSESSMENT']
@@ -113,6 +113,9 @@ export default function KnowledgePage() {
   const [modalBusy, setModalBusy] = useState(false)
   const [recalcBusy, setRecalcBusy] = useState(false)
   const [openTopics, setOpenTopics] = useState<Set<number>>(() => new Set())
+  const [tab, setTab] = useState<'map' | 'tree'>('map')
+  const [filter, setFilter] = useState<MapFilter>('all')
+  const [mapFull, setMapFull] = useState(false)
 
   const loadDetail = useCallback(
     async (skillId: number) => {
@@ -180,6 +183,39 @@ export default function KnowledgePage() {
   }, [tree])
 
   const totalSkills = Object.values(summary).reduce((s, n) => s + n, 0)
+
+  const flatSkills = useMemo(
+    () =>
+      tree
+        ? tree.subjects.flatMap((subject) =>
+            subject.topics.flatMap((topic) =>
+              topic.concepts.flatMap((concept) => concept.skill_groups.flatMap((group) => group.skills)),
+            ),
+          )
+        : [],
+    [tree],
+  )
+  const gapsCount = useMemo(() => flatSkills.filter((skill) => skill.is_blind_spot).length, [flatSkills])
+  const checkedCount = totalSkills - summary.UNASSESSED
+  const matchesFilter = (skill: TreeSkill) =>
+    filter === 'all' || (filter === 'gaps' ? !!skill.is_blind_spot : skill.state.status === filter)
+  const shownCount = filter === 'all' ? totalSkills : flatSkills.filter(matchesFilter).length
+
+  const closeDetail = useCallback(() => {
+    setSelectedId(null)
+    setDetail(null)
+  }, [])
+
+  useEffect(() => {
+    if (selectedId === null && !mapFull) return
+    const onKey = (event: KeyboardEvent) => {
+      if (event.key !== 'Escape') return
+      if (selectedId !== null) closeDetail()
+      else setMapFull(false)
+    }
+    window.addEventListener('keydown', onKey)
+    return () => window.removeEventListener('keydown', onKey)
+  }, [selectedId, mapFull, closeDetail])
 
   const toggleTopic = (topicId: number) => {
     setOpenTopics((prev) => {
@@ -334,6 +370,18 @@ export default function KnowledgePage() {
 
   const actions = 'flex shrink-0 flex-wrap items-center gap-1.5'
 
+  const mapFilters: { key: MapFilter; label: string; count: number }[] = [
+    { key: 'all', label: t('kmFilterAll'), count: totalSkills },
+    { key: 'gaps', label: t('kmFilterGaps'), count: gapsCount },
+    { key: 'UNASSESSED', label: statusLabel('UNASSESSED', t as never), count: summary.UNASSESSED },
+    { key: 'REQUIRES_REASSESSMENT', label: statusLabel('REQUIRES_REASSESSMENT', t as never), count: summary.REQUIRES_REASSESSMENT },
+    { key: 'ESTABLISHED', label: statusLabel('ESTABLISHED', t as never), count: summary.ESTABLISHED },
+  ]
+  const chipClass = (active: boolean) =>
+    `chip chip-sm cursor-pointer transition max-[900px]:min-h-[40px] ${
+      active ? 'border-accent-text bg-accent-soft text-accent-text' : 'hover:border-border-strong hover:text-text'
+    }`
+
   const renderSkill = (skill: TreeSkill, editable: boolean) => (
     <div className="flex flex-wrap items-start justify-between gap-3 rounded-xl border border-border bg-panel-2 px-4 py-3" key={skill.id}>
       <div className="min-w-0">
@@ -351,12 +399,8 @@ export default function KnowledgePage() {
         </span>
         {skill.state.mastery !== null && <span className="chip chip-sm">{fmtPercent(skill.state.mastery)}</span>}
         {skill.is_blind_spot && <span className="chip chip-sm">{t('blindMapMark')}</span>}
-        <button
-          type="button"
-          className={`btn btn-sm ${selectedId === skill.id ? 'btn-primary' : 'btn-soft'}`}
-          onClick={() => (selectedId === skill.id ? (setSelectedId(null), setDetail(null)) : openSkill(skill.id))}
-        >
-          {selectedId === skill.id ? t('kmHideDetails') : t('kmDetails')}
+        <button type="button" className="btn btn-sm btn-soft" onClick={() => openSkill(skill.id)}>
+          {t('kmDetails')}
         </button>
         {editable && (
           <>
@@ -374,16 +418,7 @@ export default function KnowledgePage() {
 
   return (
     <div className="page">
-      <PageHead eyebrow={t('kmEyebrow')} title={t('kmTitle')} sub={t('kmSub')}>
-        <button type="button" className="btn btn-soft" onClick={() => void recalc()} disabled={recalcBusy}>
-          <Icon name="refresh" size={16} />
-          {t('kmRecalc')}
-        </button>
-        <button type="button" className="btn btn-primary" onClick={addSubject}>
-          <Icon name="plus" size={16} />
-          {t('kmAddSubject')}
-        </button>
-      </PageHead>
+      <PageHead eyebrow={t('kmEyebrow')} title={t('kmTitle')} sub={t('kmSub')} />
 
       {error && <ErrorBox>{error}</ErrorBox>}
       {notice && (
@@ -392,52 +427,154 @@ export default function KnowledgePage() {
         </div>
       )}
 
-      <section className="card p-5">
-        <div className="flex flex-wrap items-center justify-between gap-2">
-          <span className="font-display text-[15.5px] font-bold">{t('anStatuses')}</span>
-          <span className="rec-meta">{t('anColSkills')}: {totalSkills}</span>
-        </div>
-        <div className="mt-3">
-          <StatusBar
-            segments={STATUS_ORDER.map((status) => ({
-              key: status,
-              value: summary[status],
-              label: statusLabel(status, t as never),
-              color: STATUS_COLORS[status],
-            }))}
-          />
-        </div>
-        <div className="mt-3 flex flex-wrap gap-1.5">
-          {STATUS_ORDER.map((status) => (
-            <span className="chip chip-sm" key={status}>
-              <span className="type-dot" style={{ background: STATUS_COLORS[status] }} />
-              {statusLabel(status, t as never)} <b>{summary[status]}</b>
-            </span>
-          ))}
-        </div>
-      </section>
+      <div
+        className="flex w-full max-w-sm gap-1 rounded-xl border border-border bg-panel-2 p-1 max-[900px]:max-w-none"
+        role="tablist"
+        aria-label={t('kmTitle')}
+      >
+        {(['map', 'tree'] as const).map((key) => (
+          <button
+            key={key}
+            type="button"
+            role="tab"
+            aria-selected={tab === key}
+            className={`flex flex-1 cursor-pointer items-center justify-center gap-1.5 rounded-lg px-3 py-2 text-[13.5px] font-semibold transition max-[900px]:min-h-[44px] ${
+              tab === key ? 'bg-panel text-text shadow-sm' : 'text-muted hover:text-text'
+            }`}
+            onClick={() => setTab(key)}
+          >
+            <Icon name={key === 'map' ? 'knowledge' : 'book'} size={15} />
+            {t(key === 'map' ? 'kmTabMap' : 'kmTabTree')}
+          </button>
+        ))}
+      </div>
 
-      <section className="card p-5">
-        <div className="card-head">
-          <div>
-            <h2 className="card-title">{t('kmGraphTitle')}</h2>
-            <div className="card-sub">{t('kmGraphSub')}</div>
+      {tab === 'map' && (
+        <>
+          <section className="card p-5">
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <span className="font-display text-[15.5px] font-bold">{t('anStatuses')}</span>
+              <span className="rec-meta">{t('anColSkills')}: {totalSkills}</span>
+            </div>
+            <div className="mt-3">
+              <StatusBar
+                segments={STATUS_ORDER.map((status) => ({
+                  key: status,
+                  value: summary[status],
+                  label: statusLabel(status, t as never),
+                  color: STATUS_COLORS[status],
+                }))}
+              />
+            </div>
+            <div className="mt-3 flex flex-wrap gap-1.5">
+              {STATUS_ORDER.map((status) => (
+                <button
+                  key={status}
+                  type="button"
+                  className={chipClass(filter === status)}
+                  aria-pressed={filter === status}
+                  onClick={() => setFilter((prev) => (prev === status ? 'all' : status))}
+                >
+                  <span className="type-dot" style={{ background: STATUS_COLORS[status] }} />
+                  {statusLabel(status, t as never)} <b>{summary[status]}</b>
+                </button>
+              ))}
+            </div>
+            <div className="thinking mt-2.5">{t('kmStatusFilterHint')}</div>
+          </section>
+
+          <section className="card p-5">
+            <div className="card-head">
+              <div>
+                <h2 className="card-title">{t('kmGraphTitle')}</h2>
+                <div className="card-sub">{t('kmGraphSub')}</div>
+              </div>
+              <div className="flex flex-wrap items-center gap-1.5">
+                <span className="chip chip-sm">{t('kmCheckedN', { n: checkedCount, total: totalSkills })}</span>
+                <span className="chip chip-sm">{t('kmGapsN', { n: gapsCount })}</span>
+              </div>
+            </div>
+
+            <div className="mt-4 flex flex-wrap items-center gap-1.5" role="group" aria-label={t('kmFilterLabel')}>
+              {mapFilters.map((item) => (
+                <button
+                  key={item.key}
+                  type="button"
+                  className={chipClass(filter === item.key)}
+                  aria-pressed={filter === item.key}
+                  onClick={() => setFilter(item.key)}
+                >
+                  {item.label} <b>{item.count}</b>
+                </button>
+              ))}
+              {filter !== 'all' && (
+                <span className="text-[11.5px] text-muted">{t('kmShownN', { n: shownCount, total: totalSkills })}</span>
+              )}
+              <button
+                type="button"
+                className="btn btn-soft btn-sm ml-auto hidden max-[900px]:inline-flex max-[900px]:min-h-[44px]"
+                onClick={() => setMapFull(true)}
+              >
+                <Icon name="expand" size={14} />
+                {t('kmMapFull')}
+              </button>
+            </div>
+
+            <div className="mt-4">
+              <KnowledgeGraph tree={tree} relations={relations} selectedId={selectedId} onSelect={openSkill} filter={filter} />
+            </div>
+          </section>
+        </>
+      )}
+
+      {mapFull && (
+        <ModalPortal>
+          <div className="fixed inset-0 z-[70] flex flex-col bg-bg text-text" role="dialog" aria-modal="true" aria-label={t('kmGraphTitle')}>
+            <div className="flex items-center justify-between gap-2 border-b border-border bg-bg-soft px-4 py-2.5">
+              <div className="min-w-0">
+                <div className="font-display text-[15px] font-bold">{t('kmGraphTitle')}</div>
+                <div className="text-[11.5px] text-muted">{t('kmMapFullHint')}</div>
+              </div>
+              <button
+                type="button"
+                className="icon-btn shrink-0 max-[900px]:size-[44px]"
+                onClick={() => setMapFull(false)}
+                aria-label={t('kmClose')}
+              >
+                <Icon name="x" size={18} />
+              </button>
+            </div>
+            <div className="min-h-0 flex-1 overflow-auto bg-[#060a10] p-2">
+              <KnowledgeGraph tree={tree} relations={relations} selectedId={selectedId} onSelect={openSkill} filter={filter} fullscreen />
+            </div>
           </div>
-          <span className="chip chip-sm">
-            <Icon name="link" size={13} />
-            {relations.length}
-          </span>
-        </div>
-        <div className="mt-4">
-          <KnowledgeGraph tree={tree} relations={relations} selectedId={selectedId} onSelect={openSkill} />
-        </div>
-      </section>
+        </ModalPortal>
+      )}
 
       {selectedId !== null && (
-        <section className="card bg-gradient-to-br from-accent/8 via-panel to-panel p-5">
-          {detailLoading && <Loader />}
-          {!detailLoading && detail && (
-            <div className="flex flex-col gap-4">
+        <ModalPortal>
+          <div
+            className="fixed inset-0 z-[80] flex items-end justify-center bg-black/55 backdrop-blur-sm sm:items-stretch sm:justify-end"
+            role="presentation"
+            onClick={closeDetail}
+          >
+            <div
+              className="flex max-h-[88vh] w-full flex-col overflow-hidden rounded-t-2xl border border-border bg-panel shadow-2xl sm:h-full sm:max-h-none sm:w-[460px] sm:rounded-none sm:rounded-l-2xl"
+              role="dialog"
+              aria-modal="true"
+              aria-label={detail?.skill.title || t('kmDetails')}
+              onClick={(e) => e.stopPropagation()}
+            >
+              <div className="flex items-center justify-between gap-3 border-b border-border px-5 py-3">
+                <span className="text-[11px] font-bold tracking-[0.1em] text-accent-text uppercase">{t('kmDetails')}</span>
+                <button type="button" className="icon-btn max-[900px]:size-[44px]" onClick={closeDetail} aria-label={t('kmClose')}>
+                  <Icon name="x" size={18} />
+                </button>
+              </div>
+              <div className="min-h-0 flex-1 overflow-y-auto p-5">
+                {detailLoading && <Loader />}
+                {!detailLoading && detail && (
+                  <div className="flex flex-col gap-4">
               <div className="card-head">
                 <div className="min-w-0">
                   <nav className="mb-2 flex flex-wrap items-center gap-1.5 text-[11px] font-bold tracking-[0.08em] text-accent-text uppercase" aria-label={t('kmTitle')}>
@@ -454,20 +591,36 @@ export default function KnowledgePage() {
                 </div>
                 <div className={actions}>
                   {detail.verified_questions > 0 && (
-                    <button type="button" className="btn btn-primary btn-sm" onClick={() => navigate(`/learn?skill=${detail.skill.id}`)}>
+                    <button
+                      type="button"
+                      className="btn btn-primary btn-sm max-[900px]:min-h-[44px]"
+                      onClick={() => navigate(`/learn?skill=${detail.skill.id}`)}
+                    >
                       <Icon name="play" size={14} />
                       {t('practice')}
                     </button>
                   )}
+                  <button
+                    type="button"
+                    className="btn btn-soft btn-sm max-[900px]:min-h-[44px]"
+                    onClick={() => navigate(`/learn?theory=${detail.path.topic.id}&theorySkill=${detail.skill.id}`)}
+                  >
+                    <Icon name="book" size={14} />
+                    {t('kmTheory')}
+                  </button>
                   {detail.own_questions > 0 && (
-                    <button type="button" className="btn btn-soft btn-sm" onClick={() => navigate(`/learn?skill=${detail.skill.id}&source=mine`)}>
+                    <button
+                      type="button"
+                      className="btn btn-soft btn-sm max-[900px]:min-h-[44px]"
+                      onClick={() => navigate(`/learn?skill=${detail.skill.id}&source=mine`)}
+                    >
                       {t('practiceMine')}
                     </button>
                   )}
                 </div>
               </div>
 
-              <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4">
+              <div className="grid grid-cols-2 gap-3">
                 <div className="flex flex-col gap-1 rounded-xl border border-border bg-panel-2 p-4">
                   <span className="text-xs font-medium text-muted">{t('kmEstimate')}</span>
                   <span className="font-display text-[calc(var(--num-scale)*24px)] leading-none font-extrabold">{fmtPercent(detail.state.mastery)}</span>
@@ -494,6 +647,13 @@ export default function KnowledgePage() {
                   <span className="text-xs text-muted">{t('kmModel', { model: detail.state.model_version })}</span>
                 </div>
               </div>
+
+              <details>
+                <summary className="cursor-pointer text-[12.5px] font-semibold text-muted hover:text-text max-[900px]:py-2">
+                  {t('kmHowTitle')}
+                </summary>
+                <p className="thinking mt-2">{t('kmHowText')}</p>
+              </details>
 
               <div className="why-panel">
                 <b>{t('kmReview')}</b>
@@ -607,12 +767,34 @@ export default function KnowledgePage() {
                   </div>
                 </div>
               )}
+                  </div>
+                )}
+              </div>
             </div>
-          )}
-        </section>
+          </div>
+        </ModalPortal>
       )}
 
-      <div className="flex flex-col gap-4">
+      {tab === 'tree' && (
+        <div className="flex flex-col gap-4">
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <div className="thinking max-w-md">{t('kmBuiltinNote')}</div>
+            <div className={actions}>
+              <button
+                type="button"
+                className="btn btn-ghost btn-sm max-[900px]:min-h-[44px]"
+                onClick={() => void recalc()}
+                disabled={recalcBusy}
+              >
+                <Icon name="refresh" size={14} />
+                {t('kmRecalc')}
+              </button>
+              <button type="button" className="btn btn-soft btn-sm max-[900px]:min-h-[44px]" onClick={addSubject}>
+                <Icon name="plus" size={14} />
+                {t('kmAddSubject')}
+              </button>
+            </div>
+          </div>
         {tree.subjects.map((subject) => (
           <section className="card p-5" key={subject.id}>
             <div className="card-head">
@@ -744,17 +926,8 @@ export default function KnowledgePage() {
             </div>
           </section>
         ))}
-      </div>
-
-      <section className="card p-5">
-        <div className="card-head">
-          <div>
-            <h2 className="card-title">{t('kmHowTitle')}</h2>
-            <div className="card-sub">{t('kmBuiltinNote')}</div>
-          </div>
         </div>
-        <p className="thinking mt-3">{t('kmHowText')}</p>
-      </section>
+      )}
 
       {modal && (
         <NodeModal
