@@ -48,6 +48,28 @@ function Shell() {
       <a className="skip-link" href="#main-content">
         {t('skipToContent')}
       </a>
+      {/* Phone header: the work links are off the bottom bar, so keep them one tap away. */}
+      <header className="sticky top-0 z-50 hidden items-center justify-between gap-2 border-b border-border bg-bg-soft/90 px-4 py-2 backdrop-blur-lg max-[900px]:flex">
+        <NavLink to="/" end className="flex items-center gap-2 rounded-lg">
+          <BrandMark size={26} />
+          <span className="font-display text-[16px] leading-none font-extrabold tracking-[-0.02em]">Astra</span>
+        </NavLink>
+        <nav className="flex items-center gap-1" aria-label={t('workSection')}>
+          {NAV_WORK.map((item) => (
+            <NavLink
+              key={item.to}
+              to={item.to}
+              className={({ isActive }) =>
+                'flex h-10 items-center gap-1.5 rounded-full border px-3 text-[12.5px] font-semibold transition duration-150 ' +
+                (isActive ? 'border-border bg-panel-2 text-text [&_svg]:text-accent-text' : 'border-transparent text-text-2 active:bg-panel')
+              }
+            >
+              <Icon name={item.icon} size={16} className="shrink-0" />
+              {t(item.key)}
+            </NavLink>
+          ))}
+        </nav>
+      </header>
       <aside
         className={
           'sticky top-0 flex h-screen flex-col gap-5 border-r border-border bg-bg-soft px-3.5 pt-5 pb-3.5 ' +
