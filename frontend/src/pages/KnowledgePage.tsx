@@ -17,6 +17,7 @@ import {
   fmtDecimal,
   fmtPercent,
   statusLabel,
+  useToast,
 } from '../ui'
 import KnowledgeGraph, { type KnowledgeRelationItem, type MapFilter } from '../KnowledgeGraph'
 import type { LibraryFileItem, SkillDetail, Status, TreeResponse, TreeSkill, TreeSubject } from '../types'
@@ -110,11 +111,11 @@ function NodeModal({
 
 export default function KnowledgePage() {
   const { t, locale } = useI18n()
+  const toast = useToast()
   const navigate = useNavigate()
   const [tree, setTree] = useState<TreeResponse | null>(null)
   const [relations, setRelations] = useState<KnowledgeRelationItem[]>([])
   const [error, setError] = useState('')
-  const [notice, setNotice] = useState('')
   const [selectedId, setSelectedId] = useState<number | null>(null)
   const [detail, setDetail] = useState<SkillDetail | null>(null)
   const [skillFiles, setSkillFiles] = useState<LibraryFileItem[]>([])
@@ -126,8 +127,25 @@ export default function KnowledgePage() {
   const [openTopics, setOpenTopics] = useState<Set<number>>(() => new Set())
   const [tab, setTab] = useState<'map' | 'tree'>('map')
   const [filter, setFilter] = useState<MapFilter>('all')
+  const [mapSearch, setMapSearch] = useState('')
   const [mapFull, setMapFull] = useState(false)
+  const [mapHintOpen, setMapHintOpen] = useState(() => {
+    try {
+      return localStorage.getItem('astra_map_hint_v1') !== '1'
+    } catch {
+      return true
+    }
+  })
   const isWide = useIsWide()
+
+  const dismissMapHint = () => {
+    setMapHintOpen(false)
+    try {
+      localStorage.setItem('astra_map_hint_v1', '1')
+    } catch {
+      /* ignore */
+    }
+  }
 
   const loadDetail = useCallback(
     async (skillId: number) => {
@@ -209,9 +227,32 @@ export default function KnowledgePage() {
   )
   const gapsCount = useMemo(() => flatSkills.filter((skill) => skill.is_blind_spot).length, [flatSkills])
   const checkedCount = totalSkills - summary.UNASSESSED
-  const matchesFilter = (skill: TreeSkill) =>
-    filter === 'all' || (filter === 'gaps' ? !!skill.is_blind_spot : skill.state.status === filter)
+  const matchesFilter = useCallback(
+    (skill: TreeSkill) =>
+      filter === 'all' || (filter === 'gaps' ? !!skill.is_blind_spot : skill.state.status === filter),
+    [filter],
+  )
   const shownCount = filter === 'all' ? totalSkills : flatSkills.filter(matchesFilter).length
+  const mapQuery = mapSearch.trim().toLowerCase()
+  const mapMatches = useMemo(() => {
+    const list: { id: number; title: string }[] = []
+    if (!tree || !mapQuery) return list
+    for (const subject of tree.subjects) {
+      for (const topic of subject.topics) {
+        const topicHit = topic.title.toLowerCase().includes(mapQuery)
+        for (const concept of topic.concepts) {
+          for (const group of concept.skill_groups) {
+            for (const skill of group.skills) {
+              if (!matchesFilter(skill)) continue
+              if (!topicHit && !skill.title.toLowerCase().includes(mapQuery)) continue
+              list.push({ id: skill.id, title: skill.title })
+            }
+          }
+        }
+      }
+    }
+    return list
+  }, [tree, mapQuery, matchesFilter])
 
   const closeDetail = useCallback(() => {
     setSelectedId(null)
@@ -261,6 +302,7 @@ export default function KnowledgePage() {
     try {
       await modal.submit(title, description)
       setModal(null)
+      toast(t('toastSaved'))
       await reload()
       if (selectedId) await loadDetail(selectedId)
     } catch (err) {
@@ -279,6 +321,7 @@ export default function KnowledgePage() {
         setSelectedId(null)
         setDetail(null)
       }
+      toast(t('toastDeleted'))
       await reload()
     } catch (err) {
       setError(apiErrorText(err, t as never))
@@ -356,7 +399,7 @@ export default function KnowledgePage() {
     setError('')
     try {
       await api('/knowledge/recalculate', { method: 'POST' })
-      setNotice(t('kmRecalcDone'))
+      toast(t('kmRecalcDone'))
       await reload()
       if (selectedId) await loadDetail(selectedId)
     } catch (err) {
@@ -370,7 +413,7 @@ export default function KnowledgePage() {
     return (
       <div className="page">
         <PageHead eyebrow={t('kmEyebrow')} title={t('kmTitle')} />
-        {error ? <ErrorBox>{error}</ErrorBox> : (
+        {error ? <ErrorBox onRetry={() => void reload()}>{error}</ErrorBox> : (
           <div className="grid gap-4">
             <Skeleton lines={3} />
             <Skeleton lines={6} />
@@ -642,12 +685,7 @@ export default function KnowledgePage() {
     <div className="page">
       <PageHead eyebrow={t('kmEyebrow')} title={t('kmTitle')} sub={t('kmSub')} />
 
-      {error && <ErrorBox>{error}</ErrorBox>}
-      {notice && (
-        <div className="hint-box">
-          <Icon name="check" size={15} /> {notice}
-        </div>
-      )}
+      {error && <ErrorBox onRetry={() => void reload()}>{error}</ErrorBox>}
 
       <div
         className="flex w-full max-w-sm gap-1 rounded-xl border border-border bg-panel-2 p-1 max-[900px]:max-w-none"
@@ -722,7 +760,56 @@ export default function KnowledgePage() {
                 </div>
               </div>
 
-              <div className="mt-4 flex flex-wrap items-center gap-1.5" role="group" aria-label={t('kmFilterLabel')}>
+              {!isWide && mapHintOpen && (
+                <div className="hint-box mt-4">
+                  <Icon name="info" size={15} className="shrink-0" />
+                  <span className="min-w-0 flex-1">{t('kmMapPhoneHint')}</span>
+                  <button type="button" className="btn btn-soft btn-sm shrink-0 max-[900px]:min-h-[44px]" onClick={dismissMapHint}>
+                    {t('gotIt')}
+                  </button>
+                </div>
+              )}
+
+              <div className="mt-4 flex flex-wrap items-center gap-2">
+                <div className="flex min-w-0 flex-1 items-center gap-2 rounded-xl border border-border bg-panel-2 px-3.5 py-2.5 transition focus-within:border-accent-text focus-within:ring-[3px] focus-within:ring-accent-soft min-[560px]:max-w-md">
+                  <Icon name="search" size={16} className="shrink-0 text-muted" />
+                  <input
+                    className="min-w-0 flex-1 border-0 bg-transparent text-sm text-text outline-none placeholder:text-muted"
+                    value={mapSearch}
+                    onChange={(e) => setMapSearch(e.target.value)}
+                    placeholder={t('kmMapSearch')}
+                    aria-label={t('kmMapSearch')}
+                  />
+                  {mapSearch && (
+                    <button type="button" className="icon-btn size-7" onClick={() => setMapSearch('')} aria-label={t('close')}>
+                      <Icon name="x" size={15} />
+                    </button>
+                  )}
+                </div>
+                {mapQuery && <span className="chip chip-sm">{t('kmShownN', { n: mapMatches.length, total: totalSkills })}</span>}
+              </div>
+              {mapQuery && mapMatches.length === 0 && (
+                <div className="mini-empty mt-3">
+                  <Icon name="search" size={16} /> {t('kmMapSearchEmpty')}
+                </div>
+              )}
+              {mapQuery && mapMatches.length > 0 && (
+                <div className="mt-3 flex flex-wrap items-center gap-1.5">
+                  {mapMatches.slice(0, 6).map((match) => (
+                    <button
+                      key={match.id}
+                      type="button"
+                      className="chip chip-sm cursor-pointer transition hover:border-border-strong hover:text-text max-[900px]:min-h-[40px]"
+                      onClick={() => openSkill(match.id)}
+                    >
+                      {match.title}
+                    </button>
+                  ))}
+                  {mapMatches.length > 6 && <span className="text-[11.5px] text-muted">+{mapMatches.length - 6}</span>}
+                </div>
+              )}
+
+              <div className="mt-3 flex flex-wrap items-center gap-1.5" role="group" aria-label={t('kmFilterLabel')}>
                 {mapFilters.map((item) => (
                   <button
                     key={item.key}
@@ -755,6 +842,7 @@ export default function KnowledgePage() {
                   onSelect={openSkill}
                   filter={filter}
                   compact={selectedId !== null && isWide}
+                  search={mapQuery}
                 />
               </div>
             </section>
@@ -789,7 +877,7 @@ export default function KnowledgePage() {
               </button>
             </div>
             <div className="min-h-0 flex-1 overflow-auto bg-[#060a10] p-2">
-              <KnowledgeGraph tree={tree} relations={relations} selectedId={selectedId} onSelect={openSkill} filter={filter} fullscreen />
+              <KnowledgeGraph tree={tree} relations={relations} selectedId={selectedId} onSelect={openSkill} filter={filter} search={mapQuery} fullscreen />
             </div>
           </div>
         </ModalPortal>

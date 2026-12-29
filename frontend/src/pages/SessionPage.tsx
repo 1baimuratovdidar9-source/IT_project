@@ -1,33 +1,46 @@
 import { useEffect, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { api } from '../api'
+import { useAuth } from '../auth'
 import { choiceOptions, choiceText } from '../choices'
 import ErrorReason from '../ErrorReason'
 import HypothesisCard from '../HypothesisCard'
 import { useI18n } from '../i18n'
 import { ErrorBox, Icon, Loader, PageHead, apiErrorText } from '../ui'
+import { clearSessionDraft, loadSessionDraft, saveSessionDraft } from '../sessionDraft'
 import type { AttemptResult, SessionItem, SessionToday } from '../types'
 
 export default function SessionPage() {
   const { t } = useI18n()
+  const { user } = useAuth()
   const navigate = useNavigate()
-  const [data, setData] = useState<SessionToday | null>(null)
+  const [draft] = useState(() => loadSessionDraft(user?.id))
+  const [data, setData] = useState<SessionToday | null>(() =>
+    draft ? { date: '', items: draft.items, generated_at: '' } : null,
+  )
   const [loadError, setLoadError] = useState('')
-  const [index, setIndex] = useState(0)
+  const [index, setIndex] = useState(draft?.index ?? 0)
   const [answer, setAnswer] = useState('')
   const [hintOpen, setHintOpen] = useState(false)
   const [result, setResult] = useState<AttemptResult | null>(null)
   const [submitting, setSubmitting] = useState(false)
   const [error, setError] = useState('')
   const [startedAt, setStartedAt] = useState(() => Date.now())
-  const [summary, setSummary] = useState({ attempted: 0, correct: 0 })
+  const [summary, setSummary] = useState({ attempted: draft?.attempted ?? 0, correct: draft?.correct ?? 0 })
   const [finished, setFinished] = useState(false)
 
   useEffect(() => {
+    if (draft) return
     api<SessionToday>('/session/today')
       .then(setData)
       .catch((err) => setLoadError(apiErrorText(err, t as never)))
-  }, [t])
+  }, [t, draft])
+
+  // Keep the unfinished session so the learner can resume it from the Dashboard.
+  useEffect(() => {
+    if (!data || data.items.length === 0 || finished) return
+    saveSessionDraft(user?.id, { items: data.items, index, attempted: summary.attempted, correct: summary.correct })
+  }, [data, index, summary, finished, user?.id])
 
   if (loadError) {
     return (
@@ -133,6 +146,7 @@ export default function SessionPage() {
 
   const next = () => {
     if (isLast) {
+      clearSessionDraft(user?.id)
       setFinished(true)
       return
     }

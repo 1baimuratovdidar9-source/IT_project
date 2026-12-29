@@ -2,7 +2,7 @@ import { lazy, Suspense, type ReactNode } from 'react'
 import { BrowserRouter, Navigate, NavLink, Outlet, Route, Routes } from 'react-router-dom'
 import { AuthProvider, JUST_REGISTERED_KEY, useAuth } from './auth'
 import { I18nProvider, useI18n } from './i18n'
-import { BrandMark, Icon } from './ui'
+import { BrandMark, Icon, ToastProvider } from './ui'
 import AuthPage from './pages/AuthPage'
 import DashboardPage from './pages/DashboardPage'
 import LearnPage from './pages/LearnPage'
@@ -228,9 +228,11 @@ export default function App() {
   return (
     <BrowserRouter>
       <I18nProvider>
-        <AuthProvider>
-          <AppRoutes />
-        </AuthProvider>
+        <ToastProvider>
+          <AuthProvider>
+            <AppRoutes />
+          </AuthProvider>
+        </ToastProvider>
       </I18nProvider>
     </BrowserRouter>
   )

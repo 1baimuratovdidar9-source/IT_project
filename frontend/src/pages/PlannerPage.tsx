@@ -3,11 +3,12 @@ import { useNavigate } from 'react-router-dom'
 import { api } from '../api'
 import { useI18n } from '../i18n'
 import RecommendationCard from '../rec'
-import { ErrorBox, Icon, Loader, PageHead, apiErrorText, fmtDate } from '../ui'
+import { ErrorBox, Icon, Loader, PageHead, apiErrorText, fmtDate, useToast } from '../ui'
 import type { Goal, Recommendation, TodayPlan, TreeResponse } from '../types'
 
 export default function PlannerPage() {
   const { t, locale } = useI18n()
+  const toast = useToast()
   const navigate = useNavigate()
   const [plan, setPlan] = useState<TodayPlan | null>(null)
   const [tree, setTree] = useState<TreeResponse | null>(null)
@@ -74,6 +75,7 @@ export default function PlannerPage() {
       setGoalTitle('')
       setGoalSubject('')
       setGoalDate('')
+      toast(t('toastSaved'))
       await load()
     } catch (err) {
       setGoalError(apiErrorText(err, t as never))
@@ -85,6 +87,7 @@ export default function PlannerPage() {
   const archiveGoal = async (goal: Goal) => {
     try {
       await api(`/goals/${goal.id}`, { method: 'PATCH', body: { status: 'archived' } })
+      toast(t('toastSaved'))
       await load()
     } catch (err) {
       setError(apiErrorText(err, t as never))
@@ -94,6 +97,7 @@ export default function PlannerPage() {
   const deleteGoal = async (goal: Goal) => {
     try {
       await api(`/goals/${goal.id}`, { method: 'DELETE' })
+      toast(t('toastDeleted'))
       await load()
     } catch (err) {
       setError(apiErrorText(err, t as never))
@@ -104,7 +108,7 @@ export default function PlannerPage() {
     return (
       <div className="page">
         <PageHead eyebrow={t('plEyebrow')} title={t('plTitle')} />
-        {error ? <ErrorBox>{error}</ErrorBox> : <Loader />}
+        {error ? <ErrorBox onRetry={() => void load()}>{error}</ErrorBox> : <Loader />}
       </div>
     )
   }
@@ -113,7 +117,7 @@ export default function PlannerPage() {
     <div className="page">
       <PageHead eyebrow={t('plEyebrow')} title={t('plTitle')} sub={t('plSub')} />
 
-      {error && <ErrorBox>{error}</ErrorBox>}
+      {error && <ErrorBox onRetry={() => void load()}>{error}</ErrorBox>}
 
       <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
         <div className="card flex flex-col gap-2 p-5 max-[640px]:flex-row max-[640px]:items-center max-[640px]:gap-3">

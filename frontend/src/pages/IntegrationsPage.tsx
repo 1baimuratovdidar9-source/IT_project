@@ -1,8 +1,8 @@
 import { useState } from 'react'
-import { apiDownload } from '../api'
+import { ApiError, api, apiDownload } from '../api'
 import { useI18n } from '../i18n'
 import type { MessageKey } from '../i18n/ru'
-import { ErrorBox, Icon, PageHead, apiErrorText } from '../ui'
+import { ErrorBox, Icon, PageHead, apiErrorText, useToast } from '../ui'
 
 interface IntegrationCard {
   key: string
@@ -13,7 +13,19 @@ interface IntegrationCard {
   steps: MessageKey[]
   endpoint: string
   file: string
+  /** Show the CSV upload that writes status and estimate back to the learner's progress. */
+  importable?: boolean
 }
+
+interface SkillImportResult {
+  total: number
+  updated: number
+  unchanged: number
+  unknown: number
+  skipped: number
+}
+
+const IMPORT_LIMIT_BYTES = 512 * 1024
 
 const CARDS: IntegrationCard[] = [
   {
@@ -24,6 +36,7 @@ const CARDS: IntegrationCard[] = [
     steps: ['intNotionStep1', 'intNotionStep2', 'intNotionStep3'],
     endpoint: '/integrations/export/notion',
     file: 'astra-notion.zip',
+    importable: true,
   },
   {
     key: 'obsidian',
@@ -56,8 +69,11 @@ const CARDS: IntegrationCard[] = [
 
 export default function IntegrationsPage() {
   const { t } = useI18n()
+  const toast = useToast()
   const [busy, setBusy] = useState('')
   const [errors, setErrors] = useState<Record<string, string>>({})
+  const [importing, setImporting] = useState(false)
+  const [importError, setImportError] = useState('')
 
   const download = async (card: IntegrationCard) => {
     if (busy) return
@@ -65,10 +81,29 @@ export default function IntegrationsPage() {
     setErrors((prev) => ({ ...prev, [card.key]: '' }))
     try {
       await apiDownload(card.endpoint, card.file)
+      toast(t('intDownloadDone'))
     } catch (err) {
       setErrors((prev) => ({ ...prev, [card.key]: apiErrorText(err, t as never) }))
     } finally {
       setBusy('')
+    }
+  }
+
+  const importSkills = async (file: File) => {
+    if (importing) return
+    setImporting(true)
+    setImportError('')
+    try {
+      if (file.size > IMPORT_LIMIT_BYTES) throw new ApiError('import_too_large', 413, 'import_too_large')
+      const res = await api<SkillImportResult>('/integrations/import/skills', {
+        method: 'POST',
+        body: { csv: await file.text() },
+      })
+      toast(t('intImportDone', { n: res.updated, same: res.unchanged, unknown: res.unknown + res.skipped }))
+    } catch (err) {
+      setImportError(apiErrorText(err, t as never))
+    } finally {
+      setImporting(false)
     }
   }
 
@@ -108,6 +143,40 @@ export default function IntegrationsPage() {
                 </li>
               ))}
             </ol>
+
+            {card.importable && (
+              <div className="mt-4 border-t border-border pt-4">
+                <div className="rec-meta">{t('intImportTitle')}</div>
+                <p className="mt-1.5 text-[13px] leading-relaxed text-text-2">{t('intImportHint')}</p>
+                {importError && (
+                  <div className="mt-3">
+                    <ErrorBox>{importError}</ErrorBox>
+                  </div>
+                )}
+                <div className="mt-3 flex flex-wrap items-center gap-3">
+                  <label
+                    className={`btn btn-soft max-[900px]:min-h-[44px] ${
+                      importing ? 'pointer-events-none opacity-60' : 'cursor-pointer'
+                    }`}
+                  >
+                    <Icon name="download" size={16} />
+                    {t('intImportBtn')}
+                    <input
+                      type="file"
+                      accept=".csv,text/csv"
+                      className="hidden"
+                      disabled={importing}
+                      onChange={(e) => {
+                        const file = e.target.files?.[0]
+                        e.target.value = ''
+                        if (file) void importSkills(file)
+                      }}
+                    />
+                  </label>
+                  <span className="rec-meta">{importing ? t('loading') : 'CSV'}</span>
+                </div>
+              </div>
+            )}
 
             {errors[card.key] && (
               <div className="mt-3">

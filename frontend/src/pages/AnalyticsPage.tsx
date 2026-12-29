@@ -34,37 +34,41 @@ export default function AnalyticsPage() {
   const [errorFilter, setErrorFilter] = useState('all')
   const [blindSpots, setBlindSpots] = useState<BlindSpotsReport | null>(null)
   const [blindError, setBlindError] = useState('')
+  const [tick, setTick] = useState(0)
 
   useEffect(() => {
+    setError('')
     api<AnalyticsOverview>('/analytics/overview')
       .then(setData)
       .catch((err) => setError(apiErrorText(err, t as never)))
-  }, [t])
+  }, [t, tick])
 
   useEffect(() => {
+    setBlindError('')
     api<BlindSpotsReport>('/analytics/blind-spots')
       .then((res) => {
         setBlindSpots(res)
         setBlindError('')
       })
       .catch((err) => setBlindError(apiErrorText(err, t as never)))
-  }, [t])
+  }, [t, tick])
 
   useEffect(() => {
     const query = errorFilter !== 'all' ? `?error_type=${encodeURIComponent(errorFilter)}` : ''
+    setErrorsError('')
     api<ErrorsReport>(`/analytics/errors${query}`)
       .then((res) => {
         setErrors(res)
         setErrorsError('')
       })
       .catch((err) => setErrorsError(apiErrorText(err, t as never)))
-  }, [errorFilter, t])
+  }, [errorFilter, t, tick])
 
   if (!data) {
     return (
       <div className="page">
         <PageHead eyebrow={t('anEyebrow')} title={t('anTitle')} />
-        {error ? <ErrorBox>{error}</ErrorBox> : <Loader />}
+        {error ? <ErrorBox onRetry={() => setTick((n) => n + 1)}>{error}</ErrorBox> : <Loader />}
       </div>
     )
   }
@@ -84,7 +88,7 @@ export default function AnalyticsPage() {
     <div className="page">
       <PageHead eyebrow={t('anEyebrow')} title={t('anTitle')} sub={t('anSub')} />
 
-      {error && <ErrorBox>{error}</ErrorBox>}
+      {error && <ErrorBox onRetry={() => setTick((n) => n + 1)}>{error}</ErrorBox>}
 
       <div className="grid grid-cols-1 items-start gap-4 lg:grid-cols-2">
         <section className="card p-5">
@@ -200,7 +204,7 @@ export default function AnalyticsPage() {
             </span>
           )}
         </div>
-        {blindError && <ErrorBox>{blindError}</ErrorBox>}
+        {blindError && <ErrorBox onRetry={() => setTick((n) => n + 1)}>{blindError}</ErrorBox>}
         {!blindSpots ? (
           <Loader />
         ) : blindSpots.items.length === 0 ? (
@@ -403,7 +407,7 @@ export default function AnalyticsPage() {
             </select>
           </label>
         </div>
-        {errorsError && <ErrorBox>{errorsError}</ErrorBox>}
+        {errorsError && <ErrorBox onRetry={() => setTick((n) => n + 1)}>{errorsError}</ErrorBox>}
         {!errors ? (
           <Loader />
         ) : errors.total_wrong === 0 ? (

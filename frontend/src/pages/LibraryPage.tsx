@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { api, ApiError, apiDownload } from '../api'
 import { useI18n } from '../i18n'
-import { ErrorBox, Icon, Loader, PageHead, apiErrorText, timeAgo } from '../ui'
+import { ErrorBox, Icon, Loader, PageHead, apiErrorText, timeAgo, useToast } from '../ui'
 import type { LibraryFileItem, TreeResponse } from '../types'
 
 const MAX_BYTES = 5 * 1024 * 1024
@@ -22,12 +22,12 @@ function formatSize(bytes: number): string {
 
 export default function LibraryPage() {
   const { t } = useI18n()
+  const toast = useToast()
   const [files, setFiles] = useState<LibraryFileItem[] | null>(null)
   const [skillOptions, setSkillOptions] = useState<{ id: number; label: string }[]>([])
   const [linkSkill, setLinkSkill] = useState('')
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState('')
-  const [notice, setNotice] = useState('')
   const inputRef = useRef<HTMLInputElement>(null)
 
   const loadFiles = useCallback(async () => {
@@ -78,7 +78,6 @@ export default function LibraryPage() {
 
   const upload = async (file: File) => {
     setError('')
-    setNotice('')
     if (file.size > MAX_BYTES) {
       setError(t('libTooLarge'))
       return
@@ -95,7 +94,7 @@ export default function LibraryPage() {
           skill_id: linkSkill ? Number(linkSkill) : null,
         },
       })
-      setNotice(t('libUploaded'))
+      toast(t('libUploaded'))
       await loadFiles()
     } catch (err) {
       setError(uploadError(err))
@@ -120,7 +119,7 @@ export default function LibraryPage() {
     setError('')
     try {
       await api(`/library/files/${file.id}`, { method: 'PATCH', body: { name } })
-      setNotice(t('libSaved'))
+      toast(t('libSaved'))
       await loadFiles()
     } catch (err) {
       setError(apiErrorText(err, t as never))
@@ -134,7 +133,7 @@ export default function LibraryPage() {
         method: 'PATCH',
         body: { skill_id: value ? Number(value) : null },
       })
-      setNotice(t('libSaved'))
+      toast(t('libSaved'))
       await loadFiles()
     } catch (err) {
       setError(apiErrorText(err, t as never))
@@ -146,7 +145,7 @@ export default function LibraryPage() {
     setError('')
     try {
       await api(`/library/files/${file.id}`, { method: 'DELETE' })
-      setNotice(t('libDeleted'))
+      toast(t('libDeleted'))
       await loadFiles()
     } catch (err) {
       setError(apiErrorText(err, t as never))
@@ -198,12 +197,15 @@ export default function LibraryPage() {
         </div>
       </section>
 
-      {error && <ErrorBox>{error}</ErrorBox>}
-      {notice && (
-        <div className="flex items-center gap-1.5 text-sm font-semibold text-green">
-          <Icon name="check" size={16} />
-          {notice}
-        </div>
+      {error && (
+        <ErrorBox
+          onRetry={() => {
+            setError('')
+            void loadFiles()
+          }}
+        >
+          {error}
+        </ErrorBox>
       )}
 
       <section className="card p-5">

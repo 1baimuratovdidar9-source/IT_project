@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from 'react'
+import { createContext, useCallback, useContext, useEffect, useRef, useState, type CSSProperties, type ReactNode } from 'react'
 import { createPortal } from 'react-dom'
 import { Link } from 'react-router-dom'
 import { LANGS, useI18n } from './i18n'
@@ -426,12 +426,68 @@ export function Skeleton({ className = '', lines = 3 }: { className?: string; li
   )
 }
 
-export function ErrorBox({ children }: { children: ReactNode }) {
+export function ErrorBox({
+  children,
+  onRetry,
+  retryLabel,
+}: {
+  children: ReactNode
+  onRetry?: () => void
+  retryLabel?: string
+}) {
+  const { t } = useI18n()
   return (
     <div className="error-box" role="alert">
-      <Icon name="info" size={18} />
-      <span>{children}</span>
+      <Icon name="info" size={18} className="mt-0.5 shrink-0" />
+      <span className="min-w-0 flex-1">{children}</span>
+      {onRetry && (
+        <button type="button" className="btn btn-soft btn-sm shrink-0" onClick={onRetry}>
+          <Icon name="refresh" size={14} />
+          {retryLabel || t('retry')}
+        </button>
+      )}
     </div>
+  )
+}
+
+const ToastContext = createContext<(text: string) => void>(() => {})
+
+/** Show a short confirmation message for a few seconds. */
+export function useToast(): (text: string) => void {
+  return useContext(ToastContext)
+}
+
+export function ToastProvider({ children }: { children: ReactNode }) {
+  const [items, setItems] = useState<{ id: number; text: string }[]>([])
+  const timers = useRef<number[]>([])
+
+  const show = useCallback((text: string) => {
+    const id = Date.now() + Math.random()
+    setItems((prev) => [...prev.slice(-2), { id, text }])
+    timers.current.push(window.setTimeout(() => setItems((prev) => prev.filter((item) => item.id !== id)), 3200))
+  }, [])
+
+  useEffect(() => () => timers.current.forEach((timer) => window.clearTimeout(timer)), [])
+
+  return (
+    <ToastContext.Provider value={show}>
+      {children}
+      <div
+        className="pointer-events-none fixed inset-x-0 bottom-24 z-[100] flex flex-col items-center gap-2 px-4 sm:inset-x-auto sm:right-6 sm:bottom-6 sm:items-end sm:px-0"
+        aria-live="polite"
+      >
+        {items.map((item) => (
+          <div
+            key={item.id}
+            role="status"
+            className="toast pointer-events-auto flex max-w-sm items-center gap-2 rounded-xl border border-border bg-panel px-3.5 py-2.5 text-sm font-medium text-text shadow-xl"
+          >
+            <Icon name="check" size={16} className="shrink-0 text-green" />
+            <span className="min-w-0">{item.text}</span>
+          </div>
+        ))}
+      </div>
+    </ToastContext.Provider>
   )
 }
 
@@ -618,6 +674,7 @@ export function apiErrorText(err: unknown, t: (key: never, params?: Record<strin
   if (code === 'built_in_content_is_read_only' || code === 'only_own_questions_can_be_edited' || code === 'forbidden') {
     return t('err_forbidden' as never)
   }
+  if (code === 'import_empty' || code === 'import_too_large') return t('intImportInvalid' as never)
   if (code === 'structure_has_questions') return t('err_has_questions' as never)
   if (code === 'question_has_attempts') return t('err_has_attempts' as never)
   if (code === 'not_authenticated' || code === 'invalid_token' || code === 'token_expired') {

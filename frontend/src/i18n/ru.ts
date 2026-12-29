@@ -829,6 +829,20 @@ export const ru = {
   intAnkiStep3: 'Поля разделены табуляцией, теги уже в третьей колонке.',
   intSoonTitle: 'Живая синхронизация',
   intSoonText: 'Прямой вход через Notion и Google и двусторонняя синхронизация — следующий шаг. Для этого нужны ключи приложения от владельца сервиса. Сейчас работает экспорт файлами.',
+  intDownloadDone: 'Файл скачан',
+  intImportTitle: 'Вернуть прогресс из Notion',
+  intImportBtn: 'Загрузить CSV',
+  intImportHint: 'Измени столбец «Статус» или «Оценка» в таблице навыков и загрузи CSV сюда. Astra обновит статус и оценку навыков.',
+  intImportDone: 'Обновлено навыков: {n}. Без изменений: {same}. Не найдено: {unknown}.',
+  intImportInvalid: 'Не удалось прочитать файл. Нужен CSV из выгрузки Notion.',
+  toastSaved: 'Сохранено',
+  toastDeleted: 'Удалено',
+  gotIt: 'Понятно',
+  continueSession: 'Продолжить занятие',
+  newSession: 'Начать новое занятие',
+  kmMapSearch: 'Поиск навыка на карте',
+  kmMapSearchEmpty: 'Ничего не найдено',
+  kmMapPhoneHint: 'Нажми на навык, чтобы открыть детали. Проведи по карте, чтобы сдвинуть её. Кнопки + и − меняют масштаб.',
 } as const
 
 export type MessageKey = keyof typeof ru

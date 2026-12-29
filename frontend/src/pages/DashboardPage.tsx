@@ -3,9 +3,10 @@ import { useNavigate } from 'react-router-dom'
 import { api } from '../api'
 import { useAuth } from '../auth'
 import { useI18n } from '../i18n'
-import { ActivityCalendar } from '../charts'
+import { ActivityChart } from '../charts'
 import RecommendationCard from '../rec'
 import SearchBox from '../SearchBox'
+import { clearSessionDraft, loadSessionDraft } from '../sessionDraft'
 import Tour from '../Tour'
 import {
   ACTION_ICONS,
@@ -36,6 +37,7 @@ export default function DashboardPage() {
   const [recs, setRecs] = useState<Recommendation[]>([])
   const [error, setError] = useState('')
   const [skipped, setSkipped] = useState(false)
+  const [hasDraft, setHasDraft] = useState(() => !!loadSessionDraft(user?.id))
   const [onboardingHidden, setOnboardingHidden] = useState(() => {
     try {
       return localStorage.getItem('astra_onboarding_dismissed') === '1'
@@ -73,6 +75,12 @@ export default function DashboardPage() {
     void load()
   }, [load])
 
+  const startNewSession = () => {
+    clearSessionDraft(user?.id)
+    setHasDraft(false)
+    navigate('/session')
+  }
+
   const skip = async (rec: Recommendation) => {
     await api('/recommendations/feedback', {
       method: 'POST',
@@ -87,14 +95,14 @@ export default function DashboardPage() {
       method: 'POST',
       body: { skill_id: rec.skill_id, action: rec.action, decision: 'accepted' },
     }).catch(() => {})
-    navigate(`/learn?skill=${rec.skill_id}`)
+    navigate('/session')
   }
 
   if (!overview || !plan) {
     return (
       <div className="page">
         <PageHead eyebrow={todayLabel(locale)} title={t('greetingTitle', { name: user?.name || '' })} />
-        {error ? <ErrorBox>{error}</ErrorBox> : (
+        {error ? <ErrorBox onRetry={() => void load()}>{error}</ErrorBox> : (
           <div className="grid gap-4">
             <Skeleton lines={4} />
             <Skeleton lines={3} />
@@ -114,11 +122,6 @@ export default function DashboardPage() {
   const topTopics = [...overview.topics]
     .sort((a, b) => (b.avg_mastery ?? -1) - (a.avg_mastery ?? -1))
     .slice(0, 6)
-
-  const actTotal = overview.activity.reduce((sum, day) => sum + day.attempts, 0)
-  const actCorrect = overview.activity.reduce((sum, day) => sum + day.correct, 0)
-  const actActiveDays = overview.activity.filter((day) => day.attempts > 0).length
-  const actAccuracy = actTotal ? Math.round((actCorrect / actTotal) * 100) : null
 
   const kpis = [
     {
@@ -172,7 +175,7 @@ export default function DashboardPage() {
         title: t('tipStartT'),
         text: t('tipStartX'),
         label: t('accept'),
-        onClick: () => navigate(firstRecSkill ? `/learn?skill=${firstRecSkill}` : '/learn'),
+        onClick: () => navigate('/session'),
       }
     }
     if (observed.accuracy !== null && observed.attempts_total >= 5 && observed.accuracy < 0.6) {
@@ -181,7 +184,7 @@ export default function DashboardPage() {
         title: t('tipErrorsT'),
         text: t('tipErrorsX'),
         label: firstRecSkill ? t('accept') : t('learn'),
-        onClick: () => navigate(firstRecSkill ? `/learn?skill=${firstRecSkill}` : '/learn'),
+        onClick: () => navigate('/session'),
       }
     }
     if (estimated.evidence_coverage < 0.25) {
@@ -207,7 +210,7 @@ export default function DashboardPage() {
       title: t('tipKeepT'),
       text: t('tipKeepX'),
       label: firstRecSkill ? t('accept') : t('learn'),
-      onClick: () => navigate(firstRecSkill ? `/learn?skill=${firstRecSkill}` : '/learn'),
+      onClick: () => navigate('/session'),
     }
   })()
 
@@ -215,23 +218,21 @@ export default function DashboardPage() {
     <div className="page">
       <Tour />
       <PageHead eyebrow={todayLabel(locale)} title={t('greetingTitle', { name: user?.name || '' })} sub={t('greetingSub')}>
-        <button type="button" className="btn btn-soft" onClick={() => navigate('/session')}>
+        {hasDraft && (
+          <button type="button" className="btn btn-soft" onClick={startNewSession}>
+            <Icon name="refresh" size={16} />
+            {t('newSession')}
+          </button>
+        )}
+        <button type="button" className="btn btn-primary" onClick={() => navigate('/session')}>
           <Icon name="play" size={16} />
-          {t('sessionTitle')}
-        </button>
-        <button
-          type="button"
-          className="btn btn-primary"
-          onClick={() => navigate(firstRecSkill ? `/learn?skill=${firstRecSkill}` : '/learn')}
-        >
-          <Icon name="play" size={16} />
-          {t('startPractice')}
+          {hasDraft ? t('continueSession') : t('startPractice')}
         </button>
       </PageHead>
 
       <SearchBox />
 
-      {error && <ErrorBox>{error}</ErrorBox>}
+      {error && <ErrorBox onRetry={() => void load()}>{error}</ErrorBox>}
 
       {observed.attempts_total === 0 && !onboardingHidden && (
         <section className="card p-5" aria-labelledby="onboarding-title">
@@ -421,33 +422,29 @@ export default function DashboardPage() {
           <div className="card-head">
             <div>
               <h2 className="card-title">{t('anActivity')}</h2>
-              <div className="card-sub">{t('actSub')}</div>
+              <div className="card-sub">{t('anActivitySub')}</div>
+            </div>
+            <div className="flex flex-wrap items-center gap-1.5">
+              <span className="chip chip-sm">
+                <span className="type-dot" style={{ background: 'var(--blue)' }} />
+                {t('anLegendAttempts')}
+              </span>
+              <span className="chip chip-sm">
+                <span className="type-dot" style={{ background: 'var(--green)' }} />
+                {t('anLegendAccuracy')}
+              </span>
             </div>
           </div>
-          <div className="mt-4 grid items-start gap-4 sm:grid-cols-[minmax(0,330px)_minmax(0,1fr)]">
-            <ActivityCalendar daily={overview.activity} />
-            <div className="flex min-w-0 flex-col gap-2.5">
-              <div className="grid grid-cols-3 gap-2 sm:grid-cols-1">
-                <div className="flex flex-col gap-0.5 rounded-xl border border-border bg-panel-2 px-3.5 py-2.5">
-                  <span className="font-display text-[calc(var(--num-scale)*20px)] leading-none font-extrabold">{actTotal}</span>
-                  <span className="text-[11.5px] text-muted">{t('anActAttempts')}</span>
-                </div>
-                <div className="flex flex-col gap-0.5 rounded-xl border border-border bg-panel-2 px-3.5 py-2.5">
-                  <span className="font-display text-[calc(var(--num-scale)*20px)] leading-none font-extrabold">{actActiveDays}</span>
-                  <span className="text-[11.5px] text-muted">{t('anActActive')}</span>
-                </div>
-                <div className="flex flex-col gap-0.5 rounded-xl border border-border bg-panel-2 px-3.5 py-2.5">
-                  <span className="font-display text-[calc(var(--num-scale)*20px)] leading-none font-extrabold">
-                    {actAccuracy === null ? '—' : `${actAccuracy}%`}
-                  </span>
-                  <span className="text-[11.5px] text-muted">{t('anActAccuracy')}</span>
-                </div>
-              </div>
-              <div className="thinking">
-                {t('anObserved')}: {t('anCorrectN', { n: observed.correct_total })} · {t('anAccuracy')}{' '}
-                {fmtPercent(observed.accuracy)} · {observed.last_attempt_at ? fmtDateTime(observed.last_attempt_at, locale) : '—'}
-              </div>
-            </div>
+          <div className="mt-3 overflow-x-auto">
+            <ActivityChart
+              daily={overview.activity.slice(-28)}
+              locale={locale}
+              labels={{ attempts: t('anLegendAttempts'), accuracy: t('anLegendAccuracy'), today: t('anLegendToday') }}
+            />
+          </div>
+          <div className="thinking mt-3">
+            {t('anObserved')}: {t('anCorrectN', { n: observed.correct_total })} · {t('anAccuracy')}{' '}
+            {fmtPercent(observed.accuracy)} · {observed.last_attempt_at ? fmtDateTime(observed.last_attempt_at, locale) : '—'}
           </div>
         </section>
 

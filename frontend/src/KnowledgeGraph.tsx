@@ -200,6 +200,7 @@ const TopicMedallion = memo(function TopicMedallion({
   dim: boolean
 }) {
   const { t } = useI18n()
+  const assessed = topic.skills.filter((skill) => skill.mastery !== null).length
   const lines = wrapTitle(topic.title, 22, 2)
   const labelWidth = Math.max(...lines.map((line) => line.length)) * 5.55 + 14
   const labelHeight = lines.length * 11.5 + 5
@@ -247,6 +248,15 @@ const TopicMedallion = memo(function TopicMedallion({
           <Icon name={topic.icon} size={19} strokeWidth={1.7} />
         </div>
       </foreignObject>
+      <text
+        textAnchor="middle"
+        x={topic.x}
+        y={topic.y + TOPIC_RING + 15}
+        className="pointer-events-none text-[9.5px] font-bold"
+        fill={active ? '#f2f8ff' : '#9fb9d8'}
+      >
+        {assessed} / {topic.skills.length}
+      </text>
       <rect
         x={topic.x - labelWidth / 2}
         y={topic.y - TOPIC_RING - 8 - labelHeight}
@@ -349,6 +359,7 @@ export default function KnowledgeGraph({
   selectedId,
   onSelect,
   filter = 'all',
+  search = '',
   fullscreen = false,
   compact = false,
 }: {
@@ -357,6 +368,8 @@ export default function KnowledgeGraph({
   selectedId: number | null
   onSelect: (skillId: number) => void
   filter?: MapFilter
+  /** Lower-case text: skills whose title or topic title matches stay bright, others dim. */
+  search?: string
   fullscreen?: boolean
   /** Narrow column (for example, when the detail panel is open): drop the side list. */
   compact?: boolean
@@ -503,6 +516,23 @@ export default function KnowledgeGraph({
   const topicById = useMemo(() => new Map(topics.map((topic) => [topic.id, topic])), [topics])
   const zoomed = (value: number) => (value - W / 2) * zoom + W / 2
 
+  // A skill opened from search or the side list also focuses its topic on the map.
+  useEffect(() => {
+    if (selectedId === null) return
+    const node = byId.get(selectedId)
+    if (node) setFocusTopic(node.topicId)
+  }, [selectedId, byId])
+
+  // On a narrow screen the map scrolls sideways: bring the opened skill to the center.
+  useEffect(() => {
+    if (selectedId === null) return
+    const node = byId.get(selectedId)
+    const el = scrollerRef.current
+    if (!node || !el || el.scrollWidth <= el.clientWidth + 4) return
+    const x = ((node.x - W / 2) * zoom + W / 2) / W
+    el.scrollTo({ left: Math.max(0, x * el.scrollWidth - el.clientWidth / 2), behavior: 'smooth' })
+  }, [selectedId, byId, zoom])
+
   if (topics.length === 0) {
     return <div className="mini-empty">{t('kmGraphEmpty')}</div>
   }
@@ -605,13 +635,19 @@ export default function KnowledgeGraph({
     },
   }
 
+  const query = search.trim().toLowerCase()
   const matchesFilter = (node: SkillNode) =>
     filter === 'all' || (filter === 'gaps' ? node.blindSpot : node.status === filter)
+  const matchesSearch = (node: SkillNode) =>
+    !query || node.title.toLowerCase().includes(query) || node.topicTitle.toLowerCase().includes(query)
   const topicDimmed = (topicId: number) =>
     (focusTopic !== null && topicId !== focusTopic) ||
-    (filter !== 'all' && !(topicById.get(topicId)?.skills.some(matchesFilter) ?? false))
+    (filter !== 'all' && !(topicById.get(topicId)?.skills.some(matchesFilter) ?? false)) ||
+    (!!query && !(topicById.get(topicId)?.skills.some(matchesSearch) ?? false))
   const skillDimmed = (node: SkillNode) =>
-    (focusTopic !== null && node.topicId !== focusTopic) || (filter !== 'all' && !matchesFilter(node))
+    (focusTopic !== null && node.topicId !== focusTopic) ||
+    (filter !== 'all' && !matchesFilter(node)) ||
+    !matchesSearch(node)
 
   const tooltipPos = tooltipSkill
     ? { x: zoomed(tooltipSkill.x), y: zoomed(tooltipSkill.y) }
@@ -950,7 +986,7 @@ export default function KnowledgeGraph({
                     key={node.id}
                     type="button"
                     className={`flex cursor-pointer flex-col gap-1.5 rounded-lg border px-3 py-2 text-left transition ${
-                      filter !== 'all' && !matchesFilter(node) ? 'opacity-40 ' : ''
+                      (filter !== 'all' && !matchesFilter(node)) || !matchesSearch(node) ? 'opacity-40 ' : ''
                     }${isSelected ? 'border-accent-text bg-accent-soft' : 'border-transparent hover:border-border hover:bg-panel'}`}
                     onClick={() => {
                       setFocusTopic(topic.id)

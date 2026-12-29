@@ -261,7 +261,7 @@ export default function LearnPage() {
     return (
       <div className="page">
         <PageHead eyebrow={t('learnEyebrow')} title={t('learnTitle')} />
-        {error ? <ErrorBox>{error}</ErrorBox> : (
+        {error ? <ErrorBox onRetry={() => void loadPicker()}>{error}</ErrorBox> : (
           <div className="grid gap-4">
             <Skeleton lines={4} />
             <Skeleton lines={6} />
@@ -315,7 +315,7 @@ export default function LearnPage() {
         </button>
       </PageHead>
 
-      {error && <ErrorBox>{error}</ErrorBox>}
+      {error && <ErrorBox onRetry={() => void loadPicker()}>{error}</ErrorBox>}
       {savedNote && (
         <div className="hint-box">
           <Icon name="check" size={15} /> {savedNote}
