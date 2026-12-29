@@ -350,6 +350,7 @@ export default function KnowledgeGraph({
   onSelect,
   filter = 'all',
   fullscreen = false,
+  compact = false,
 }: {
   tree: TreeResponse
   relations: KnowledgeRelationItem[]
@@ -357,6 +358,8 @@ export default function KnowledgeGraph({
   onSelect: (skillId: number) => void
   filter?: MapFilter
   fullscreen?: boolean
+  /** Narrow column (for example, when the detail panel is open): drop the side list. */
+  compact?: boolean
 }) {
   const { t } = useI18n()
   const [zoom, setZoom] = useState(1)
@@ -628,7 +631,7 @@ export default function KnowledgeGraph({
   )
 
   return (
-    <div className={`grid grid-cols-1 gap-4 ${fullscreen ? '' : 'lg:grid-cols-[minmax(0,1fr)_290px]'}`}>
+    <div className={`grid grid-cols-1 gap-4 ${fullscreen || compact ? '' : 'lg:grid-cols-[minmax(0,1fr)_290px]'}`}>
       <div className="flex min-w-0 flex-col self-start overflow-hidden rounded-2xl border border-[#1e3048] bg-[#060a10] shadow-card">
         <div className="relative">
           <div className="overflow-x-auto" ref={scrollerRef}>
@@ -918,7 +921,7 @@ export default function KnowledgeGraph({
       </div>
 
       {/* side list grouped by topic */}
-      {!fullscreen && (
+      {!fullscreen && !compact && (
       <aside className="flex min-w-0 flex-col rounded-xl border border-border bg-panel-2">
         <div className="flex items-center justify-between gap-2 border-b border-border px-4 py-3">
           <span className="text-[12px] font-bold tracking-[0.08em] text-muted uppercase">{t('kmGraphList')}</span>

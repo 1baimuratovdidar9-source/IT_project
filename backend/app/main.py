@@ -24,6 +24,7 @@ from .routers import (
     attempts,
     auth,
     graphs,
+    integrations,
     knowledge,
     library,
     placement,
@@ -117,6 +118,7 @@ def create_app() -> FastAPI:
     app.include_router(placement.router, prefix=api_prefix)
     app.include_router(search.router, prefix=api_prefix)
     app.include_router(public.router, prefix=api_prefix)
+    app.include_router(integrations.router, prefix=api_prefix)
 
     @app.get("/api/health")
     def health(db: Session = Depends(get_db)):

@@ -446,7 +446,17 @@ export default function SettingsPage() {
             ),
           )}
 
-          {card(t('setIntegrations'), t('setIntegrationsSub'), <p className="thinking mt-3">{t('setIntegrationsText')}</p>)}
+          {card(
+            t('setIntegrations'),
+            t('setIntegrationsSub'),
+            <>
+              <p className="mt-3 text-sm leading-relaxed text-text-2">{t('setIntegrationsText')}</p>
+              <button type="button" className="btn btn-soft mt-3" onClick={() => navigate('/integrations')}>
+                <Icon name="link" size={16} />
+                {t('setIntegrationsOpen')}
+              </button>
+            </>,
+          )}
 
           {card(t('setNotifications'), t('setNotificationsSub'), <p className="thinking mt-3">{t('setNotificationsText')}</p>)}
 

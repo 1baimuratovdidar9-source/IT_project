@@ -12,6 +12,7 @@ import KnowledgePage from './pages/KnowledgePage'
 import PlannerPage from './pages/PlannerPage'
 import AnalyticsPage from './pages/AnalyticsPage'
 import SettingsPage from './pages/SettingsPage'
+import IntegrationsPage from './pages/IntegrationsPage'
 import PlacementPage from './pages/PlacementPage'
 import LandingPage from './pages/LandingPage'
 import { ForgotPasswordPage, ResetPasswordPage, VerifyEmailPage } from './pages/PasswordPages'
@@ -216,6 +217,7 @@ function AppRoutes() {
         <Route path="/planner" element={<PlannerPage />} />
         <Route path="/analytics" element={<AnalyticsPage />} />
         <Route path="/settings" element={<SettingsPage />} />
+        <Route path="/integrations" element={<IntegrationsPage />} />
       </Route>
       <Route path="*" element={<Navigate to="/" replace />} />
     </Routes>

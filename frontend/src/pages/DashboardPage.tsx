@@ -3,7 +3,7 @@ import { useNavigate } from 'react-router-dom'
 import { api } from '../api'
 import { useAuth } from '../auth'
 import { useI18n } from '../i18n'
-import { ActivityChart } from '../charts'
+import { ActivityCalendar } from '../charts'
 import RecommendationCard from '../rec'
 import SearchBox from '../SearchBox'
 import Tour from '../Tour'
@@ -114,6 +114,11 @@ export default function DashboardPage() {
   const topTopics = [...overview.topics]
     .sort((a, b) => (b.avg_mastery ?? -1) - (a.avg_mastery ?? -1))
     .slice(0, 6)
+
+  const actTotal = overview.activity.reduce((sum, day) => sum + day.attempts, 0)
+  const actCorrect = overview.activity.reduce((sum, day) => sum + day.correct, 0)
+  const actActiveDays = overview.activity.filter((day) => day.attempts > 0).length
+  const actAccuracy = actTotal ? Math.round((actCorrect / actTotal) * 100) : null
 
   const kpis = [
     {
@@ -275,6 +280,121 @@ export default function DashboardPage() {
         </section>
       )}
 
+      {/* first screen: next action and today's plan */}
+      <div className="grid grid-cols-1 items-start gap-4 lg:grid-cols-[minmax(0,1.15fr)_minmax(0,0.85fr)]">
+        {firstRec ? (
+          <section className="card flex min-w-0 flex-col gap-4 border-accent/30 bg-gradient-to-br from-accent/15 via-panel to-panel p-5 shadow-[0_0_0_1px_color-mix(in_srgb,var(--accent)_18%,transparent),0_20px_40px_-24px_color-mix(in_srgb,var(--accent)_30%,transparent)]">
+            <div className="flex flex-wrap items-start justify-between gap-4">
+              <div className="min-w-0 flex-1 basis-60">
+                <div className="eyebrow">{t('focusTitle')}</div>
+                <h2 className="mt-1 font-display text-[clamp(calc(var(--num-scale)*20px),2.4vw,calc(var(--num-scale)*28px))] leading-tight font-extrabold tracking-[-0.02em]">
+                  {firstRec.skill_title}
+                </h2>
+                <p className="mt-2 max-w-2xl text-sm leading-relaxed text-text-2">{firstRec.explanation.short}</p>
+                <div className="mt-3 flex flex-wrap items-center gap-2">
+                  <span className="chip chip-sm">
+                    <Icon name={ACTION_ICONS[firstRec.action]} size={13} />
+                    {t(`action_${firstRec.action}` as never)}
+                  </span>
+                  <span className="badge">
+                    <span className="badge-dot" style={{ background: STATUS_COLORS[firstRec.state.status] }} />
+                    {statusLabel(firstRec.state.status, t as never)}
+                  </span>
+                  <span className="rec-meta">
+                    {firstRec.topic_title} · {t('questionsN', { n: firstRec.question_count })}
+                  </span>
+                </div>
+              </div>
+              <div className="flex shrink-0 flex-col items-center gap-1.5">
+                <Ring
+                  value={firstRec.state.mastery === null ? 0 : Math.round(firstRec.state.mastery * 100)}
+                  size={84}
+                  stroke={8}
+                >
+                  <div className="font-display text-base font-extrabold">{fmtPercent(firstRec.state.mastery)}</div>
+                </Ring>
+                <span className="text-[10px] tracking-wide text-muted uppercase">{t('estimateLabel')}</span>
+              </div>
+            </div>
+            <div className="flex flex-wrap items-center gap-2">
+              <button type="button" className="btn btn-primary" onClick={() => startRec(firstRec)}>
+                <Icon name="play" size={15} />
+                {t('accept')}
+              </button>
+              <button type="button" className="btn btn-ghost btn-sm" onClick={() => void skip(firstRec)}>
+                {t('skip')}
+              </button>
+            </div>
+          </section>
+        ) : (
+          <section className="card flex flex-wrap items-center justify-between gap-4 p-5">
+            <div>
+              <div className="eyebrow">{t('focusTitle')}</div>
+              <div className="card-sub">{t('focusEmpty')}</div>
+            </div>
+            <ArrowLink to="/knowledge">{t('knowledge')}</ArrowLink>
+          </section>
+        )}
+
+        <section className="card min-w-0 p-5">
+          <div className="card-head">
+            <div>
+              <h2 className="card-title">{t('planTitle')}</h2>
+              <div className="card-sub">{t('planSub')}</div>
+            </div>
+            <ArrowLink to="/planner">{t('openPlanner')}</ArrowLink>
+          </div>
+
+          {plan.reviews.length > 0 && (
+            <>
+              <div className="rec-meta mt-3">{t('plReviews')}</div>
+              <div className="rec-list mt-0">
+                {plan.reviews.map((review) => (
+                  <div className="flex flex-col gap-2.5" key={review.skill_id}>
+                    <div className="flex flex-wrap items-center gap-2">
+                      <span className="grid size-9 shrink-0 place-items-center rounded-xl bg-accent-soft text-accent-text">
+                        <Icon name="refresh" size={20} />
+                      </span>
+                      <span className="font-display text-[15.5px] font-bold">{review.skill_title}</span>
+                      <span className="chip chip-sm chip-amber">{t('kmDueBadge')}</span>
+                    </div>
+                    <div className="text-sm text-text-2">
+                      {review.topic_title} · {t('kmOverdueN', { n: review.overdue_days })}
+                    </div>
+                    <div className="flex flex-wrap items-center gap-2">
+                      <button type="button" className="btn btn-primary btn-sm" onClick={() => navigate(`/learn?skill=${review.skill_id}`)}>
+                        <Icon name="play" size={15} />
+                        {t('plReviewBtn')}
+                      </button>
+                    </div>
+                  </div>
+                ))}
+              </div>
+            </>
+          )}
+
+          {plan.goals.length > 0 && (
+            <>
+              <div className="rec-meta mt-4">{t('plGoals')}</div>
+              <div className="mt-2 flex flex-col gap-2">
+                {plan.goals.map((goal) => (
+                  <div className="why-factor" key={goal.id}>
+                    <span>{goal.title}</span>
+                    <b>{goal.subject_title || '—'}</b>
+                  </div>
+                ))}
+              </div>
+            </>
+          )}
+
+          {plan.reviews.length === 0 && plan.goals.length === 0 && (
+            <div className="mini-empty mt-3">
+              <Icon name="check" size={16} /> {t('plReviewsEmpty')}
+            </div>
+          )}
+        </section>
+      </div>
+
       {/* 4 short KPI cards */}
       <div className="grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-4">
         {kpis.map((kpi) => (
@@ -295,35 +415,39 @@ export default function DashboardPage() {
         ))}
       </div>
 
-      {/* progress chart + topics block */}
+      {/* activity calendar + topics block */}
       <div className="grid grid-cols-1 items-start gap-4 lg:grid-cols-[minmax(0,1.45fr)_minmax(0,0.85fr)]">
         <section className="card min-w-0 p-5">
           <div className="card-head">
             <div>
               <h2 className="card-title">{t('anActivity')}</h2>
-              <div className="card-sub">{t('anActivitySub')}</div>
-            </div>
-            <div className="flex flex-wrap items-center gap-1.5">
-              <span className="chip chip-sm">
-                <span className="type-dot" style={{ background: 'var(--blue)' }} />
-                {t('anLegendAttempts')}
-              </span>
-              <span className="chip chip-sm">
-                <span className="type-dot" style={{ background: 'var(--green)' }} />
-                {t('anLegendAccuracy')}
-              </span>
+              <div className="card-sub">{t('actSub')}</div>
             </div>
           </div>
-          <div className="mt-3 overflow-x-auto">
-            <ActivityChart
-              daily={overview.activity}
-              locale={locale}
-              labels={{ attempts: t('anLegendAttempts'), accuracy: t('anLegendAccuracy'), today: t('anLegendToday') }}
-            />
-          </div>
-          <div className="thinking mt-3">
-            {t('anObserved')}: {t('anCorrectN', { n: observed.correct_total })} · {t('anAccuracy')}{' '}
-            {fmtPercent(observed.accuracy)} · {observed.last_attempt_at ? fmtDateTime(observed.last_attempt_at, locale) : '—'}
+          <div className="mt-4 grid items-start gap-4 sm:grid-cols-[minmax(0,330px)_minmax(0,1fr)]">
+            <ActivityCalendar daily={overview.activity} />
+            <div className="flex min-w-0 flex-col gap-2.5">
+              <div className="grid grid-cols-3 gap-2 sm:grid-cols-1">
+                <div className="flex flex-col gap-0.5 rounded-xl border border-border bg-panel-2 px-3.5 py-2.5">
+                  <span className="font-display text-[calc(var(--num-scale)*20px)] leading-none font-extrabold">{actTotal}</span>
+                  <span className="text-[11.5px] text-muted">{t('anActAttempts')}</span>
+                </div>
+                <div className="flex flex-col gap-0.5 rounded-xl border border-border bg-panel-2 px-3.5 py-2.5">
+                  <span className="font-display text-[calc(var(--num-scale)*20px)] leading-none font-extrabold">{actActiveDays}</span>
+                  <span className="text-[11.5px] text-muted">{t('anActActive')}</span>
+                </div>
+                <div className="flex flex-col gap-0.5 rounded-xl border border-border bg-panel-2 px-3.5 py-2.5">
+                  <span className="font-display text-[calc(var(--num-scale)*20px)] leading-none font-extrabold">
+                    {actAccuracy === null ? '—' : `${actAccuracy}%`}
+                  </span>
+                  <span className="text-[11.5px] text-muted">{t('anActAccuracy')}</span>
+                </div>
+              </div>
+              <div className="thinking">
+                {t('anObserved')}: {t('anCorrectN', { n: observed.correct_total })} · {t('anAccuracy')}{' '}
+                {fmtPercent(observed.accuracy)} · {observed.last_attempt_at ? fmtDateTime(observed.last_attempt_at, locale) : '—'}
+              </div>
+            </div>
           </div>
         </section>
 
@@ -369,61 +493,6 @@ export default function DashboardPage() {
           )}
         </section>
       </div>
-
-      {/* focus recommendation */}
-      {firstRec ? (
-        <section className="card flex flex-col items-start gap-5 border-accent/30 bg-gradient-to-br from-accent/15 via-panel to-panel p-5 shadow-[0_0_0_1px_color-mix(in_srgb,var(--accent)_18%,transparent),0_20px_40px_-24px_color-mix(in_srgb,var(--accent)_30%,transparent)] sm:p-6 lg:flex-row lg:items-center lg:justify-between">
-          <div className="min-w-0 flex-1">
-            <div className="eyebrow">{t('focusTitle')}</div>
-            <h2 className="font-display text-[clamp(calc(var(--num-scale)*22px),2.6vw,calc(var(--num-scale)*30px))] leading-tight font-extrabold tracking-[-0.02em]">
-              {firstRec.skill_title}
-            </h2>
-            <p className="mt-2 max-w-2xl text-sm leading-relaxed text-text-2">{firstRec.explanation.short}</p>
-            <div className="mt-3.5 flex flex-wrap items-center gap-2">
-              <span className="chip chip-sm">
-                <Icon name={ACTION_ICONS[firstRec.action]} size={13} />
-                {t(`action_${firstRec.action}` as never)}
-              </span>
-              <span className="badge">
-                <span className="badge-dot" style={{ background: STATUS_COLORS[firstRec.state.status] }} />
-                {statusLabel(firstRec.state.status, t as never)}
-              </span>
-              <span className="rec-meta">
-                {firstRec.topic_title} · {t('questionsN', { n: firstRec.question_count })}
-              </span>
-            </div>
-          </div>
-          <div className="flex shrink-0 flex-wrap items-center gap-5 max-[900px]:w-full max-[900px]:justify-between max-[640px]:flex-col max-[640px]:items-start">
-            <div className="flex flex-col items-center gap-1.5">
-              <Ring
-                value={firstRec.state.mastery === null ? 0 : Math.round(firstRec.state.mastery * 100)}
-                size={92}
-                stroke={9}
-              >
-                <div className="font-display text-lg font-extrabold">{fmtPercent(firstRec.state.mastery)}</div>
-              </Ring>
-              <span className="text-[10px] tracking-wide text-muted uppercase">{t('estimateLabel')}</span>
-            </div>
-            <div className="flex flex-wrap items-center gap-2">
-              <button type="button" className="btn btn-primary" onClick={() => startRec(firstRec)}>
-                <Icon name="play" size={15} />
-                {t('accept')}
-              </button>
-              <button type="button" className="btn btn-ghost btn-sm" onClick={() => void skip(firstRec)}>
-                {t('skip')}
-              </button>
-            </div>
-          </div>
-        </section>
-      ) : (
-        <section className="card flex flex-wrap items-center justify-between gap-4 p-5">
-          <div>
-            <div className="eyebrow">{t('focusTitle')}</div>
-            <div className="card-sub">{t('focusEmpty')}</div>
-          </div>
-          <ArrowLink to="/knowledge">{t('knowledge')}</ArrowLink>
-        </section>
-      )}
 
       <div className="grid grid-cols-1 items-start gap-4 lg:grid-cols-[minmax(0,1.1fr)_minmax(0,0.9fr)]">
         <div className="flex min-w-0 flex-col gap-4">
@@ -496,64 +565,6 @@ export default function DashboardPage() {
                 <Icon name="arrowRight" size={15} />
               </button>
             </div>
-          </section>
-
-          <section className="card p-5">
-            <div className="card-head">
-              <div>
-                <h2 className="card-title">{t('planTitle')}</h2>
-                <div className="card-sub">{t('planSub')}</div>
-              </div>
-              <ArrowLink to="/planner">{t('openPlanner')}</ArrowLink>
-            </div>
-
-            {plan.reviews.length > 0 && (
-              <>
-                <div className="rec-meta mt-3">{t('plReviews')}</div>
-                <div className="rec-list mt-0">
-                  {plan.reviews.map((review) => (
-                    <div className="flex flex-col gap-2.5" key={review.skill_id}>
-                      <div className="flex flex-wrap items-center gap-2">
-                        <span className="grid size-9 shrink-0 place-items-center rounded-xl bg-accent-soft text-accent-text">
-                          <Icon name="refresh" size={20} />
-                        </span>
-                        <span className="font-display text-[15.5px] font-bold">{review.skill_title}</span>
-                        <span className="chip chip-sm chip-amber">{t('kmDueBadge')}</span>
-                      </div>
-                      <div className="text-sm text-text-2">
-                        {review.topic_title} · {t('kmOverdueN', { n: review.overdue_days })}
-                      </div>
-                      <div className="flex flex-wrap items-center gap-2">
-                        <button type="button" className="btn btn-primary btn-sm" onClick={() => navigate(`/learn?skill=${review.skill_id}`)}>
-                          <Icon name="play" size={15} />
-                          {t('plReviewBtn')}
-                        </button>
-                      </div>
-                    </div>
-                  ))}
-                </div>
-              </>
-            )}
-
-            {plan.goals.length > 0 && (
-              <>
-                <div className="rec-meta mt-4">{t('plGoals')}</div>
-                <div className="mt-2 flex flex-col gap-2">
-                  {plan.goals.map((goal) => (
-                    <div className="why-factor" key={goal.id}>
-                      <span>{goal.title}</span>
-                      <b>{goal.subject_title || '—'}</b>
-                    </div>
-                  ))}
-                </div>
-              </>
-            )}
-
-            {plan.reviews.length === 0 && plan.goals.length === 0 && (
-              <div className="mini-empty mt-3">
-                <Icon name="check" size={16} /> {t('plReviewsEmpty')}
-              </div>
-            )}
           </section>
         </div>
       </div>
