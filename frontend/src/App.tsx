@@ -52,7 +52,7 @@ function Shell({ children }: { children?: ReactNode }) {
       </a>
       {/* Phone header: the work links are off the bottom bar, so keep them one tap away. */}
       <header className="sticky top-0 z-50 hidden items-center justify-between gap-2 border-b border-border bg-bg-soft/90 px-4 py-2 backdrop-blur-lg max-[900px]:flex">
-        <NavLink to="/" end className="flex items-center gap-2 rounded-lg">
+        <NavLink to="/" end className="flex min-h-[44px] items-center gap-2 rounded-lg">
           <BrandMark size={26} />
           <span className="font-display text-[16px] leading-none font-extrabold tracking-[-0.02em]">Astra</span>
         </NavLink>
@@ -62,7 +62,7 @@ function Shell({ children }: { children?: ReactNode }) {
               key={item.to}
               to={item.to}
               className={({ isActive }) =>
-                'flex h-10 items-center gap-1.5 rounded-full border px-3 text-[12.5px] font-semibold transition duration-150 ' +
+                'flex min-h-[44px] items-center gap-1.5 rounded-full border px-3 text-[12.5px] font-semibold transition duration-150 ' +
                 (isActive ? 'border-border bg-panel-2 text-text [&_svg]:text-accent-text' : 'border-transparent text-text-2 active:bg-panel')
               }
             >

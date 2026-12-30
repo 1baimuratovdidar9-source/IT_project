@@ -976,7 +976,7 @@ export default function KnowledgeGraph({
                 onMouseLeave={() => setHovered((prev) => (prev?.kind === 'topic' && prev.id === topic.id ? null : prev))}
                 aria-pressed={focusTopic === topic.id}
               >
-                <span className="min-w-0 flex-1 truncate">{topic.title}</span>
+                <span className="min-w-0 flex-1 truncate max-[900px]:whitespace-normal max-[900px]:overflow-visible">{topic.title}</span>
                 <span className="shrink-0 text-[10.5px] font-semibold normal-case">{topic.skills.length}</span>
               </button>
               {topic.skills.map((node) => {
@@ -995,16 +995,23 @@ export default function KnowledgeGraph({
                     onMouseEnter={() => setHovered({ kind: 'skill', id: node.id })}
                     onMouseLeave={() => setHovered((prev) => (prev?.kind === 'skill' && prev.id === node.id ? null : prev))}
                   >
-                    <span className="flex items-center gap-2">
-                      <span className="type-dot" style={{ background: STATUS_COLORS[node.status] }} />
-                      <span className="min-w-0 flex-1 truncate text-[13px] font-medium text-text max-[900px]:line-clamp-2 max-[900px]:whitespace-normal">{node.title}</span>
-                      {node.blindSpot && (
-                        <span className="chip chip-sm shrink-0" title={t('blindMapMark')}>
-                          {t('blindMapMark')}
+                    <span className="flex items-center gap-2 max-[900px]:grid max-[900px]:grid-cols-[auto_minmax(0,1fr)_auto] max-[900px]:items-start max-[900px]:gap-x-2 max-[900px]:gap-y-1">
+                      <span className="type-dot max-[900px]:mt-[6px]" style={{ background: STATUS_COLORS[node.status] }} />
+                      <span className="min-w-0 flex-1 truncate text-[13px] font-medium text-text max-[900px]:whitespace-normal max-[900px]:overflow-visible max-[900px]:leading-5 max-[900px]:[overflow-wrap:anywhere]">{node.title}</span>
+                      <span
+                        className={
+                          'flex shrink-0 items-center gap-1.5 max-[900px]:leading-5 ' +
+                          (node.blindSpot ? 'max-[900px]:col-span-2 max-[900px]:col-start-2 max-[900px]:row-start-2' : '')
+                        }
+                      >
+                        {node.blindSpot && (
+                          <span className="chip chip-sm shrink-0" title={t('blindMapMark')}>
+                            {t('blindMapMark')}
+                          </span>
+                        )}
+                        <span className="shrink-0 text-[11px] font-semibold text-text-2 max-[900px]:leading-5">
+                          {node.mastery === null ? '—' : fmtPercent(node.mastery)}
                         </span>
-                      )}
-                      <span className="shrink-0 text-[11px] font-semibold text-text-2">
-                        {node.mastery === null ? '—' : fmtPercent(node.mastery)}
                       </span>
                     </span>
                     <span className="bar h-1">

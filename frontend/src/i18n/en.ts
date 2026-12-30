@@ -802,8 +802,6 @@ export const en: Record<MessageKey, string> = {
   kmMapFullHint: 'Scroll the map and tap a skill. Tap a topic to highlight its skills.',
   kmClose: 'Close',
   kmTheory: 'Theory',
-  actSub: 'Each square is one day. The number is how many tasks you solved. A brighter square means more tasks.',
-  actNoTasks: 'no tasks',
   intEyebrow: 'Integrations',
   intTitle: 'Your tools and Astra',
   intSub: 'Export your knowledge, cards and plan to Notion, Obsidian, Google Calendar or Anki. The files are built from your data and work without signing in to other accounts.',
