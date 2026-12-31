@@ -35,10 +35,11 @@ const NAV_WORK: { to: string; key: MessageKey; icon: string }[] = [
 
 const NAV_ITEM =
   'flex w-full items-center gap-2.5 rounded-xl border px-3 py-2.5 text-left text-[14.5px] font-medium transition duration-150 ' +
-  'max-[900px]:w-auto max-[900px]:min-w-0 max-[900px]:flex-1 max-[900px]:flex-col max-[900px]:justify-center max-[900px]:gap-1 max-[900px]:px-0 max-[900px]:py-1.5 max-[900px]:text-center max-[900px]:text-[9.5px] max-[900px]:leading-tight'
+  'max-[900px]:w-auto max-[900px]:min-w-[44px] max-[900px]:flex-col max-[900px]:justify-center max-[900px]:gap-1 max-[900px]:px-0 max-[900px]:py-1.5 max-[900px]:text-center max-[900px]:text-[9.5px] max-[900px]:leading-tight max-[360px]:text-[9px]'
 const NAV_ACTIVE =
   'border-border bg-panel-2 text-text shadow-[inset_2px_0_0_var(--accent)] [&_svg]:text-accent-text max-[900px]:shadow-none'
 const NAV_IDLE = 'border-transparent text-text-2 hover:bg-panel hover:text-text'
+const NAV_LABEL = 'max-[900px]:whitespace-normal max-[900px]:[overflow-wrap:anywhere]'
 
 function Shell({ children }: { children?: ReactNode }) {
   const { user, logout, theme, setTheme } = useAuth()
@@ -87,12 +88,12 @@ function Shell({ children }: { children?: ReactNode }) {
           </div>
         </div>
 
-        <nav className="flex flex-col gap-[3px] max-[900px]:min-w-0 max-[900px]:flex-1 max-[900px]:flex-row max-[900px]:justify-around" aria-label="Main navigation">
+        <nav className="flex flex-col gap-[3px] max-[900px]:min-w-0 max-[900px]:flex-1 max-[900px]:flex-row max-[900px]:justify-around max-[900px]:gap-0.5" aria-label="Main navigation">
           <div className="px-3 pt-2 pb-1.5 text-[10.5px] font-bold tracking-[0.13em] text-muted uppercase max-[900px]:hidden">{t('learnSection')}</div>
           {NAV_LEARN.map((item) => (
             <NavLink key={item.to} to={item.to} end={item.end} className={({ isActive }) => `${NAV_ITEM} ${isActive ? NAV_ACTIVE : NAV_IDLE}`}>
               <Icon name={item.icon} size={19} className="shrink-0" />
-              <span className="max-[900px]:w-full max-[900px]:truncate">{t(item.key)}</span>
+              <span className={NAV_LABEL}>{t(item.key)}</span>
             </NavLink>
           ))}
           <div className="mt-2.5 px-3 pt-2 pb-1.5 text-[10.5px] font-bold tracking-[0.13em] text-muted uppercase max-[900px]:hidden">{t('workSection')}</div>
@@ -107,7 +108,7 @@ function Shell({ children }: { children?: ReactNode }) {
         <div className="mt-auto flex flex-col gap-[3px] max-[900px]:m-0 max-[900px]:flex-row">
           <NavLink to="/settings" className={({ isActive }) => `${NAV_ITEM} ${isActive ? NAV_ACTIVE : NAV_IDLE}`}>
             <Icon name="settings" size={19} className="shrink-0" />
-            <span>{t('settings')}</span>
+            <span className={NAV_LABEL}>{t('settings')}</span>
           </NavLink>
           <button
             type="button"
