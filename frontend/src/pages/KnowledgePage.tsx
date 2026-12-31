@@ -423,7 +423,7 @@ export default function KnowledgePage() {
     )
   }
 
-  const actions = 'flex shrink-0 flex-wrap items-center gap-1.5'
+  const actions = 'flex shrink-0 flex-wrap items-center gap-1.5 max-[900px]:min-w-0 max-[900px]:shrink'
 
   const mapFilters: { key: MapFilter; label: string; count: number }[] = [
     { key: 'all', label: t('kmFilterAll'), count: totalSkills },
