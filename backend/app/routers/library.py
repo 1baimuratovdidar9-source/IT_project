@@ -5,7 +5,7 @@ import base64
 import binascii
 from urllib.parse import quote
 
-from fastapi import APIRouter, Depends, HTTPException, Response, status
+from fastapi import APIRouter, Depends, HTTPException, Query, Response, status
 from sqlalchemy import func, select
 from sqlalchemy.orm import Session
 
@@ -14,6 +14,7 @@ from ..core.timeutil import iso
 from ..deps import get_current_user
 from ..models import LibraryFile, Skill, Subject, Topic, User
 from ..schemas import LibraryFileIn, LibraryFileUpdate
+from ..services.file_text import SEARCHABLE_EXTENSIONS, extract_text, make_snippet
 from ..services.localization import translator
 from ..services.question_access import skill_subject_row
 
@@ -66,7 +67,7 @@ def _resolve_link(
     return None, None, None
 
 
-def _file_view(db: Session, file: LibraryFile, tr) -> dict:
+def _file_view(db: Session, file: LibraryFile, tr, query: str | None = None) -> dict:
     subject_title = topic_title = skill_title = None
     if file.subject_id is not None:
         subject = db.get(Subject, file.subject_id)
@@ -92,6 +93,7 @@ def _file_view(db: Session, file: LibraryFile, tr) -> dict:
         "skill_id": file.skill_id,
         "skill_title": skill_title,
         "created_at": iso(file.created_at),
+        "snippet": make_snippet(file.text_content, query) if query else None,
     }
 
 
@@ -107,6 +109,7 @@ def list_files(
     subject_id: int | None = None,
     topic_id: int | None = None,
     skill_id: int | None = None,
+    q: str | None = Query(default=None, max_length=80),
     current: User = Depends(get_current_user),
     db: Session = Depends(get_db),
 ):
@@ -119,7 +122,24 @@ def list_files(
         query = query.where(LibraryFile.skill_id == skill_id)
     rows = db.execute(query.order_by(LibraryFile.created_at.desc(), LibraryFile.id.desc())).scalars().all()
     tr = translator(current)
-    return {"files": [_file_view(db, file, tr) for file in rows], "count": len(rows)}
+    search = (q or "").strip()
+    needle = search.lower()
+    changed = False
+    result = []
+    for file in rows:
+        # Extract text for files uploaded before search existed; store it once.
+        if file.text_content is None and _extension(file.name) in SEARCHABLE_EXTENSIONS:
+            file.text_content = extract_text(file.name, file.data)
+            changed = True
+        if needle:
+            in_name = needle in file.name.lower()
+            in_text = bool(file.text_content) and needle in (file.text_content or "").lower()
+            if not (in_name or in_text):
+                continue
+        result.append(_file_view(db, file, tr, search if needle else None))
+    if changed:
+        db.commit()
+    return {"files": result, "count": len(result)}
 
 
 @router.post("/files", status_code=status.HTTP_201_CREATED)
@@ -155,6 +175,7 @@ def upload_file(
         content_type=content_type,
         size_bytes=len(data),
         data=data,
+        text_content=extract_text(name, data),
         subject_id=subject_id,
         topic_id=topic_id,
         skill_id=skill_id,

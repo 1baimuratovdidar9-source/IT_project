@@ -224,6 +224,7 @@ export interface LibraryFileItem {
   skill_id: number | null
   skill_title: string | null
   created_at: string
+  snippet?: string | null
 }
 
 export interface Hypothesis {

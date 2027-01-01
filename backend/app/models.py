@@ -367,6 +367,8 @@ class LibraryFile(Base):
     content_type: Mapped[str] = mapped_column(String(100), default="application/octet-stream")
     size_bytes: Mapped[int] = mapped_column(Integer, default=0)
     data: Mapped[bytes] = mapped_column(LargeBinary)
+    # Plain text extracted from PDF/DOCX/TXT/MD on upload, used by in-library search.
+    text_content: Mapped[str | None] = mapped_column(Text, nullable=True)
     subject_id: Mapped[int | None] = mapped_column(
         ForeignKey("subjects.id", ondelete="SET NULL"), nullable=True, index=True
     )

@@ -20,6 +20,22 @@ function formatSize(bytes: number): string {
   return `${Math.max(1, Math.round(bytes / 1024))}`
 }
 
+function highlightSnippet(text: string, query: string) {
+  const needle = query.trim()
+  if (!needle) return text
+  const escaped = needle.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')
+  const parts = text.split(new RegExp(`(${escaped})`, 'gi'))
+  return parts.map((part, index) =>
+    index % 2 === 1 ? (
+      <mark key={index} className="rounded bg-accent-soft px-0.5 text-text">
+        {part}
+      </mark>
+    ) : (
+      part
+    ),
+  )
+}
+
 export default function LibraryPage() {
   const { t } = useI18n()
   const toast = useToast()
@@ -28,19 +44,29 @@ export default function LibraryPage() {
   const [linkSkill, setLinkSkill] = useState('')
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState('')
+  const [query, setQuery] = useState('')
   const inputRef = useRef<HTMLInputElement>(null)
 
-  const loadFiles = useCallback(async () => {
-    try {
-      const res = await api<{ files: LibraryFileItem[] }>('/library/files')
-      setFiles(res.files)
-    } catch (err) {
-      setError(apiErrorText(err, t as never))
-    }
-  }, [t])
+  const loadFiles = useCallback(
+    async (search = '') => {
+      try {
+        const trimmed = search.trim()
+        const url = trimmed ? `/library/files?q=${encodeURIComponent(trimmed)}` : '/library/files'
+        const res = await api<{ files: LibraryFileItem[] }>(url)
+        setFiles(res.files)
+      } catch (err) {
+        setError(apiErrorText(err, t as never))
+      }
+    },
+    [t],
+  )
 
   useEffect(() => {
-    void loadFiles()
+    const timer = setTimeout(() => void loadFiles(query), query.trim() ? 300 : 0)
+    return () => clearTimeout(timer)
+  }, [query, loadFiles])
+
+  useEffect(() => {
     api<TreeResponse>('/knowledge/tree')
       .then((tree) => {
         const options: { id: number; label: string }[] = []
@@ -58,7 +84,7 @@ export default function LibraryPage() {
         setSkillOptions(options)
       })
       .catch(() => setSkillOptions([]))
-  }, [loadFiles])
+  }, [])
 
   const linkedLabel = useMemo(() => {
     const map = new Map<number, string>()
@@ -95,7 +121,7 @@ export default function LibraryPage() {
         },
       })
       toast(t('libUploaded'))
-      await loadFiles()
+      await loadFiles(query)
     } catch (err) {
       setError(uploadError(err))
     } finally {
@@ -120,7 +146,7 @@ export default function LibraryPage() {
     try {
       await api(`/library/files/${file.id}`, { method: 'PATCH', body: { name } })
       toast(t('libSaved'))
-      await loadFiles()
+      await loadFiles(query)
     } catch (err) {
       setError(apiErrorText(err, t as never))
     }
@@ -134,7 +160,7 @@ export default function LibraryPage() {
         body: { skill_id: value ? Number(value) : null },
       })
       toast(t('libSaved'))
-      await loadFiles()
+      await loadFiles(query)
     } catch (err) {
       setError(apiErrorText(err, t as never))
     }
@@ -146,7 +172,7 @@ export default function LibraryPage() {
     try {
       await api(`/library/files/${file.id}`, { method: 'DELETE' })
       toast(t('libDeleted'))
-      await loadFiles()
+      await loadFiles(query)
     } catch (err) {
       setError(apiErrorText(err, t as never))
     }
@@ -201,7 +227,7 @@ export default function LibraryPage() {
         <ErrorBox
           onRetry={() => {
             setError('')
-            void loadFiles()
+            void loadFiles(query)
           }}
         >
           {error}
@@ -209,11 +235,46 @@ export default function LibraryPage() {
       )}
 
       <section className="card p-5">
+        <label className="flex flex-col gap-1 text-xs text-muted">
+          <span>{t('libSearch')}</span>
+          <div className="relative">
+            <span className="pointer-events-none absolute top-1/2 left-3 -translate-y-1/2 text-muted">
+              <Icon name="search" size={16} />
+            </span>
+            <input
+              type="text"
+              inputMode="search"
+              className="input w-full pr-10 pl-9"
+              value={query}
+              maxLength={80}
+              placeholder={t('libSearchPlaceholder')}
+              onChange={(e) => setQuery(e.target.value)}
+            />
+            {query && (
+              <button
+                type="button"
+                className="absolute top-1/2 right-2 -translate-y-1/2 rounded-md px-2 py-1 text-xs text-muted hover:text-text"
+                aria-label={t('searchClear')}
+                title={t('searchClear')}
+                onClick={() => setQuery('')}
+              >
+                ×
+              </button>
+            )}
+          </div>
+        </label>
+        <div className="mt-1.5 text-xs text-muted">{t('libSearchHint')}</div>
+        {query.trim() && files && files.length > 0 && (
+          <div className="mt-2 text-xs text-muted">{t('libSearchFound', { count: files.length })}</div>
+        )}
+
+        <div className="mt-4">
         {!files ? (
           <Loader />
         ) : files.length === 0 ? (
           <div className="mini-empty">
-            <Icon name="folder" size={16} /> {t('libEmpty')}
+            <Icon name={query.trim() ? 'search' : 'folder'} size={16} />{' '}
+            {query.trim() ? t('libSearchNothing') : t('libEmpty')}
           </div>
         ) : (
           <div className="flex flex-col gap-3">
@@ -231,6 +292,11 @@ export default function LibraryPage() {
                     <div className="mt-0.5 text-xs text-muted">
                       {t('libSize', { size: formatSize(file.size_bytes) })} · {timeAgo(file.created_at, t as never)}
                     </div>
+                    {file.snippet && (
+                      <div className="mt-2 rounded-lg bg-panel px-3 py-2 text-xs leading-relaxed break-words text-text-2 whitespace-pre-wrap">
+                        {highlightSnippet(file.snippet, query)}
+                      </div>
+                    )}
                     <label className="mt-2 flex flex-wrap items-center gap-2 text-xs text-muted">
                       <span>{t('libChangeLink')}</span>
                       <select
@@ -279,6 +345,7 @@ export default function LibraryPage() {
             ))}
           </div>
         )}
+        </div>
       </section>
     </div>
   )
