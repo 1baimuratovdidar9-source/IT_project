@@ -28,6 +28,11 @@ THEORY_DIAGRAM_TYPES = {
     "square_area",
     "route",
     "area_model",
+    "function_graph",
+    "unit_circle",
+    "tangent_line",
+    "area_under_curve",
+    "tree_diagram",
 }
 
 

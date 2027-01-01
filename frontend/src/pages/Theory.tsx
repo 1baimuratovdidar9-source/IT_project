@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from 'react'
+import { Fragment, useCallback, useEffect, useState } from 'react'
 import { api } from '../api'
 import { useI18n } from '../i18n'
 import { ErrorBox, Icon, Loader, apiErrorText } from '../ui'
@@ -353,8 +353,439 @@ function Diagram({ diagram }: { diagram: TheoryDiagram }) {
     )
   }
 
+  if (diagram.type === 'function_graph') {
+    const xmin = num('xmin', -4)
+    const xmax = num('xmax', 4)
+    const ymin = num('ymin', -4)
+    const ymax = num('ymax', 4)
+    const left = 28
+    const right = 332
+    const top = 16
+    const bottom = 196
+    const mapX = (v: number) => left + ((v - xmin) / (xmax - xmin || 1)) * (right - left)
+    const mapY = (v: number) => bottom - ((v - ymin) / (ymax - ymin || 1)) * (bottom - top)
+    const fns = Array.isArray(p.fns)
+      ? (p.fns as { fn: string; [key: string]: unknown; label?: string }[])
+      : []
+    const evalFn = (spec: { fn: string; [key: string]: unknown }, x: number): number | null => {
+      const k = Number(spec.k ?? 1)
+      const a = Number(spec.a ?? 1)
+      const b = Number(spec.b ?? 0)
+      const c = Number(spec.c ?? 0)
+      const base = Number(spec.base ?? 2)
+      switch (spec.fn) {
+        case 'linear':
+          return k * x + b
+        case 'quadratic':
+          return a * x * x + b * x + c
+        case 'cubic':
+          return a * x * x * x + b
+        case 'inverse':
+          return Math.abs(x) < 1e-6 ? null : k / x
+        case 'exp':
+          return Math.pow(base, x)
+        case 'log':
+          return x > 0 ? Math.log(x) / Math.log(base) : null
+        case 'sqrt':
+          return x >= 0 ? Math.sqrt(x) * k : null
+        case 'sin':
+          return a * Math.sin(x)
+        case 'cos':
+          return a * Math.cos(x)
+        case 'abs':
+          return Math.abs(x) * k + b
+        case 'const':
+          return c
+        default:
+          return null
+      }
+    }
+    const gridValues = (from: number, to: number) => {
+      const list: number[] = []
+      if (to - from > 16) return list
+      for (let v = Math.ceil(from); v <= to; v += 1) list.push(v)
+      return list
+    }
+    const points = Array.isArray(p.points) ? (p.points as { x: number; y: number; label?: string }[]) : []
+    return (
+      <svg className="block h-auto w-full" viewBox="0 0 360 234" role="img" aria-label={labelText || diagram.type}>
+        <rect x={left} y={top} width={right - left} height={bottom - top} fill="none" stroke={GRID} strokeWidth="1" rx="4" />
+        {gridValues(xmin, xmax).map((v) => (
+          <line key={`gx${v}`} x1={mapX(v)} y1={top} x2={mapX(v)} y2={bottom} stroke={GRID} strokeWidth="1" />
+        ))}
+        {gridValues(ymin, ymax).map((v) => (
+          <line key={`gy${v}`} x1={left} y1={mapY(v)} x2={right} y2={mapY(v)} stroke={GRID} strokeWidth="1" />
+        ))}
+        {xmin <= 0 && xmax >= 0 && (
+          <line x1={mapX(0)} y1={top} x2={mapX(0)} y2={bottom} stroke={MUTED} strokeWidth="2" />
+        )}
+        {ymin <= 0 && ymax >= 0 && (
+          <line x1={left} y1={mapY(0)} x2={right} y2={mapY(0)} stroke={MUTED} strokeWidth="2" />
+        )}
+        {xmin < 0 && xmax > 0 && (
+          <text x={right} y={mapY(0) + 14} textAnchor="end" fontSize="11" fill={MUTED}>x</text>
+        )}
+        {ymin < 0 && ymax > 0 && (
+          <text x={mapX(0) + 8} y={top + 10} fontSize="11" fill={MUTED}>y</text>
+        )}
+        {fns.map((spec, idx) => {
+          const color = idx % 2 === 0 ? ACCENT : 'var(--blue)'
+          const samples = 220
+          const segments: [number, number][][] = []
+          let current: [number, number][] = []
+          let lastInRange: [number, number] | null = null
+          for (let i = 0; i <= samples; i += 1) {
+            const x = xmin + ((xmax - xmin) * i) / samples
+            const y = evalFn(spec, x)
+            if (y === null || !Number.isFinite(y)) {
+              if (current.length > 1) segments.push(current)
+              current = []
+              continue
+            }
+            if (y < ymin || y > ymax) {
+              if (current.length > 1) segments.push(current)
+              current = []
+              continue
+            }
+            current.push([x, y])
+            lastInRange = [x, y]
+          }
+          if (current.length > 1) segments.push(current)
+          return (
+            <g key={`fn${idx}`}>
+              {segments.map((seg, si) => (
+                <polyline
+                  key={si}
+                  points={seg.map(([x, y]) => `${mapX(x)},${mapY(y)}`).join(' ')}
+                  fill="none"
+                  stroke={color}
+                  strokeWidth="2.2"
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                />
+              ))}
+              {spec.label && lastInRange && (
+                <text
+                  x={Math.min(mapX(lastInRange[0]) + 4, right - 4)}
+                  y={Math.max(mapY(lastInRange[1]) - 6, top + 12)}
+                  textAnchor="end"
+                  fontSize="11"
+                  fill={color}
+                >
+                  {spec.label}
+                </text>
+              )}
+            </g>
+          )
+        })}
+        {points.map((pt, i) => (
+          <g key={`pt${i}`}>
+            <circle cx={mapX(pt.x)} cy={mapY(pt.y)} r="4.5" fill={INK} />
+            {pt.label && (
+              <text x={mapX(pt.x) + (pt.x > (xmin + xmax) / 2 ? -8 : 8)} y={mapY(pt.y) - 8} textAnchor={pt.x > (xmin + xmax) / 2 ? 'end' : 'start'} fontSize="11" fill={INK}>
+                {pt.label}
+              </text>
+            )}
+          </g>
+        ))}
+        {labelText && <SvgCaption text={labelText} y={228} />}
+      </svg>
+    )
+  }
+
+  if (diagram.type === 'unit_circle') {
+    const angle = num('angle', 30)
+    const rad = (angle * Math.PI) / 180
+    const cx = 180
+    const cy = 128
+    const r = 86
+    const px = cx + Math.cos(rad) * r
+    const py = cy - Math.sin(rad) * r
+    const arcR = 26
+    return (
+      <svg className="block h-auto w-full" viewBox="0 0 360 270" role="img" aria-label={labelText || diagram.type}>
+        <line x1={cx - r - 20} y1={cy} x2={cx + r + 20} y2={cy} stroke={MUTED} strokeWidth="1.6" />
+        <line x1={cx} y1={cy - r - 18} x2={cx} y2={cy + r + 18} stroke={MUTED} strokeWidth="1.6" />
+        <circle cx={cx} cy={cy} r={r} fill="none" stroke={ACCENT} strokeWidth="2" />
+        <line x1={cx} y1={cy} x2={px} y2={py} stroke={ACCENT} strokeWidth="2.2" strokeLinecap="round" />
+        <line x1={px} y1={py} x2={px} y2={cy} stroke="var(--blue)" strokeWidth="1.6" strokeDasharray="4 4" />
+        <line x1={cx} y1={cy} x2={px} y2={cy} stroke="var(--blue)" strokeWidth="1.6" strokeDasharray="4 4" />
+        <path d={`M ${cx + arcR} ${cy} A ${arcR} ${arcR} 0 0 0 ${cx + Math.cos(rad) * arcR} ${cy - Math.sin(rad) * arcR}`} fill="none" stroke={INK} strokeWidth="1.6" />
+        <circle cx={px} cy={py} r="5" fill={ACCENT} />
+        <text x={cx + arcR + 8} y={cy - 8} fontSize="12" fill={INK}>{angle}°</text>
+        <text x={(cx + px) / 2} y={py - 8} textAnchor="middle" fontSize="12" fill={INK}>sin α</text>
+        <text x={(cx + px) / 2} y={cy + 18} textAnchor="middle" fontSize="12" fill="var(--blue)">cos α</text>
+        <text x={cx + 10} y={cy - r - 6} fontSize="11" fill={MUTED}>1</text>
+        <text x={cx + r + 6} y={cy - 8} fontSize="11" fill={MUTED}>1</text>
+        {labelText && <SvgCaption text={labelText} y={260} />}
+      </svg>
+    )
+  }
+
+  if (diagram.type === 'tangent_line') {
+    const a = num('a', 1)
+    const x0 = num('x0', 1)
+    const xmin = -3
+    const xmax = 3
+    const ymin = num('ymin', -1)
+    const ymax = num('ymax', 9)
+    const left = 34
+    const right = 340
+    const top = 16
+    const bottom = 196
+    const mapX = (v: number) => left + ((v - xmin) / (xmax - xmin)) * (right - left)
+    const mapY = (v: number) => bottom - ((v - ymin) / (ymax - ymin || 1)) * (bottom - top)
+    const y0 = a * x0 * x0
+    const slope = 2 * a * x0
+    const curve: [number, number][] = []
+    for (let i = 0; i <= 120; i += 1) {
+      const x = xmin + ((xmax - xmin) * i) / 120
+      const y = a * x * x
+      if (y >= ymin && y <= ymax) curve.push([x, y])
+    }
+    const tangentEnds: [number, number][] = []
+    for (const x of [xmin, xmax]) {
+      const y = slope * (x - x0) + y0
+      if (y >= ymin && y <= ymax) tangentEnds.push([x, y])
+    }
+    if (slope !== 0) {
+      for (const y of [ymin, ymax]) {
+        const x = x0 + (y - y0) / slope
+        if (x > xmin && x < xmax) tangentEnds.push([x, y])
+      }
+    }
+    const uniqueEnds = tangentEnds.filter(
+      (pt, i) => tangentEnds.findIndex((q) => Math.abs(q[0] - pt[0]) < 1e-6 && Math.abs(q[1] - pt[1]) < 1e-6) === i,
+    )
+    return (
+      <svg className="block h-auto w-full" viewBox="0 0 360 234" role="img" aria-label={labelText || diagram.type}>
+        <line x1={left} y1={mapY(0)} x2={right} y2={mapY(0)} stroke={MUTED} strokeWidth="2" />
+        <line x1={mapX(0)} y1={top} x2={mapX(0)} y2={bottom} stroke={MUTED} strokeWidth="2" />
+        <polyline
+          points={curve.map(([x, y]) => `${mapX(x)},${mapY(y)}`).join(' ')}
+          fill="none"
+          stroke={ACCENT}
+          strokeWidth="2.4"
+          strokeLinecap="round"
+        />
+        {uniqueEnds.length >= 2 && (
+          <line
+            x1={mapX(uniqueEnds[0][0])}
+            y1={mapY(uniqueEnds[0][1])}
+            x2={mapX(uniqueEnds[1][0])}
+            y2={mapY(uniqueEnds[1][1])}
+            stroke="var(--blue)"
+            strokeWidth="2.2"
+            strokeLinecap="round"
+          />
+        )}
+        <circle cx={mapX(x0)} cy={mapY(y0)} r="5" fill={INK} />
+        <text x={mapX(x0) + 8} y={mapY(y0) - 8} fontSize="12" fill={INK}>
+          {`x₀ = ${x0}`}
+        </text>
+        <text x={right} y={top + 12} textAnchor="end" fontSize="11.5" fill="var(--blue)">
+          {`k = ${slope}`}
+        </text>
+        {labelText && <SvgCaption text={labelText} y={228} />}
+      </svg>
+    )
+  }
+
+  if (diagram.type === 'area_under_curve') {
+    const a = num('a', 0)
+    const b = num('b', 2)
+    const xmin = num('xmin', -0.5)
+    const xmax = num('xmax', 3)
+    const ymin = num('ymin', -0.5)
+    const ymax = num('ymax', 9)
+    const left = 34
+    const right = 340
+    const top = 16
+    const bottom = 196
+    const mapX = (v: number) => left + ((v - xmin) / (xmax - xmin || 1)) * (right - left)
+    const mapY = (v: number) => bottom - ((v - ymin) / (ymax - ymin || 1)) * (bottom - top)
+    const curve: [number, number][] = []
+    for (let i = 0; i <= 120; i += 1) {
+      const x = xmin + ((xmax - xmin) * i) / 120
+      const y = x * x
+      if (y >= ymin && y <= ymax) curve.push([x, y])
+    }
+    const shade: [number, number][] = []
+    const steps = 60
+    for (let i = 0; i <= steps; i += 1) {
+      const x = a + ((b - a) * i) / steps
+      shade.push([x, x * x])
+    }
+    const shadePath = [
+      `${mapX(a)},${mapY(0)}`,
+      ...shade.map(([x, y]) => `${mapX(x)},${mapY(y)}`),
+      `${mapX(b)},${mapY(0)}`,
+    ].join(' ')
+    return (
+      <svg className="block h-auto w-full" viewBox="0 0 360 234" role="img" aria-label={labelText || diagram.type}>
+        <line x1={left} y1={mapY(0)} x2={right} y2={mapY(0)} stroke={MUTED} strokeWidth="2" />
+        <line x1={mapX(0)} y1={top} x2={mapX(0)} y2={bottom} stroke={MUTED} strokeWidth="2" />
+        <polygon points={shadePath} fill={ACCENT} fillOpacity="0.25" />
+        <polyline
+          points={curve.map(([x, y]) => `${mapX(x)},${mapY(y)}`).join(' ')}
+          fill="none"
+          stroke={ACCENT}
+          strokeWidth="2.4"
+          strokeLinecap="round"
+        />
+        <line x1={mapX(a)} y1={mapY(0)} x2={mapX(a)} y2={mapY(a * a)} stroke="var(--blue)" strokeWidth="1.5" strokeDasharray="4 4" />
+        <line x1={mapX(b)} y1={mapY(0)} x2={mapX(b)} y2={mapY(b * b)} stroke="var(--blue)" strokeWidth="1.5" strokeDasharray="4 4" />
+        <text x={mapX(a)} y={mapY(0) + 16} textAnchor="middle" fontSize="12" fill="var(--blue)">{`a = ${a}`}</text>
+        <text x={mapX(b)} y={mapY(0) + 16} textAnchor="middle" fontSize="12" fill="var(--blue)">{`b = ${b}`}</text>
+        <text x={right} y={top + 12} textAnchor="end" fontSize="11.5" fill={INK}>y = x²</text>
+        {labelText && <SvgCaption text={labelText} y={228} />}
+      </svg>
+    )
+  }
+
+  if (diagram.type === 'tree_diagram') {
+    const root = typeof p.root === 'string' ? p.root : ''
+    const branches = Array.isArray(p.branches)
+      ? (p.branches as { label: string; probability?: string; children?: { label: string; probability?: string }[] }[])
+      : []
+    const n = Math.max(1, branches.length)
+    const rowH = 180 / Math.max(1, n)
+    const midY = (i: number) => 28 + rowH * (i + 0.5)
+    return (
+      <svg className="block h-auto w-full" viewBox="0 0 360 230" role="img" aria-label={labelText || diagram.type}>
+        <circle cx="48" cy="110" r="7" fill={ACCENT} />
+        <text x="48" y="132" textAnchor="middle" fontSize="12" fill={INK}>{root}</text>
+        {branches.map((branch, i) => {
+          const my = midY(i)
+          return (
+            <g key={`br${i}`}>
+              <line x1="55" y1="110" x2="154" y2={my} stroke={MUTED} strokeWidth="1.4" />
+              <circle cx="160" cy={my} r="6" fill={ACCENT} fillOpacity="0.8" />
+              <text x="142" y={my - 8} textAnchor="middle" fontSize="11" fill={MUTED}>{branch.probability || ''}</text>
+              <text x="160" y={my + 20} textAnchor="middle" fontSize="12" fill={INK}>{branch.label}</text>
+            </g>
+          )
+        })}
+        {branches.map((branch, i) => {
+          const my = midY(i)
+          const kids = branch.children || []
+          const m = kids.length
+          return kids.map((kid, j) => {
+            const spread = Math.min(34, 120 / Math.max(1, m))
+            const cy = Math.max(16, Math.min(196, my + (j - (m - 1) / 2) * spread))
+            return (
+              <g key={`kid${i}-${j}`}>
+                <line x1="166" y1={my} x2="284" y2={cy} stroke={MUTED} strokeWidth="1.4" />
+                <circle cx="292" cy={cy} r="5.5" fill="var(--blue)" />
+                <text x="262" y={cy - 8} textAnchor="middle" fontSize="11" fill={MUTED}>{kid.probability || ''}</text>
+                <text x="296" y={cy + 4} fontSize="11" fill={INK}>{kid.label}</text>
+              </g>
+            )
+          })
+        })}
+        {labelText && <SvgCaption text={labelText} y={222} />}
+      </svg>
+    )
+  }
+
   return null
 }
+
+function inlineBold(text: string) {
+  return text.split(/(\*\*[^*]+\*\*)/g).map((part, i) =>
+    part.startsWith('**') && part.endsWith('**') ? <strong key={i}>{part.slice(2, -2)}</strong> : <span key={i}>{part}</span>,
+  )
+}
+
+function TheoryLines({ text, lead }: { text: string; lead?: boolean }) {
+  const lines = text.split('\n').map((line) => line.trim()).filter(Boolean)
+  const parts: { bullet: boolean; lines: string[] }[] = []
+  for (const line of lines) {
+    const bullet = line.startsWith('• ')
+    const last = parts[parts.length - 1]
+    if (last && last.bullet === bullet) last.lines.push(line)
+    else parts.push({ bullet, lines: [line] })
+  }
+  let paragraphIndex = 0
+  return (
+    <>
+      {parts.map((part, i) =>
+        part.bullet ? (
+          <ul className="flex flex-col gap-1.5 text-[15px] leading-[1.7] text-text-2" key={i}>
+            {part.lines.map((line, j) => (
+              <li className="flex gap-2" key={j}>
+                <span className="mt-[9px] size-1.5 shrink-0 rounded-full bg-accent" aria-hidden="true" />
+                <span>{inlineBold(line.slice(2))}</span>
+              </li>
+            ))}
+          </ul>
+        ) : (
+          <Fragment key={i}>
+            {part.lines.map((line, j) => {
+              const isLead = Boolean(lead) && paragraphIndex === 0
+              paragraphIndex += 1
+              return (
+                <p key={j} className={isLead ? 'text-[16.5px] leading-[1.7] text-text' : 'text-[15px] leading-[1.75] text-text-2'}>
+                  {inlineBold(line)}
+                </p>
+              )
+            })}
+          </Fragment>
+        ),
+      )}
+    </>
+  )
+}
+
+function TheoryBody({ body }: { body: string }) {
+  const blocks = body.split(/\n\n+/)
+  let leadUsed = false
+  return (
+    <div className="flex flex-col gap-3">
+      {blocks.map((block, i) => {
+        const trimmed = block.trim()
+        if (!trimmed) return null
+        if (trimmed.startsWith('## ')) {
+          const [first, ...rest] = trimmed.split('\n')
+          return (
+            <Fragment key={i}>
+              <h3 className="mt-2 font-display text-[16.5px] font-bold text-text first:mt-0">
+                {inlineBold(first.slice(3))}
+              </h3>
+              {rest.length > 0 && <TheoryLines text={rest.join('\n')} />}
+            </Fragment>
+          )
+        }
+        const lead = !leadUsed
+        leadUsed = true
+        return <TheoryLines key={i} text={trimmed} lead={lead} />
+      })}
+    </div>
+  )
+}
+
+function SvgCaption({ text, y }: { text: string; y: number }) {
+  const words = text.split(' ')
+  const lines: string[] = ['']
+  for (const word of words) {
+    const last = lines[lines.length - 1]
+    if (last && (last + ' ' + word).length > 46) lines.push(word)
+    else lines[lines.length - 1] = last ? `${last} ${word}` : word
+  }
+  const shown = lines.slice(0, 2)
+  if (lines.length > 2) shown[1] = shown[1].slice(0, 43).trimEnd() + '…'
+  return (
+    <>
+      {shown.map((line, i) => (
+        <text key={i} x="180" y={y - (shown.length - 1 - i) * 14} textAnchor="middle" fontSize="12" fill={MUTED}>
+          {line}
+        </text>
+      ))}
+    </>
+  )
+}
+
+const WIDE_DIAGRAMS = new Set(['function_graph', 'tangent_line', 'area_under_curve', 'unit_circle', 'tree_diagram', 'coordinate_plane'])
 
 interface EditState {
   id: number | null
@@ -548,9 +979,7 @@ export default function TheoryView({
               </div>
 
               <div className="flex flex-col gap-3 p-5 sm:p-6">
-                {card.body.split('\n\n').map((paragraph, i) => (
-                  <p className={i === 0 ? 'text-[16.5px] leading-[1.7] text-text' : 'text-[15px] leading-[1.75] text-text-2'} key={i}>{paragraph}</p>
-                ))}
+                <TheoryBody body={card.body} />
               </div>
 
               {card.diagrams.length > 0 && (
@@ -558,8 +987,15 @@ export default function TheoryView({
                   <div className="text-[11px] font-bold tracking-[0.1em] text-muted uppercase">{t('theoryDiagrams')}</div>
                   <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
                     {card.diagrams.map((diagram, i) => (
-                      <div className="flex items-center justify-center rounded-xl border border-border bg-panel-2 p-3" key={i}>
-                        <Diagram diagram={diagram} />
+                      <div
+                        className={`flex items-center justify-center rounded-xl border border-border bg-panel-2 p-3 ${
+                          WIDE_DIAGRAMS.has(diagram.type) ? 'sm:col-span-2' : ''
+                        }`}
+                        key={i}
+                      >
+                        <div className="w-full max-w-[420px]">
+                          <Diagram diagram={diagram} />
+                        </div>
                       </div>
                     ))}
                   </div>
