@@ -11,6 +11,7 @@ export default function AuthPage() {
   const [params] = useSearchParams()
   const [mode, setMode] = useState<'login' | 'register'>(params.get('mode') === 'register' ? 'register' : 'login')
   const [form, setForm] = useState({ name: '', email: '', password: '' })
+  const [agree, setAgree] = useState(false)
   const [error, setError] = useState('')
   const [busy, setBusy] = useState('')
 
@@ -30,6 +31,10 @@ export default function AuthPage() {
     }
     if (mode === 'register' && form.password.length < 8) {
       setError(t('errPasswordShort'))
+      return
+    }
+    if (mode === 'register' && !agree) {
+      setError(t('errConsent'))
       return
     }
     setBusy('form')
@@ -198,6 +203,23 @@ export default function AuthPage() {
               </div>
             )}
 
+            {mode === 'register' && (
+              <label className="flex cursor-pointer items-start gap-2.5 text-[12.5px] leading-relaxed text-text-2">
+                <input
+                  type="checkbox"
+                  className="mt-0.5 size-4 shrink-0 accent-[var(--accent)]"
+                  checked={agree}
+                  onChange={(e) => setAgree(e.target.checked)}
+                />
+                <span>
+                  {t('authAgreePrefix')}{' '}
+                  <Link to="/privacy" target="_blank" className="font-medium text-accent-text hover:underline">
+                    {t('privacyLink')}
+                  </Link>
+                </span>
+              </label>
+            )}
+
             {error && <ErrorBox>{error}</ErrorBox>}
 
             <button type="submit" className="btn btn-primary btn-lg btn-full" disabled={!!busy}>
@@ -215,6 +237,15 @@ export default function AuthPage() {
             {t('demoBtn')}
           </button>
           <p className="mt-2.5 text-center text-xs text-muted">{t('demoNote')}</p>
+
+          <div className="mt-4 flex flex-wrap items-center justify-center gap-x-4 gap-y-1 text-center text-[12px] text-muted">
+            <Link to="/privacy" className="underline hover:text-text">
+              {t('privacyLink')}
+            </Link>
+            <Link to="/feedback" className="underline hover:text-text">
+              {t('feedbackLink')}
+            </Link>
+          </div>
         </div>
       </section>
     </div>

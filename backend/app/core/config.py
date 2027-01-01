@@ -40,6 +40,7 @@ class Settings:
     smtp_password: str
     email_from: str
     app_url: str
+    feedback_email: str
     email_rate_limit: int
     email_rate_window_seconds: int
     email_cooldown_seconds: int
@@ -68,7 +69,7 @@ def load_settings() -> Settings:
         auto_create=_bool("ASTRA_AUTO_CREATE", True),
         seed_demo=_bool("ASTRA_SEED_DEMO", True),
         seed_on_start=_bool("ASTRA_SEED_ON_START", False),
-        community_url=os.getenv("ASTRA_COMMUNITY_URL", "").strip(),
+        community_url=os.getenv("ASTRA_COMMUNITY_URL", "https://t.me/Astra_learning").strip(),
         content_path=BASE_DIR / "app" / "content" / "math.json",
         llm_base_url=os.getenv("LLM_BASE_URL", "").strip(),
         llm_api_key=os.getenv("LLM_API_KEY", "").strip(),
@@ -85,6 +86,7 @@ def load_settings() -> Settings:
         smtp_password=os.getenv("ASTRA_SMTP_PASSWORD", ""),
         email_from=os.getenv("ASTRA_EMAIL_FROM", "").strip(),
         app_url=os.getenv("ASTRA_APP_URL", "http://localhost:3001").strip(),
+        feedback_email=os.getenv("ASTRA_FEEDBACK_EMAIL", "1baimuratovdidar9@gmail.com").strip(),
         email_rate_limit=int(os.getenv("ASTRA_EMAIL_RATE_LIMIT", "5")),
         email_rate_window_seconds=int(os.getenv("ASTRA_EMAIL_RATE_WINDOW_SECONDS", "3600")),
         email_cooldown_seconds=int(os.getenv("ASTRA_EMAIL_COOLDOWN_SECONDS", "60")),

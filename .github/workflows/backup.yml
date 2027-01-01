@@ -1,0 +1,43 @@
+name: Database backup
+
+on:
+  schedule:
+    - cron: "0 3 * * *"
+  workflow_dispatch:
+
+jobs:
+  backup:
+    runs-on: ubuntu-latest
+    env:
+      BACKUP_DATABASE_URL: ${{ secrets.BACKUP_DATABASE_URL }}
+    steps:
+      - name: Check backup secret
+        id: check
+        run: |
+          if [ -z "$BACKUP_DATABASE_URL" ]; then
+            echo "enabled=false" >> "$GITHUB_OUTPUT"
+            echo "Secret BACKUP_DATABASE_URL is not set. The backup is skipped."
+          else
+            echo "enabled=true" >> "$GITHUB_OUTPUT"
+          fi
+      - uses: actions/checkout@v4
+        if: steps.check.outputs.enabled == 'true'
+      - name: Install PostgreSQL client
+        if: steps.check.outputs.enabled == 'true'
+        run: sudo apt-get update && sudo apt-get install -y postgresql-client
+      - name: Dump the database
+        if: steps.check.outputs.enabled == 'true'
+        run: |
+          set -euo pipefail
+          mkdir -p backup
+          stamp="$(date -u +%Y%m%d-%H%M%S)"
+          pg_dump --no-owner --no-privileges --format=custom \
+            --file="backup/astra-${stamp}.pgdump" "$BACKUP_DATABASE_URL"
+          ls -lh backup
+      - name: Keep the dump as a private artifact
+        if: steps.check.outputs.enabled == 'true'
+        uses: actions/upload-artifact@v4
+        with:
+          name: astra-db-backup
+          path: backup/*.pgdump
+          retention-days: 30

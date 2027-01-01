@@ -1,13 +1,20 @@
-"""Public content summary for the landing page. No login is required."""
+"""Public endpoints for visitors who are not signed in: overview, config and feedback."""
 from __future__ import annotations
 
-from fastapi import APIRouter, Depends, Query
+import logging
+
+from fastapi import APIRouter, Depends, HTTPException, Query, Request
 from sqlalchemy import func, select
 from sqlalchemy.orm import Session
 
 from ..core.database import get_db
-from ..models import Concept, Question, Skill, SkillGroup, Subject, Topic
+from ..core.rate_limit import client_key, enforce_limit
+from ..models import Concept, FeedbackMessage, Question, Skill, SkillGroup, Subject, Topic
+from ..schemas import ContactMessageIn
+from ..services import email as email_service
 from ..services.localization import translator_lang
+
+logger = logging.getLogger("astra")
 
 router = APIRouter(prefix="/public", tags=["public"])
 
@@ -18,7 +25,7 @@ def overview(
     db: Session = Depends(get_db),
 ):
     """Real built-in content counts and topic titles for visitors who are not signed in."""
-    tr = translator_lang("en" if lang == "en" else "ru")
+    tr = translator_lang(lang)
     topics_out: list[dict] = []
     for subject in db.execute(
         select(Subject).where(Subject.is_builtin.is_(True)).order_by(Subject.position, Subject.id)
@@ -52,3 +59,36 @@ def overview(
         "questions_total": int(questions_total),
         "topics": topics_out,
     }
+
+
+@router.get("/config")
+def public_config():
+    """Public settings the frontend may show without sign-in (contact address only)."""
+    return {"feedback_email": email_service.feedback_recipient()}
+
+
+@router.post("/feedback", status_code=201)
+def send_feedback(body: ContactMessageIn, request: Request, db: Session = Depends(get_db)):
+    """Save a feedback message. Send it to the owner address when email is configured."""
+    enforce_limit(client_key(request, "feedback"), 5, 3600)
+    text = body.message.strip()
+    if len(text) < 5:
+        raise HTTPException(status_code=422, detail="feedback_too_short")
+    record = FeedbackMessage(
+        name=body.name.strip()[:120],
+        email=body.email.strip()[:255],
+        page=body.page.strip()[:200],
+        message=text,
+    )
+    db.add(record)
+    db.commit()
+    recipient = email_service.feedback_recipient()
+    if recipient and email_service.is_enabled():
+        try:
+            subject, letter = email_service.feedback_message(
+                record.name, record.email, record.page, record.message
+            )
+            email_service.send_email(recipient, subject, letter)
+        except Exception:
+            logger.exception("Feedback email failed")
+    return {"ok": True}

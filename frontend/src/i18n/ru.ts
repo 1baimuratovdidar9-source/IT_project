@@ -846,6 +846,15 @@ export const ru = {
   kmMapSearch: 'Поиск навыка на карте',
   kmMapSearchEmpty: 'Ничего не найдено',
   kmMapPhoneHint: 'Нажми на навык, чтобы открыть детали. Проведи по карте, чтобы сдвинуть её. Кнопки + и − меняют масштаб.',
+  communityJoin: 'Сообщество в Telegram',
+  creatorQuestions: 'По вопросам и сотрудничеству',
+  privacyLink: 'Политика конфиденциальности',
+  feedbackLink: 'Обратная связь',
+  authAgreePrefix: 'Принимаю условия и даю согласие на обработку данных согласно',
+  errConsent: 'Нужно согласие на обработку данных.',
+  errFeedbackShort: 'Напиши сообщение не короче 5 символов.',
+  setPrivacyPage: 'Открыть политику конфиденциальности',
+  setFeedback: 'Написать в обратную связь',
 } as const
 
 export type MessageKey = keyof typeof ru

@@ -847,4 +847,13 @@ export const kk: Record<MessageKey, string> = {
   kmMapSearch: 'Картадан дағды іздеу',
   kmMapSearchEmpty: 'Ештеңе табылмады',
   kmMapPhoneHint: 'Дағдыны басып, мәліметтерді ашыңыз. Картаны сырғыту үшін оны сүйреңіз. + және − батырмалары масштабты өзгертеді.',
+  communityJoin: 'Telegram қауымдастығы',
+  creatorQuestions: 'Сұрақтар мен ынтымақтастық бойынша',
+  privacyLink: 'Құпиялылық саясаты',
+  feedbackLink: 'Кері байланыс',
+  authAgreePrefix: 'Шарттарды қабылдаймын және деректерді өңдеуге келісім беремін:',
+  errConsent: 'Деректерді өңдеуге келісім қажет.',
+  errFeedbackShort: 'Кемінде 5 таңбадан тұратын хабарлама жаз.',
+  setPrivacyPage: 'Құпиялылық саясатын ашу',
+  setFeedback: 'Кері байланысқа жазу',
 }

@@ -848,4 +848,13 @@ export const en: Record<MessageKey, string> = {
   kmMapSearch: 'Search skills on the map',
   kmMapSearchEmpty: 'Nothing found',
   kmMapPhoneHint: 'Tap a skill to open its details. Drag the map to move it. The + and − buttons change the zoom.',
+  communityJoin: 'Telegram community',
+  creatorQuestions: 'For questions and cooperation',
+  privacyLink: 'Privacy policy',
+  feedbackLink: 'Feedback',
+  authAgreePrefix: 'I accept the terms and consent to data processing under the',
+  errConsent: 'Consent to data processing is required.',
+  errFeedbackShort: 'Write a message of at least 5 characters.',
+  setPrivacyPage: 'Open the privacy policy',
+  setFeedback: 'Send feedback',
 }

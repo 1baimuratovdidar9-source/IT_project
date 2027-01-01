@@ -108,6 +108,26 @@ def verify_message(user, token: str) -> tuple[str, str]:
     return subject, text
 
 
+def feedback_recipient() -> str:
+    """Address that receives messages from the public feedback form."""
+    return settings.feedback_email.strip()
+
+
+def feedback_message(name: str, email: str, page: str, text: str) -> tuple[str, str]:
+    """Return the subject and the plain text of a feedback letter to the owner."""
+    sender = name.strip() or "без имени"
+    reply = email.strip() or "не указан"
+    subject = f"Astra: обратная связь от {sender}"
+    body = (
+        f"Новое сообщение с сайта Astra.\n\n"
+        f"Имя: {sender}\n"
+        f"Почта для ответа: {reply}\n"
+        f"Страница: {page.strip() or 'не указана'}\n\n"
+        f"{text.strip()}\n"
+    )
+    return subject, body
+
+
 def _deliver(to: str, subject: str, text: str) -> None:
     if not settings.email_enabled:
         raise EmailNotConfigured("smtp is not configured")

@@ -399,6 +399,17 @@ export default function SettingsPage() {
               </label>
               <p className="thinking mt-3">{t('setConsentNote')}</p>
 
+              <div className="mt-4 flex flex-wrap gap-2">
+                <button type="button" className="btn btn-soft" onClick={() => navigate('/privacy')}>
+                  <Icon name="link" size={16} />
+                  {t('setPrivacyPage')}
+                </button>
+                <button type="button" className="btn btn-soft" onClick={() => navigate('/feedback')}>
+                  <Icon name="mail" size={16} />
+                  {t('setFeedback')}
+                </button>
+              </div>
+
               <div className="mt-4">
                 <button type="button" className="btn btn-soft" onClick={() => void exportData()}>
                   <Icon name="download" size={16} />
@@ -436,14 +447,27 @@ export default function SettingsPage() {
           {card(
             t('setCommunity'),
             t('setCommunitySub'),
-            communityUrl ? (
-              <a className="btn btn-soft mt-4" href={communityUrl} target="_blank" rel="noreferrer noopener">
-                <Icon name="link" size={16} />
-                {t('setCommunityOpen')}
-              </a>
-            ) : (
-              <p className="thinking mt-3">{t('setCommunityEmpty')}</p>
-            ),
+            <>
+              {communityUrl ? (
+                <a className="btn btn-soft mt-4" href={communityUrl} target="_blank" rel="noreferrer noopener">
+                  <Icon name="link" size={16} />
+                  {t('setCommunityOpen')}
+                </a>
+              ) : (
+                <p className="thinking mt-3">{t('setCommunityEmpty')}</p>
+              )}
+              <p className="mt-3 text-sm text-text-2">
+                {t('creatorQuestions')}:{' '}
+                <a
+                  className="text-link"
+                  href="https://t.me/mid_zu"
+                  target="_blank"
+                  rel="noreferrer noopener"
+                >
+                  @mid_zu
+                </a>
+              </p>
+            </>,
           )}
 
           {card(

@@ -217,6 +217,13 @@ class FeedbackIn(BaseModel):
     decision: Literal["accepted", "skipped"]
 
 
+class ContactMessageIn(BaseModel):
+    name: str = Field(default="", max_length=120)
+    email: str = Field(default="", max_length=255)
+    page: str = Field(default="", max_length=200)
+    message: str = Field(min_length=5, max_length=4000)
+
+
 class GoalCreate(BaseModel):
     title: str = Field(min_length=1, max_length=200)
     subject_id: int | None = None

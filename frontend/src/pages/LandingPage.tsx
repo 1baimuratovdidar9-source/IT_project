@@ -32,7 +32,7 @@ export default function LandingPage() {
 
   useEffect(() => {
     let alive = true
-    api<PublicOverview>(`/public/overview?lang=${lang === 'en' ? 'en' : 'ru'}`, { auth: false })
+    api<PublicOverview>(`/public/overview?lang=${lang}`, { auth: false })
       .then((res) => {
         if (alive) setOverview(res)
       })
@@ -247,6 +247,28 @@ export default function LandingPage() {
             <Link to="/auth?mode=register" className="text-link ml-3">
               {t('landingCta')}
             </Link>
+            <Link to="/privacy" className="text-link ml-3">
+              {t('privacyLink')}
+            </Link>
+            <Link to="/feedback" className="text-link ml-3">
+              {t('feedbackLink')}
+            </Link>
+            <a
+              className="text-link ml-3"
+              href="https://t.me/Astra_learning"
+              target="_blank"
+              rel="noreferrer noopener"
+            >
+              {t('communityJoin')}
+            </a>
+            <a
+              className="text-link ml-3"
+              href="https://t.me/mid_zu"
+              target="_blank"
+              rel="noreferrer noopener"
+            >
+              {t('creatorQuestions')}: @mid_zu
+            </a>
           </div>
         </div>
       </footer>
