@@ -2,6 +2,7 @@ import { useCallback, useEffect, useMemo, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { api, apiDownload } from '../api'
 import { NodeModal, type ModalState } from '../knowledge/NodeModal'
+import { SkillRow } from '../knowledge/SkillRow'
 import { useIsWide, STATUS_ORDER, ENDPOINT, type NodeKind } from '../knowledge/helpers'
 import { useI18n } from '../i18n'
 import {
@@ -351,40 +352,6 @@ export default function KnowledgePage() {
     `chip chip-sm cursor-pointer transition max-[900px]:min-h-[40px] ${
       active ? 'border-accent-text bg-accent-soft text-accent-text' : 'hover:border-border-strong hover:text-text'
     }`
-
-  const renderSkill = (skill: TreeSkill, editable: boolean) => (
-    <div className="flex flex-wrap items-start justify-between gap-3 rounded-xl border border-border bg-panel-2 px-4 py-3" key={skill.id}>
-      <div className="min-w-0">
-        <div className="text-sm font-semibold">{skill.title}</div>
-        <div className="mt-0.5 text-xs text-muted">
-          {t('kmVerifiedQ', { n: skill.verified_questions })}
-          {editable ? ` · ${t('kmMineQ', { n: skill.own_questions })}` : ''} ·{' '}
-          {t('kmSolvedN', { n: skill.state.attempts_count })}
-        </div>
-      </div>
-      <div className="flex flex-wrap items-center gap-2">
-        <span className="badge">
-          <span className="badge-dot" style={{ background: STATUS_COLORS[skill.state.status] }} />
-          {statusLabel(skill.state.status, t as never)}
-        </span>
-        {skill.state.mastery !== null && <span className="chip chip-sm">{fmtPercent(skill.state.mastery)}</span>}
-        {skill.is_blind_spot && <span className="chip chip-sm">{t('blindMapMark')}</span>}
-        <button type="button" className="btn btn-sm btn-soft" onClick={() => openSkill(skill.id)}>
-          {t('kmDetails')}
-        </button>
-        {editable && (
-          <>
-            <button type="button" className="icon-btn" onClick={() => askRename('skill', skill.id, skill.title)} aria-label={t('kmRename')} title={t('kmRename')}>
-              <Icon name="edit" size={15} />
-            </button>
-            <button type="button" className="icon-btn" onClick={() => void askDelete('skill', skill.id, skill.title)} aria-label={t('kmDelete')} title={t('kmDelete')}>
-              <Icon name="trash" size={15} />
-            </button>
-          </>
-        )}
-      </div>
-    </div>
-  )
 
   const detailPanel = (
     <>
@@ -957,7 +924,7 @@ export default function KnowledgePage() {
                                     </div>
                                   )}
                                 </div>
-                                <div className="flex flex-col gap-2">{group.skills.map((skill) => renderSkill(skill, subject.editable))}</div>
+                                <div className="flex flex-col gap-2">{group.skills.map((skill) => <SkillRow key={skill.id} skill={skill} editable={subject.editable} t={t as any} openSkill={openSkill} askRename={askRename as any} askDelete={askDelete as any} />)}</div>
                               </div>
                             ))}
                           </div>
