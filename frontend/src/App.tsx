@@ -6,13 +6,13 @@ import { BrandMark, Icon, ToastProvider } from './ui'
 import AuthPage from './pages/AuthPage'
 import DashboardPage from './pages/DashboardPage'
 import LearnPage from './pages/LearnPage'
-import LibraryPage from './pages/LibraryPage'
+const LibraryPage = lazy(() => import('./pages/LibraryPage'))
 import SessionPage from './pages/SessionPage'
-import KnowledgePage from './pages/KnowledgePage'
-import PlannerPage from './pages/PlannerPage'
-import AnalyticsPage from './pages/AnalyticsPage'
-import SettingsPage from './pages/SettingsPage'
-import IntegrationsPage from './pages/IntegrationsPage'
+const KnowledgePage = lazy(() => import('./pages/KnowledgePage'))
+const PlannerPage = lazy(() => import('./pages/PlannerPage'))
+const AnalyticsPage = lazy(() => import('./pages/AnalyticsPage'))
+const SettingsPage = lazy(() => import('./pages/SettingsPage'))
+const IntegrationsPage = lazy(() => import('./pages/IntegrationsPage'))
 import PlacementPage from './pages/PlacementPage'
 import LandingPage from './pages/LandingPage'
 import { ForgotPasswordPage, ResetPasswordPage, VerifyEmailPage } from './pages/PasswordPages'
@@ -137,7 +137,7 @@ function Shell({ children }: { children?: ReactNode }) {
 
       <main className="min-w-0 focus:outline-none" id="main-content" tabIndex={-1}>
         <div className="mx-auto w-full max-w-[1220px] px-8 pt-7 pb-16 max-[900px]:px-4 max-[900px]:pt-5 max-[900px]:pb-28">
-          {children ?? <Outlet />}
+          <Suspense fallback={<FullLoader />}>{children ?? <Outlet />}</Suspense>
         </div>
       </main>
     </div>

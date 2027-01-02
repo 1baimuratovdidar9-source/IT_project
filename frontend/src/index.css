@@ -737,3 +737,10 @@
     transform: translateX(100%);
   }
 }
+
+/* ---------------------------------------------- activity heatmap */
+.heatmap { display: grid; grid-auto-flow: column; grid-template-rows: repeat(7, 14px); grid-auto-columns: 14px; gap: 4px; }
+.heatmap span { border-radius: 3px; background: var(--panel-3); }
+.heatmap span[data-level='1'] { background: color-mix(in srgb, var(--accent) 35%, var(--panel-3)); }
+.heatmap span[data-level='2'] { background: color-mix(in srgb, var(--accent) 65%, var(--panel-3)); }
+.heatmap span[data-level='3'] { background: var(--accent); }
