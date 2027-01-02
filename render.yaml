@@ -16,9 +16,9 @@ services:
         value: "0"
       - key: ASTRA_SEED_ON_START
         value: "1"
-      # The demo account is for local development only.
+      # The demo account (demo@astra.app) is enabled on the live site.
       - key: ASTRA_SEED_DEMO
-        value: "0"
+        value: "1"
       # Client address for rate limits. Render adds proxy hops to X-Forwarded-For, so set
       # ASTRA_TRUSTED_PROXY_HOPS to the hop count of this host (usually 3 on Render).
       # 0 ignores X-Forwarded-For and puts all clients in one counter behind the proxy.
