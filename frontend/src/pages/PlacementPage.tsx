@@ -66,7 +66,7 @@ export default function PlacementPage() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [])
 
-  const items = queue?.items ?? []
+  const items = useMemo(() => queue?.items ?? [], [queue])
   const item = items[index]
   const result = results[index]
   const question = item?.question

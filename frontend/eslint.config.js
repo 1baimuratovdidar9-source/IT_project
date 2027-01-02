@@ -16,4 +16,9 @@ export default tseslint.config(
       'react-refresh/only-export-components': 'warn',
     },
   },
+  {
+    // Shared modules intentionally export a provider/hook or component/helper pairs.
+    files: ['src/ui.tsx', 'src/auth.tsx', 'src/i18n/index.tsx', 'src/TutorPanel.tsx'],
+    rules: { 'react-refresh/only-export-components': 'off' },
+  },
 )
