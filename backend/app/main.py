@@ -122,7 +122,7 @@ def create_app() -> FastAPI:
     app.include_router(admin.router, prefix=api_prefix)
     app.include_router(integrations.router, prefix=api_prefix)
 
-    @app.get("/api/health")
+    @app.api_route("/api/health", methods=["GET", "HEAD"])
     def health(db: Session = Depends(get_db)):
         """Liveness and database readiness. Returns 503 when the database is unreachable."""
         base = {
