@@ -11,6 +11,8 @@ __pycache__
 *.db
 *.db-*
 *.log
+*.pid
+backend/tmp
 prototype
 shots
 docs

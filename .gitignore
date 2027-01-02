@@ -1,26 +1,30 @@
 # Python
-.venv/
 __pycache__/
-*.pyc
-*.pyo
+*.py[cod]
+.venv/
 .pytest_cache/
-*.egg-info/
-astra*.db
-astra*.db-*
+
+# Databases
+*.db
+*.db-*
+*.sqlite
 *.sqlite3
 
-# Node
+# Runtime
+backend/tmp/
+*.log
+*.pid
+
+# Frontend
 node_modules/
 dist/
 .vite/
-*.log
-*.tsbuildinfo
 
-# Local artifacts
-shots/
-shot-*.png
-.coverage
-htmlcov/
+# Environment
+.env
+.env.*
+!.env.example
 
-# Local scratch files
-tmp/
+# IDE
+.idea/
+.vscode/
