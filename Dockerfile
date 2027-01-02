@@ -17,9 +17,13 @@ ENV PYTHONDONTWRITEBYTECODE=1 \
     ASTRA_SEED_DEMO=0
 COPY backend/requirements.txt backend/requirements.txt
 RUN pip install --no-cache-dir -r backend/requirements.txt
-COPY backend/ backend/
+COPY backend/app backend/app
+COPY backend/alembic backend/alembic
+COPY backend/alembic.ini backend/alembic.ini
 COPY --from=frontend /app/frontend/dist /app/frontend/dist
+RUN useradd -r -m -u 1000 astra && mkdir -p /data && chown -R astra:astra /app /data
 VOLUME /data
 EXPOSE 8000
+USER astra
 WORKDIR /app/backend
-CMD ["sh", "-c", "mkdir -p /data && alembic upgrade head && uvicorn app.main:app --host 0.0.0.0 --port ${PORT:-8000}"]
+CMD ["sh", "-c", "alembic upgrade head && uvicorn app.main:app --host 0.0.0.0 --port ${PORT:-8000}"]
