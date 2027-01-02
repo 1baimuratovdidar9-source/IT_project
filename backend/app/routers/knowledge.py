@@ -343,12 +343,18 @@ def skill_detail(skill_id: int, current: User = Depends(get_current_user), db: S
         if target is not None:
             unlocks.append({"skill_id": target.id, "title": tr.skill_title(target), "type": rel.relation_type})
 
+    # Distinct only over ids: DISTINCT over Question includes JSON columns, which
+    # PostgreSQL cannot compare for equality.
+    question_ids = (
+        select(QuestionSkill.question_id)
+        .join(Question, Question.id == QuestionSkill.question_id)
+        .where(QuestionSkill.skill_id == skill_id, (Question.status == "verified") | (Question.owner_id == current.id))
+        .distinct()
+    )
     questions = list(
         db.execute(
             select(Question)
-            .join(QuestionSkill, QuestionSkill.question_id == Question.id)
-            .where(QuestionSkill.skill_id == skill_id, (Question.status == "verified") | (Question.owner_id == current.id))
-            .distinct()
+            .where(Question.id.in_(question_ids))
             .order_by(Question.difficulty, Question.id)
         ).scalars()
     )

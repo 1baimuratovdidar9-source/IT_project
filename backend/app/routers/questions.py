@@ -46,28 +46,36 @@ def list_questions(
     current: User = Depends(get_current_user),
     db: Session = Depends(get_db),
 ):
-    query = select(Question).where(AVAILABLE_FILTER(current))
+    # Distinct only over ids: SELECT DISTINCT over Question includes JSON columns,
+    # and PostgreSQL cannot compare json values for equality.
+    id_query = select(Question.id).where(AVAILABLE_FILTER(current))
     if skill_id is not None:
-        query = query.join(QuestionSkill, QuestionSkill.question_id == Question.id).where(
+        id_query = id_query.join(QuestionSkill, QuestionSkill.question_id == Question.id).where(
             QuestionSkill.skill_id == skill_id
         )
     if topic_id is not None:
-        query = (
-            query.join(QuestionSkill, QuestionSkill.question_id == Question.id)
+        id_query = (
+            id_query.join(QuestionSkill, QuestionSkill.question_id == Question.id)
             .join(Skill, Skill.id == QuestionSkill.skill_id)
             .join(SkillGroup, SkillGroup.id == Skill.skill_group_id)
             .join(Concept, Concept.id == SkillGroup.concept_id)
             .where(Concept.topic_id == topic_id)
         )
     if scope == "verified":
-        query = query.where(Question.status == "verified")
+        id_query = id_query.where(Question.status == "verified")
     elif scope == "mine":
-        query = query.where(Question.owner_id == current.id, Question.status == "user_submitted")
+        id_query = id_query.where(Question.owner_id == current.id, Question.status == "user_submitted")
     if qtype:
-        query = query.where(Question.type == qtype)
+        id_query = id_query.where(Question.type == qtype)
 
     rows = list(
-        db.execute(query.distinct().order_by(Question.difficulty, Question.id).offset(offset).limit(limit)).scalars()
+        db.execute(
+            select(Question)
+            .where(Question.id.in_(id_query.distinct()))
+            .order_by(Question.difficulty, Question.id)
+            .offset(offset)
+            .limit(limit)
+        ).scalars()
     )
     tr = translator(current)
     include = lambda q: q.owner_id == current.id
