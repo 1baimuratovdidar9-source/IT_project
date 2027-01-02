@@ -25,6 +25,32 @@ _HITS: dict[str, list[float]] = defaultdict(list)
 _PRUNE_THRESHOLD = 8192
 
 
+class RateLimiter:
+    """Interface for rate limiters. MemoryRateLimiter is the default implementation."""
+
+    def reset(self) -> None:
+        raise NotImplementedError
+
+    def enforce(self, key: str, limit: int, window_seconds: int) -> None:
+        raise NotImplementedError
+
+
+class MemoryRateLimiter(RateLimiter):
+    def reset(self) -> None:
+        reset_limits()
+
+    def enforce(self, key: str, limit: int, window_seconds: int) -> None:
+        enforce_limit(key, limit, window_seconds)
+
+
+_DEFAULT_LIMITER = MemoryRateLimiter()
+
+
+def get_rate_limiter() -> RateLimiter:
+    """Return the active rate limiter. Override in tests or production to use Redis."""
+    return _DEFAULT_LIMITER
+
+
 def reset_limits() -> None:
     """Clear all counters. Used by tests between cases."""
     with _LOCK:
