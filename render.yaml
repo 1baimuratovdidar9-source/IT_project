@@ -7,8 +7,9 @@ services:
     healthCheckPath: /api/health
     autoDeploy: true
     envVars:
-      # Set the database address in the Render dashboard. Use PostgreSQL, for example
-      # postgresql+psycopg://user:pass@host/db. SQLite on /data needs a persistent disk,
+      # Set the database address in the Render dashboard. Use the Neon PostgreSQL address,
+      # for example postgresql+psycopg://user:pass@host/db?sslmode=require. Free Render
+      # PostgreSQL expires after 30 days. SQLite on /data needs a persistent disk,
       # which the free plan does not include.
       - key: ASTRA_DATABASE_URL
         sync: false
