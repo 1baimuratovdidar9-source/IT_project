@@ -83,40 +83,70 @@ def export_data(current: User = Depends(get_current_user), db: Session = Depends
     """Return all personal data of the learner as one JSON document."""
     own_subjects = _own_subject_ids(db, current.id)
 
+    subjects = list(db.execute(select(Subject).where(Subject.owner_id == current.id)).scalars())
+    subject_ids = [s.id for s in subjects]
+    topics = list(db.execute(select(Topic).where(Topic.subject_id.in_(subject_ids))).scalars()) if subject_ids else []
+    topic_ids = [t.id for t in topics]
+    concepts = list(db.execute(select(Concept).where(Concept.topic_id.in_(topic_ids))).scalars()) if topic_ids else []
+    concept_ids = [c.id for c in concepts]
+    groups = list(db.execute(select(SkillGroup).where(SkillGroup.concept_id.in_(concept_ids))).scalars()) if concept_ids else []
+    group_ids = [g.id for g in groups]
+    skills = list(db.execute(select(Skill).where(Skill.skill_group_id.in_(group_ids))).scalars()) if group_ids else []
+
+    topics_by_subject: dict[int, list[Topic]] = {}
+    for topic in topics:
+        topics_by_subject.setdefault(topic.subject_id, []).append(topic)
+    concepts_by_topic: dict[int, list[Concept]] = {}
+    for concept in concepts:
+        concepts_by_topic.setdefault(concept.topic_id, []).append(concept)
+    groups_by_concept: dict[int, list[SkillGroup]] = {}
+    for group in groups:
+        groups_by_concept.setdefault(group.concept_id, []).append(group)
+    skills_by_group: dict[int, list[Skill]] = {}
+    for skill in skills:
+        skills_by_group.setdefault(skill.skill_group_id, []).append(skill)
+
     own_structure = []
-    for subject in db.execute(select(Subject).where(Subject.owner_id == current.id)).scalars():
-        topics = []
-        for topic in db.execute(select(Topic).where(Topic.subject_id == subject.id)).scalars():
-            concepts = []
-            for concept in db.execute(select(Concept).where(Concept.topic_id == topic.id)).scalars():
-                groups = []
-                for group in db.execute(
-                    select(SkillGroup).where(SkillGroup.concept_id == concept.id)
-                ).scalars():
-                    skills = list(
-                        db.execute(select(Skill).where(Skill.skill_group_id == group.id)).scalars()
-                    )
-                    groups.append(
+    for subject in subjects:
+        topics_out = []
+        for topic in topics_by_subject.get(subject.id, []):
+            concepts_out = []
+            for concept in concepts_by_topic.get(topic.id, []):
+                groups_out = []
+                for group in groups_by_concept.get(concept.id, []):
+                    groups_out.append(
                         {
                             "title": group.title,
                             "skills": [
-                                {"title": s.title, "description": s.description} for s in skills
+                                {"title": s.title, "description": s.description}
+                                for s in skills_by_group.get(group.id, [])
                             ],
                         }
                     )
-                concepts.append({"title": concept.title, "description": concept.description, "skill_groups": groups})
-            topics.append({"title": topic.title, "description": topic.description, "concepts": concepts})
+                concepts_out.append({"title": concept.title, "description": concept.description, "skill_groups": groups_out})
+            topics_out.append({"title": topic.title, "description": topic.description, "concepts": concepts_out})
         own_structure.append(
-            {"title": subject.title, "description": subject.description, "language": subject.language, "topics": topics}
+            {"title": subject.title, "description": subject.description, "language": subject.language, "topics": topics_out}
         )
 
     own_questions = []
-    for question in db.execute(select(Question).where(Question.owner_id == current.id)).scalars():
-        mappings = db.execute(
+    questions = list(db.execute(select(Question).where(Question.owner_id == current.id)).scalars())
+    question_ids = [q.id for q in questions]
+    mapping_rows = (
+        db.execute(
             select(QuestionSkill, Skill.title)
             .join(Skill, Skill.id == QuestionSkill.skill_id)
-            .where(QuestionSkill.question_id == question.id)
+            .where(QuestionSkill.question_id.in_(question_ids))
         ).all()
+        if question_ids
+        else []
+    )
+    mappings_by_question: dict[int, list] = {}
+    for mapping, title in mapping_rows:
+        mappings_by_question.setdefault(mapping.question_id, []).append((mapping, title))
+
+    for question in questions:
+        mappings = mappings_by_question.get(question.id, [])
         own_questions.append(
             {
                 "id": question.id,

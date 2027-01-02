@@ -1,4 +1,5 @@
 from .common import *
+from ...domain.mastery import recompute_all_user
 
 @router.get("/tree")
 def tree(current: User = Depends(get_current_user), db: Session = Depends(get_db)):
@@ -6,12 +7,12 @@ def tree(current: User = Depends(get_current_user), db: Session = Depends(get_db
     tr = translator(current)
     verified_counts, own_counts = _question_counts(db, current.id)
     blind_spot_ids = set(blind_spot_map(db, current, now=now).keys())
-    states = {
-        st.skill_id: st
-        for st in db.execute(
-            select(LearnerSkillState).where(LearnerSkillState.user_id == current.id)
-        ).scalars()
-    }
+    states_rows = list(db.execute(select(LearnerSkillState).where(LearnerSkillState.user_id == current.id)).scalars())
+    if any(st.model_version != MODEL_VERSION for st in states_rows):
+        recompute_all_user(db, current.id)
+        db.commit()
+        states_rows = list(db.execute(select(LearnerSkillState).where(LearnerSkillState.user_id == current.id)).scalars())
+    states = {st.skill_id: st for st in states_rows}
 
     subject_rows = list(
         db.execute(

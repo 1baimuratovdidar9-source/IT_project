@@ -48,9 +48,12 @@ def search(
             select(Subject).where((Subject.is_builtin.is_(True)) | (Subject.owner_id == current.id))
         ).scalars()
     }
+    subject_ids = list(subjects.keys())
     topics: dict[int, Topic] = {}
-    for topic in db.execute(select(Topic).order_by(Topic.position, Topic.id)).scalars():
-        if topic.subject_id in subjects:
+    if subject_ids:
+        for topic in db.execute(
+            select(Topic).where(Topic.subject_id.in_(subject_ids)).order_by(Topic.position, Topic.id)
+        ).scalars():
             topics[topic.id] = topic
 
     for topic in topics.values():
