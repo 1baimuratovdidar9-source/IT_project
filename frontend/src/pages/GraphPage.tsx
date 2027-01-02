@@ -1,6 +1,7 @@
 import { lazy, Suspense, useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { useNavigate, useSearchParams } from 'react-router-dom'
 import katex from 'katex'
+import { Katex } from '../graph/katex'
 import { useAuth } from '../auth'
 import { useI18n } from '../i18n'
 import { Icon, ModalPortal, PageHead, apiErrorText } from '../ui'
@@ -23,16 +24,6 @@ import GraphLibraryModal from '../graph/GraphLibraryModal'
 import { findScenario, guidedScenarios, type GuidedStep } from '../graph/guided'
 import type { Lang } from '../types'
 
-function Katex({ tex, block = false }: { tex: string; block?: boolean }) {
-  const html = useMemo(() => {
-    try {
-      return katex.renderToString(tex, { throwOnError: false, displayMode: block, trust: false })
-    } catch {
-      return tex
-    }
-  }, [tex, block])
-  return <span className={block ? 'block' : 'inline-block'} dangerouslySetInnerHTML={{ __html: html }} />
-}
 
 function nextColor(existing: ExpressionItem[]): string {
   const used = existing.map((item) => item.color)

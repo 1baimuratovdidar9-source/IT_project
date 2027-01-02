@@ -1,6 +1,6 @@
 import { lazy, Suspense, useEffect, useMemo, useState, type ReactNode } from 'react'
-import katex from 'katex'
 import { Link, useParams } from 'react-router-dom'
+import { Katex } from '../graph/katex'
 import { useAuth } from '../auth'
 import { useI18n } from '../i18n'
 import { BrandMark, Icon, Loader, PageHead } from '../ui'
@@ -10,16 +10,6 @@ import { fmtNum, parseExpression } from '../graph/engine'
 import { DEFAULT_VIEWPORT, sliderScope, type GraphState, type Viewport } from '../graph/model'
 import { getSharedGraph, type SharedGraph } from '../graph/api'
 
-function Katex({ tex }: { tex: string }) {
-  const html = useMemo(() => {
-    try {
-      return katex.renderToString(tex, { throwOnError: false, trust: false })
-    } catch {
-      return tex
-    }
-  }, [tex])
-  return <span dangerouslySetInnerHTML={{ __html: html }} />
-}
 
 /** Page frame for a public share link. It has no app navigation and needs no sign-in. */
 function SharedShell({ children }: { children: ReactNode }) {
