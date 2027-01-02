@@ -29,6 +29,7 @@
 | `ASTRA_FEEDBACK_EMAIL` | `1baimuratovdidar9@gmail.com` | Почта владельца для формы обратной связи. Письма уходят, когда настроен SMTP. Без SMTP сообщения только сохраняются в таблице `feedback_messages`. |
 | `ASTRA_COMMUNITY_URL` | `https://t.me/Astra_learning` | Ссылка на Telegram-сообщество в настройках и на главной странице. |
 | `ASTRA_ADMIN_TOKEN` | пусто | Секретный ключ для страницы `/admin/feedback` и ручек `/api/admin/feedback`. Пока ключ не задан, они отвечают 503. |
+| `ASTRA_USE_COOKIES` | `1` | Использовать httpOnly cookie (`astra_session`) для сессии вместо Bearer-токена в ответе. `1` — cookie (рекомендуется для продукта), `0` — токен в JSON (для API-клиентов и тестов). Cookie ставится с `HttpOnly`, `SameSite=Lax` и `Secure` на HTTPS. |
 | `LLM_BASE_URL`, `LLM_API_KEY`, `LLM_MODEL` | по желанию | Включают ИИ-наставника. Ключи хранятся только в панели хостинга. |
 
 `render.yaml` уже задаёт эти значения. `ASTRA_DATABASE_URL`, `ASTRA_CORS_ORIGINS` и ключи `LLM_*`
@@ -125,6 +126,16 @@ curl -s http://localhost:8000/api/health
   (3600 секунд) на адрес и на IP, плюс пауза `ASTRA_EMAIL_COOLDOWN_SECONDS` (60 секунд) между
   письмами на один адрес.
 - Подтверждение адреса не блокирует вход. Баннер в настройках просит подтвердить адрес.
+
+## Аутентификация
+
+- В продукте сессия хранится в httpOnly cookie `astra_session` (`ASTRA_USE_COOKIES=1`).
+  Токен не попадает в JavaScript, что снижает риск XSS. Cookie имеет `HttpOnly`, `SameSite=Lax`
+  и `Secure` на HTTPS.
+- Для API-клиентов и тестов можно отключить cookie (`ASTRA_USE_COOKIES=0`): тогда логин и
+  регистрация возвращают токен в JSON, и его передают заголовком `Authorization: Bearer <токен>`.
+- CSRF-защита не нужна: `SameSite=Lax` блокирует cross-site POST/PATCH/DELETE, а CORS
+  разрешает только настроенные origins.
 
 ## Секреты
 

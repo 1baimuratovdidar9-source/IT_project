@@ -56,6 +56,9 @@ services:
       # Without it the admin endpoints return 503.
       - key: ASTRA_ADMIN_TOKEN
         sync: false
+      # Use httpOnly session cookie instead of Bearer token in browser responses.
+      - key: ASTRA_USE_COOKIES
+        value: "1"
       # AI tutor (1.3). Set these in the Render dashboard. Without them the tutor stays off.
       - key: LLM_BASE_URL
         sync: false
