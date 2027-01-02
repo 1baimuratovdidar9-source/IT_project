@@ -1,30 +1,56 @@
-# Python
+# Python bytecode and tooling
 __pycache__/
 *.py[cod]
+*$py.class
 .venv/
+venv/
+env/
 .pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.coverage
+.coverage.*
+htmlcov/
 
-# Databases
-*.db
-*.db-*
-*.sqlite
-*.sqlite3
-
-# Runtime
-backend/tmp/
-*.log
-*.pid
-
-# Frontend
-node_modules/
-dist/
-.vite/
-
-# Environment
+# Local environment and secrets
 .env
 .env.*
 !.env.example
 
-# IDE
+# Local databases and SQLite sidecar files
+*.db
+*.db-*
+*.sqlite
+*.sqlite3
+*.sqlite-*
+
+# Runtime files, logs and temporary data
+backend/tmp/
+*.log
+*.log.*
+*.pid
+.tmp_*/
+tmp/
+temp/
+
+# Node / frontend build artifacts
+node_modules/
+frontend/node_modules/
+frontend/dist/
+frontend/.vite/
+dist/
+dist-ssr/
+
+# Editors and operating systems
 .idea/
-.vscode/
+.vscode/*
+!.vscode/extensions.json
+.DS_Store
+Thumbs.db
+*.swp
+*.swo
+
+# Test and coverage artifacts
+coverage/
+playwright-report/
+test-results/

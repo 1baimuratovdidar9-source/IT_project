@@ -1,18 +1,43 @@
+# Version control and local environments
 .git
 .venv
 backend/.venv
+.env
+.env.*
+!.env.example
+
+# Python caches and test artifacts
+__pycache__
+*.py[cod]
+.pytest_cache
+.mypy_cache
+.ruff_cache
+.coverage
+htmlcov
+
+# Local databases and SQLite sidecar files
+*.db
+*.db-*
+*.sqlite
+*.sqlite3
+*.sqlite-*
+
+# Runtime files and logs
+backend/tmp/
+tmp/
+temp/
+*.log
+*.log.*
+*.pid
+
+# Frontend dependencies and build output (built in the Dockerfile)
 node_modules
 frontend/node_modules
 frontend/dist
 frontend/.vite
-__pycache__
-*.pyc
-.pytest_cache
-*.db
-*.db-*
-*.log
-*.pid
-backend/tmp
+
+# Non-runtime project material
 prototype
 shots
 docs
+.tmp_*/
