@@ -2,6 +2,7 @@ import { lazy, Suspense, useCallback, useEffect, useMemo, useRef, useState } fro
 import { useNavigate, useSearchParams } from 'react-router-dom'
 import katex from 'katex'
 import { Katex } from '../graph/katex'
+import { useDebouncedValue } from '../hooks/useDebouncedValue'
 import { useAuth } from '../auth'
 import { useI18n } from '../i18n'
 import { Icon, ModalPortal, PageHead, apiErrorText } from '../ui'
@@ -28,16 +29,6 @@ import type { Lang } from '../types'
 function nextColor(existing: ExpressionItem[]): string {
   const used = existing.map((item) => item.color)
   return EXPR_COLORS.find((color) => !used.includes(color)) ?? EXPR_COLORS[existing.length % EXPR_COLORS.length]
-}
-
-/** Returns the value only after it stops changing for `delay` ms. */
-function useDebouncedValue<T>(value: T, delay: number): T {
-  const [debounced, setDebounced] = useState(value)
-  useEffect(() => {
-    const timer = window.setTimeout(() => setDebounced(value), delay)
-    return () => window.clearTimeout(timer)
-  }, [value, delay])
-  return debounced
 }
 
 interface InitialData {
