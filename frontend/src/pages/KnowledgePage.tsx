@@ -920,7 +920,7 @@ export default function KnowledgePage() {
                                     </div>
                                   )}
                                 </div>
-                                <div className="flex flex-col gap-2">{group.skills.map((skill) => <SkillRow key={skill.id} skill={skill} editable={subject.editable} t={t as any} openSkill={openSkill} askRename={askRename as any} askDelete={askDelete as any} />)}</div>
+                                <div className="flex flex-col gap-2">{group.skills.map((skill) => <SkillRow key={skill.id} skill={skill} editable={subject.editable} t={t} openSkill={openSkill} askRename={askRename} askDelete={askDelete} />)}</div>
                               </div>
                             ))}
                           </div>

@@ -7,8 +7,8 @@ type Props = {
   editable: boolean
   t: (key: any, params?: any) => string
   openSkill: (id: number) => void
-  askRename: (kind: 'skill', id: number, title: string) => void
-  askDelete: (kind: 'skill', id: number, title: string) => void | Promise<void>
+  askRename: (kind: any, id: number, title: string, description?: string) => void
+  askDelete: (kind: any, id: number, title: string) => void | Promise<void>
 }
 
 export function SkillRow({ skill, editable, t, openSkill, askRename, askDelete }: Props) {
