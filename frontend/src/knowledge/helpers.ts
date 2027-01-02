@@ -23,3 +23,7 @@ export const ENDPOINT: Record<NodeKind, string> = {
   group: 'skill-groups',
   skill: 'skills',
 }
+
+export function chipClass(active: boolean): string {
+  return `chip chip-sm cursor-pointer transition max-[900px]:min-h-[40px] ${active ? 'border-accent-text bg-accent-soft text-accent-text' : 'hover:border-border-strong hover:text-text'}`
+}

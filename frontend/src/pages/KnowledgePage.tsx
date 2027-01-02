@@ -3,7 +3,7 @@ import { useNavigate } from 'react-router-dom'
 import { api, apiDownload } from '../api'
 import { NodeModal, type ModalState } from '../knowledge/NodeModal'
 import { SkillRow } from '../knowledge/SkillRow'
-import { useIsWide, STATUS_ORDER, ENDPOINT, type NodeKind } from '../knowledge/helpers'
+import { useIsWide, STATUS_ORDER, ENDPOINT, type NodeKind, chipClass } from '../knowledge/helpers'
 import { useI18n } from '../i18n'
 import {
   ErrorBox,
@@ -348,10 +348,6 @@ export default function KnowledgePage() {
     { key: 'REQUIRES_REASSESSMENT', label: statusLabel('REQUIRES_REASSESSMENT', t as never), count: summary.REQUIRES_REASSESSMENT },
     { key: 'ESTABLISHED', label: statusLabel('ESTABLISHED', t as never), count: summary.ESTABLISHED },
   ]
-  const chipClass = (active: boolean) =>
-    `chip chip-sm cursor-pointer transition max-[900px]:min-h-[40px] ${
-      active ? 'border-accent-text bg-accent-soft text-accent-text' : 'hover:border-border-strong hover:text-text'
-    }`
 
   const detailPanel = (
     <>
