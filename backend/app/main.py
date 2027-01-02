@@ -96,7 +96,11 @@ def create_app() -> FastAPI:
                 request.method,
                 request.url.path,
             )
-            raise
+            return JSONResponse(
+                status_code=500,
+                content={"detail": "internal_error", "request_id": request_id},
+                headers={"X-Request-ID": request_id},
+            )
         if response.status_code >= 500:
             logger.error(
                 "Server error request_id=%s method=%s path=%s status=%s",
