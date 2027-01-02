@@ -4,6 +4,7 @@ import { useDebouncedValue } from '../hooks/useDebouncedValue'
 import { buildInitialState, applyScenario, nextColor, type InitialData } from '../graph/state'
 import { ExpressionPanel } from '../graph/ExpressionPanel'
 import { RightPanel } from '../graph/RightPanel'
+import { GraphSaveModal } from '../graph/GraphSaveModal'
 import { useAuth } from '../auth'
 import { useI18n } from '../i18n'
 import { Icon, ModalPortal, PageHead, apiErrorText } from '../ui'
@@ -566,44 +567,8 @@ export default function GraphPage() {
 
       {/* ------------------------------------------------------------- modals */}
       {modal === 'save' && (
-        <ModalPortal>
-        <div className="modal-backdrop" role="presentation" onClick={() => setModal(null)}>
-          <div className="modal" role="dialog" aria-modal="true" aria-label={t('graphSaveTitle')} onClick={(event) => event.stopPropagation()}>
-            <div className="modal-title">{t('graphSaveTitle')}</div>
-            <div className="form">
-              <label className="field">
-                <span>{t('graphSaveName')}</span>
-                <input
-                  className="input"
-                  value={saveName}
-                  onChange={(event) => setSaveName(event.target.value)}
-                  autoFocus
-                  onKeyDown={(event) => {
-                    if (event.key === 'Enter') confirmSave()
-                  }}
-                />
-              </label>
-              {(state.skillTitle || state.topicTitle) && (
-                <div className="text-[12px] text-muted">
-                  {`${t('graphSavedAssoc')}: ${[state.topicTitle, state.skillTitle].filter(Boolean).join(' · ')}`}
-                </div>
-              )}
-              <div className="text-[12px] text-muted">{t('graphSavedLocalNote')}</div>
-              <div className="modal-actions">
-                <button type="button" className="btn btn-ghost" onClick={() => setModal(null)}>
-                  {t('cancel')}
-                </button>
-                <button type="button" className="btn btn-primary" onClick={confirmSave}>
-                  <Icon name="check" size={16} />
-                  {t('save')}
-                </button>
-              </div>
-            </div>
-          </div>
-        </div>
-        </ModalPortal>
+        <GraphSaveModal t={t} saveName={saveName} setSaveName={setSaveName} state={state} confirmSave={confirmSave} onClose={() => setModal(null)} />
       )}
-
       {modal === 'saved' && <GraphLibraryModal onClose={() => setModal(null)} onOpen={applyOpenedGraph} />}
     </div>
   )
