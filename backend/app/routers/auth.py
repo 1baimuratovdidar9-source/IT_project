@@ -147,6 +147,7 @@ def register(body: RegisterIn, request: Request, response: Response, db: Session
             logger.exception("Verification email failed on register")
     if settings.use_cookies:
         _set_session_cookie(response, token)
+        return {"user": user_view(user)}
     return {"token": token, "user": user_view(user)}
 
 
@@ -170,6 +171,7 @@ def login(body: LoginIn, request: Request, response: Response, db: Session = Dep
     db.commit()
     if settings.use_cookies:
         _set_session_cookie(response, token)
+        return {"user": user_view(user)}
     return {"token": token, "user": user_view(user)}
 
 
