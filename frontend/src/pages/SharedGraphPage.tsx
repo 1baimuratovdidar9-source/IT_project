@@ -13,7 +13,7 @@ import { getSharedGraph, type SharedGraph } from '../graph/api'
 function Katex({ tex }: { tex: string }) {
   const html = useMemo(() => {
     try {
-      return katex.renderToString(tex, { throwOnError: false })
+      return katex.renderToString(tex, { throwOnError: false, trust: false })
     } catch {
       return tex
     }

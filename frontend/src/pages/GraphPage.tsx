@@ -26,7 +26,7 @@ import type { Lang } from '../types'
 function Katex({ tex, block = false }: { tex: string; block?: boolean }) {
   const html = useMemo(() => {
     try {
-      return katex.renderToString(tex, { throwOnError: false, displayMode: block })
+      return katex.renderToString(tex, { throwOnError: false, displayMode: block, trust: false })
     } catch {
       return tex
     }
