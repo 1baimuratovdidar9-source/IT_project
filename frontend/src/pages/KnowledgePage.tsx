@@ -2,6 +2,7 @@ import { useCallback, useEffect, useMemo, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { api, apiDownload } from '../api'
 import { NodeModal, type ModalState } from '../knowledge/NodeModal'
+import { useIsWide, STATUS_ORDER, ENDPOINT, type NodeKind } from '../knowledge/helpers'
 import { useI18n } from '../i18n'
 import {
   ErrorBox,
@@ -22,29 +23,6 @@ import {
 } from '../ui'
 import KnowledgeGraph, { type KnowledgeRelationItem, type MapFilter } from '../KnowledgeGraph'
 import type { LibraryFileItem, SkillDetail, Status, TreeResponse, TreeSkill, TreeSubject } from '../types'
-
-function useIsWide() {
-  const [wide, setWide] = useState(() => window.matchMedia('(min-width: 901px)').matches)
-  useEffect(() => {
-    const mq = window.matchMedia('(min-width: 901px)')
-    const onChange = () => setWide(mq.matches)
-    mq.addEventListener('change', onChange)
-    return () => mq.removeEventListener('change', onChange)
-  }, [])
-  return wide
-}
-
-const STATUS_ORDER: Status[] = ['ESTABLISHED', 'DEVELOPING', 'PROVISIONAL', 'UNASSESSED', 'REQUIRES_REASSESSMENT']
-
-type NodeKind = 'subject' | 'topic' | 'concept' | 'group' | 'skill'
-
-const ENDPOINT: Record<NodeKind, string> = {
-  subject: 'subjects',
-  topic: 'topics',
-  concept: 'concepts',
-  group: 'skill-groups',
-  skill: 'skills',
-}
 
 export default function KnowledgePage() {
   const { t, locale } = useI18n()
