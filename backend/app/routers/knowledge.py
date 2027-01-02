@@ -206,31 +206,69 @@ def tree(current: User = Depends(get_current_user), db: Session = Depends(get_db
             .order_by(Subject.is_builtin.desc(), Subject.position, Subject.id)
         ).scalars()
     )
+    subject_ids = [s.id for s in subject_rows]
+    if subject_ids:
+        topic_rows = list(
+            db.execute(
+                select(Topic).where(Topic.subject_id.in_(subject_ids)).order_by(Topic.position, Topic.id)
+            ).scalars()
+        )
+    else:
+        topic_rows = []
+    topic_ids = [t.id for t in topic_rows]
+    if topic_ids:
+        concept_rows = list(
+            db.execute(
+                select(Concept).where(Concept.topic_id.in_(topic_ids)).order_by(Concept.position, Concept.id)
+            ).scalars()
+        )
+    else:
+        concept_rows = []
+    concept_ids = [c.id for c in concept_rows]
+    if concept_ids:
+        group_rows = list(
+            db.execute(
+                select(SkillGroup).where(SkillGroup.concept_id.in_(concept_ids)).order_by(SkillGroup.position, SkillGroup.id)
+            ).scalars()
+        )
+    else:
+        group_rows = []
+    group_ids = [g.id for g in group_rows]
+    if group_ids:
+        skill_rows = list(
+            db.execute(
+                select(Skill).where(Skill.skill_group_id.in_(group_ids)).order_by(Skill.position, Skill.id)
+            ).scalars()
+        )
+    else:
+        skill_rows = []
+
+    topics_by_subject: dict[int, list[Topic]] = {}
+    for topic in topic_rows:
+        topics_by_subject.setdefault(topic.subject_id, []).append(topic)
+    concepts_by_topic: dict[int, list[Concept]] = {}
+    for concept in concept_rows:
+        concepts_by_topic.setdefault(concept.topic_id, []).append(concept)
+    groups_by_concept: dict[int, list[SkillGroup]] = {}
+    for group in group_rows:
+        groups_by_concept.setdefault(group.concept_id, []).append(group)
+    skills_by_group: dict[int, list[Skill]] = {}
+    for skill in skill_rows:
+        skills_by_group.setdefault(skill.skill_group_id, []).append(skill)
+
     subjects_out = []
     for subject in subject_rows:
         subject_title, subject_description = tr.subject(subject)
         topics_out = []
-        for topic in db.execute(
-            select(Topic).where(Topic.subject_id == subject.id).order_by(Topic.position, Topic.id)
-        ).scalars():
+        for topic in topics_by_subject.get(subject.id, []):
             topic_title, topic_description = tr.topic(topic)
             concepts_out = []
-            for concept in db.execute(
-                select(Concept).where(Concept.topic_id == topic.id).order_by(Concept.position, Concept.id)
-            ).scalars():
+            for concept in concepts_by_topic.get(topic.id, []):
                 concept_title, concept_description = tr.concept(concept)
                 groups_out = []
-                for group in db.execute(
-                    select(SkillGroup)
-                    .where(SkillGroup.concept_id == concept.id)
-                    .order_by(SkillGroup.position, SkillGroup.id)
-                ).scalars():
+                for group in groups_by_concept.get(concept.id, []):
                     skills_out = []
-                    for skill in db.execute(
-                        select(Skill)
-                        .where(Skill.skill_group_id == group.id)
-                        .order_by(Skill.position, Skill.id)
-                    ).scalars():
+                    for skill in skills_by_group.get(group.id, []):
                         skill_title, skill_description = tr.skill(skill)
                         skills_out.append(
                             {
