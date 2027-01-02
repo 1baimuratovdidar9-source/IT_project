@@ -1,31 +1,12 @@
 import { useCallback, useEffect, useMemo, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
-import { api, apiDownload } from '../api'
-import { NodeModal, type ModalState } from './NodeModal'
-import { SkillRow } from './SkillRow'
-import { SkillDetailPanel } from './SkillDetailPanel'
-import { useIsWide, STATUS_ORDER, ENDPOINT, type NodeKind, chipClass } from './helpers'
+import { api } from '../api'
+import { type ModalState } from './NodeModal'
+import { useIsWide, ENDPOINT, type NodeKind } from './helpers'
 import { useI18n } from '../i18n'
-import {
-  ErrorBox,
-  Icon,
-  Loader,
-  ModalPortal,
-  PageHead,
-  Skeleton,
-  STATUS_COLORS,
-  topicIcon,
-  StatusBar,
-  apiErrorText,
-  fmtDate,
-  fmtDecimal,
-  fmtPercent,
-  statusLabel,
-  useToast,
-} from '../ui'
-import KnowledgeGraph, { type KnowledgeRelationItem, type MapFilter } from '../KnowledgeGraph'
+import { apiErrorText, useToast } from '../ui'
+import { type KnowledgeRelationItem, type MapFilter } from '../KnowledgeGraph'
 import type { LibraryFileItem, SkillDetail, Status, TreeResponse, TreeSkill, TreeSubject } from '../types'
-
 
 export function useKnowledgePage() {
   const { t, locale } = useI18n()

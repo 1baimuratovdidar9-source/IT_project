@@ -1,32 +1,10 @@
-import { useCallback, useEffect, useMemo, useState } from 'react'
-import { useNavigate } from 'react-router-dom'
-import { api, apiDownload } from '../api'
-import { NodeModal, type ModalState } from '../knowledge/NodeModal'
-import { SkillRow } from '../knowledge/SkillRow'
-import { SkillDetailPanel } from '../knowledge/SkillDetailPanel'
-import { useIsWide, STATUS_ORDER, ENDPOINT, type NodeKind, chipClass } from '../knowledge/helpers'
-import { useI18n } from '../i18n'
-import {
-  ErrorBox,
-  Icon,
-  Loader,
-  ModalPortal,
-  PageHead,
-  Skeleton,
-  STATUS_COLORS,
-  topicIcon,
-  StatusBar,
-  apiErrorText,
-  fmtDate,
-  fmtDecimal,
-  fmtPercent,
-  statusLabel,
-  useToast,
-} from '../ui'
-import KnowledgeGraph, { type KnowledgeRelationItem, type MapFilter } from '../KnowledgeGraph'
-import type { LibraryFileItem, SkillDetail, Status, TreeResponse, TreeSkill, TreeSubject } from '../types'
-
 import { useKnowledgePage } from '../knowledge/useKnowledgePage'
+import KnowledgeGraph, { type MapFilter } from '../KnowledgeGraph'
+import { SkillRow } from '../knowledge/SkillRow'
+import { chipClass, STATUS_ORDER } from '../knowledge/helpers'
+import { SkillDetailPanel } from '../knowledge/SkillDetailPanel'
+import { NodeModal } from '../knowledge/NodeModal'
+import { PageHead, ErrorBox, Icon, STATUS_COLORS, Skeleton, ModalPortal, fmtPercent, topicIcon, StatusBar, statusLabel } from '../ui'
 
 export default function KnowledgePage() {
   const {
@@ -44,22 +22,17 @@ export default function KnowledgePage() {
   dismissMapHint,
   error,
   filter,
-  flatSkills,
   gapsCount,
   isWide,
-  loadDetail,
   locale,
   mapFull,
   mapHintOpen,
   mapMatches,
   mapQuery,
   mapSearch,
-  matchesFilter,
   modal,
   modalBusy,
   modalError,
-  navigate,
-  openModal,
   openSkill,
   openTopics,
   recalc,
@@ -68,29 +41,17 @@ export default function KnowledgePage() {
   reload,
   runModal,
   selectedId,
-  setDetail,
-  setDetailLoading,
   setError,
   setFilter,
   setMapFull,
-  setMapHintOpen,
   setMapSearch,
   setModal,
-  setModalBusy,
-  setModalError,
-  setOpenTopics,
-  setRecalcBusy,
-  setRelations,
-  setSelectedId,
-  setSkillFiles,
   setTab,
-  setTree,
   shownCount,
   skillFiles,
   summary,
   t,
   tab,
-  toast,
   toggleTopic,
   topicStats,
   totalSkills,
