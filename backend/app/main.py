@@ -69,12 +69,16 @@ async def lifespan(_app: FastAPI):
 def create_app() -> FastAPI:
     app = FastAPI(title="Astra MVP API", version="0.1.0", lifespan=lifespan)
 
-    origins = os.getenv("ASTRA_CORS_ORIGINS", "*")
-    allow_origins = [o.strip() for o in origins.split(",") if o.strip()] or ["*"]
+    origins = os.getenv("ASTRA_CORS_ORIGINS", "")
+    allow_origins = [o.strip() for o in origins.split(",") if o.strip() and o.strip() != "*"]
+    if not allow_origins:
+        allow_origins = ["http://localhost:5173", "http://localhost:3000", "http://127.0.0.1:5173"]
+    if settings.app_url and settings.app_url not in allow_origins:
+        allow_origins = allow_origins + [settings.app_url]
     app.add_middleware(
         CORSMiddleware,
         allow_origins=allow_origins,
-        allow_credentials=False,
+        allow_credentials=True,
         allow_methods=["*"],
         allow_headers=["*"],
     )

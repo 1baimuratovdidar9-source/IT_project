@@ -145,7 +145,7 @@ def register(body: RegisterIn, request: Request, response: Response, db: Session
             _send_verify_email(db, user)
         except Exception:
             logger.exception("Verification email failed on register")
-    if settings.use_cookies and not request.headers.get("authorization"):
+    if settings.use_cookies:
         _set_session_cookie(response, token)
     return {"token": token, "user": user_view(user)}
 
@@ -168,7 +168,7 @@ def login(body: LoginIn, request: Request, response: Response, db: Session = Dep
         raise HTTPException(status_code=401, detail="bad_credentials")
     token = issue_token(db, user)
     db.commit()
-    if settings.use_cookies and not request.headers.get("authorization"):
+    if settings.use_cookies:
         _set_session_cookie(response, token)
     return {"token": token, "user": user_view(user)}
 
