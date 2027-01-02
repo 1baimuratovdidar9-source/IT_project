@@ -23,7 +23,8 @@
 | `ASTRA_AUTH_RATE_WINDOW_SECONDS` | `60` | Окно лимита входа в секундах. |
 | `ASTRA_TUTOR_RATE_LIMIT` | `20` | Вопросов наставнику в минуту на ученика. |
 | `ASTRA_TRUSTED_PROXY_HOPS` | `0` | Сколько доверенных прокси стоит перед приложением. `0` — адрес берётся из соединения, заголовок `X-Forwarded-For` не читается. |
-| `ASTRA_SMTP_HOST`, `ASTRA_SMTP_PORT`, `ASTRA_SMTP_USER`, `ASTRA_SMTP_PASSWORD`, `ASTRA_EMAIL_FROM` | пусто | Почта для сброса пароля и подтверждения адреса. Без `ASTRA_SMTP_HOST` и `ASTRA_EMAIL_FROM` письма не уходят, ручки отправки отвечают 503, вход по паролю работает. |
+| `ASTRA_SMTP_HOST`, `ASTRA_SMTP_PORT`, `ASTRA_SMTP_USER`, `ASTRA_SMTP_PASSWORD`, `ASTRA_EMAIL_FROM` | пусто | Почта для сброса пароля и подтверждения адреса. Письма уходят, если настроен `ASTRA_BREVO_API_KEY` (HTTPS API) или SMTP. Без отправителя и ключа/хоста ручки отправки отвечают 503, вход по паролю работает. |
+| `ASTRA_BREVO_API_KEY` | пусто | Ключ Brevo HTTPS API для отправки писем на бесплатном плане Render (SMTP-порты заблокированы). |
 | `ASTRA_APP_URL` | `http://localhost:3001` | Адрес сайта для ссылок в письмах. В продукте — адрес сайта, иначе ссылки будут вести на localhost. |
 | `ASTRA_FEEDBACK_EMAIL` | `1baimuratovdidar9@gmail.com` | Почта владельца для формы обратной связи. Письма уходят, когда настроен SMTP. Без SMTP сообщения только сохраняются в таблице `feedback_messages`. |
 | `ASTRA_COMMUNITY_URL` | `https://t.me/Astra_learning` | Ссылка на Telegram-сообщество в настройках и на главной странице. |
@@ -110,8 +111,9 @@ curl -s http://localhost:8000/api/health
 - Письма идут через SMTP: `ASTRA_SMTP_HOST`, `ASTRA_SMTP_PORT` (`587` — STARTTLS, `465` — SSL),
   `ASTRA_SMTP_USER`, `ASTRA_SMTP_PASSWORD`, `ASTRA_EMAIL_FROM`. Проверь отправку на своём ящике
   после настройки.
-- Почта работает и на бесплатном плане Render: исходящие порты 587 и 465 открыты, закрыт только порт 25.
-- Бесплатный SMTP без своего домена: Brevo (300 писем в день). Заведи аккаунт, подтверди адрес отправителя (Senders), создай SMTP-ключ и задай в Render: `ASTRA_SMTP_HOST=smtp-relay.brevo.com`, `ASTRA_SMTP_PORT=587`, `ASTRA_SMTP_USER=<логин из панели Brevo>`, `ASTRA_SMTP_PASSWORD=<SMTP-ключ>`, `ASTRA_EMAIL_FROM=<подтверждённый адрес>`. Адрес отправителя должен совпадать с подтверждённым, иначе Brevo отклонит письмо.
+- На бесплатном плане Render исходящие SMTP-порты 25, 465 и 587 заблокированы. Поэтому почта идёт через HTTPS API Brevo (порт 443), а не через SMTP. Нужен ключ `ASTRA_BREVO_API_KEY` и верифицированный отправитель в Brevo. SMTP (`ASTRA_SMTP_*`) остаётся как запасной вариант для платных инстансов.
+- Вариант через HTTPS API (бесплатный план Render): в Brevo создай API-ключ (SMTP & API → API Keys) и задай в Render `ASTRA_BREVO_API_KEY=<ключ>`. Отправитель `ASTRA_EMAIL_FROM` должен быть верифицирован в Brevo (Senders → Add a sender → подтвердить по ссылке). Включена защита по IP — отключи её (Security → Authorised IPs), иначе Render получит 401.
+- Вариант через SMTP (платный инстанс Render): `ASTRA_SMTP_HOST=smtp-relay.brevo.com`, `ASTRA_SMTP_PORT=587`, `ASTRA_SMTP_USER=<логин>`, `ASTRA_SMTP_PASSWORD=<SMTP-ключ>`, `ASTRA_EMAIL_FROM=<подтверждённый адрес>`.
 - Вариант с Resend: бесплатно 3000 писем в месяц, но без своего домена письма уходят только на адрес владельца аккаунта. Для писем ученикам нужен свой домен.
 - Задай `ASTRA_APP_URL=https://astra-eo3x.onrender.com`, иначе ссылки в письмах будут вести на localhost.
 - После настройки проверь: «Забыл пароль?» → письмо приходит → ссылка меняет пароль. Первое письмо может попасть в спам.

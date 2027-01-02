@@ -40,6 +40,12 @@ services:
         sync: false
       - key: ASTRA_EMAIL_FROM
         sync: false
+      # Brevo HTTPS API key for transactional email on Render free tier (SMTP ports are blocked).
+      - key: ASTRA_BREVO_API_KEY
+        sync: false
+      # Render sits behind Cloudflare/proxies; set 3 on Render so rate limits use the real client IP.
+      - key: ASTRA_TRUSTED_PROXY_HOPS
+        value: "3"
       # Address that receives messages from the public feedback page.
       - key: ASTRA_FEEDBACK_EMAIL
         value: "1baimuratovdidar9@gmail.com"
