@@ -38,6 +38,7 @@ class Settings:
     smtp_port: int
     smtp_user: str
     smtp_password: str
+    brevo_api_key: str
     email_from: str
     app_url: str
     feedback_email: str
@@ -57,8 +58,8 @@ class Settings:
 
     @property
     def email_enabled(self) -> bool:
-        """Email sending is on only when the SMTP host and sender address are set."""
-        return bool(self.smtp_host.strip() and self.email_from.strip())
+        """Email sending is on when a sender address is set and either Brevo API or SMTP host is configured."""
+        return bool(self.email_from.strip() and (self.brevo_api_key.strip() or self.smtp_host.strip()))
 
 
 def load_settings() -> Settings:
@@ -85,6 +86,7 @@ def load_settings() -> Settings:
         smtp_port=int(os.getenv("ASTRA_SMTP_PORT", "587")),
         smtp_user=os.getenv("ASTRA_SMTP_USER", "").strip(),
         smtp_password=os.getenv("ASTRA_SMTP_PASSWORD", ""),
+        brevo_api_key=os.getenv("ASTRA_BREVO_API_KEY", "").strip(),
         email_from=os.getenv("ASTRA_EMAIL_FROM", "").strip(),
         app_url=os.getenv("ASTRA_APP_URL", "http://localhost:3001").strip(),
         feedback_email=os.getenv("ASTRA_FEEDBACK_EMAIL", "1baimuratovdidar9@gmail.com").strip(),

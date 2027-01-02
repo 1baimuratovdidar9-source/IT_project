@@ -12,6 +12,8 @@ import logging
 import smtplib
 from email.message import EmailMessage
 
+import httpx
+
 from ..core.config import settings
 
 logger = logging.getLogger("astra")
@@ -130,7 +132,28 @@ def feedback_message(name: str, email: str, page: str, text: str) -> tuple[str, 
 
 def _deliver(to: str, subject: str, text: str) -> None:
     if not settings.email_enabled:
-        raise EmailNotConfigured("smtp is not configured")
+        raise EmailNotConfigured("email is not configured")
+    if settings.brevo_api_key.strip():
+        response = httpx.post(
+            "https://api.brevo.com/v3/smtp/email",
+            headers={
+                "api-key": settings.brevo_api_key,
+                "content-type": "application/json",
+                "accept": "application/json",
+            },
+            json={
+                "sender": {"email": settings.email_from},
+                "to": [{"email": to}],
+                "subject": subject,
+                "textContent": text,
+            },
+            timeout=15.0,
+        )
+        if response.status_code >= 400:
+            raise RuntimeError(
+                f"brevo api error {response.status_code}: {response.text}"
+            )
+        return
     message = EmailMessage()
     message["From"] = settings.email_from
     message["To"] = to
