@@ -26,19 +26,31 @@ def overview(
 ):
     """Real built-in content counts and topic titles for visitors who are not signed in."""
     tr = translator_lang(lang)
-    topics_out: list[dict] = []
-    for subject in db.execute(
+    subjects = db.execute(
         select(Subject).where(Subject.is_builtin.is_(True)).order_by(Subject.position, Subject.id)
-    ).scalars():
-        for topic in db.execute(
-            select(Topic).where(Topic.subject_id == subject.id).order_by(Topic.position, Topic.id)
-        ).scalars():
-            skills_count = db.execute(
-                select(func.count(Skill.id))
-                .join(SkillGroup, SkillGroup.id == Skill.skill_group_id)
-                .join(Concept, Concept.id == SkillGroup.concept_id)
-                .where(Concept.topic_id == topic.id)
-            ).scalar_one()
+    ).scalars().all()
+    subject_ids = [s.id for s in subjects]
+    topics = db.execute(
+        select(Topic).where(Topic.subject_id.in_(subject_ids)).order_by(Topic.subject_id, Topic.position, Topic.id)
+    ).scalars().all() if subject_ids else []
+    topic_ids = [t.id for t in topics]
+    counts: dict[int, int] = {}
+    if topic_ids:
+        rows = db.execute(
+            select(Concept.topic_id, func.count(Skill.id))
+            .join(SkillGroup, SkillGroup.concept_id == Concept.id)
+            .join(Skill, Skill.skill_group_id == SkillGroup.id)
+            .where(Concept.topic_id.in_(topic_ids))
+            .group_by(Concept.topic_id)
+        ).all()
+        for topic_id, cnt in rows:
+            counts[topic_id] = int(cnt)
+    topics_by_subject: dict[int, list[Topic]] = {}
+    for topic in topics:
+        topics_by_subject.setdefault(topic.subject_id, []).append(topic)
+    topics_out: list[dict] = []
+    for subject in subjects:
+        for topic in topics_by_subject.get(subject.id, []):
             title, description = tr.topic(topic)
             topics_out.append(
                 {
@@ -47,7 +59,7 @@ def overview(
                     "title": title,
                     "description": description,
                     "grade": topic.grade,
-                    "skills": int(skills_count),
+                    "skills": counts.get(topic.id, 0),
                 }
             )
     questions_total = db.execute(
