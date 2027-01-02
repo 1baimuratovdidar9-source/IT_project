@@ -39,3 +39,7 @@ Astra — учебная платформа по математике (backend F
 - `docs/roadmap-v1.6-plus.md`, `docs/mvp-v1.7-plan.md`, `docs/deploy-runbook.md`.
 - `render.yaml`, `backend/app/config.py`, `backend/alembic/versions/`.
 - `frontend/src/knowledge/`, `frontend/src/theory/`, `frontend/src/graph/`.
+
+## Протокол эффективности (выполнять постоянно)
+
+Полный текст: [docs/agent-efficiency-protocol.md](docs/agent-efficiency-protocol.md).
