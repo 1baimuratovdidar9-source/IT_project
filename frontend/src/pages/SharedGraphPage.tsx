@@ -1,11 +1,11 @@
-import { useEffect, useMemo, useState, type ReactNode } from 'react'
+import { lazy, Suspense, useEffect, useMemo, useState, type ReactNode } from 'react'
 import katex from 'katex'
 import { Link, useParams } from 'react-router-dom'
 import { useAuth } from '../auth'
 import { useI18n } from '../i18n'
 import { BrandMark, Icon, Loader, PageHead } from '../ui'
 import GraphCanvas, { type PlotExpression } from '../graph/GraphCanvas'
-import GeometryCanvas from '../graph/GeometryCanvas'
+const GeometryCanvas = lazy(() => import('../graph/GeometryCanvas'))
 import { fmtNum, parseExpression } from '../graph/engine'
 import { DEFAULT_VIEWPORT, sliderScope, type GraphState, type Viewport } from '../graph/model'
 import { getSharedGraph, type SharedGraph } from '../graph/api'
@@ -186,13 +186,15 @@ export default function SharedGraphPage() {
 
           <section className="card h-[440px] overflow-hidden p-0 sm:h-[520px] xl:h-[600px]">
             {state.mode === 'geometry' ? (
-              <GeometryCanvas
-                viewport={viewport}
-                onViewport={setViewport}
-                objects={state.geometry.objects}
-                onChange={() => {}}
-                theme={theme}
-              />
+              <Suspense fallback={<div className="flex h-full items-center justify-center text-sm text-muted">Loading…</div>}>
+                <GeometryCanvas
+                  viewport={viewport}
+                  onViewport={setViewport}
+                  objects={state.geometry.objects}
+                  onChange={() => {}}
+                  theme={theme}
+                />
+              </Suspense>
             ) : (
               <GraphCanvas
                 viewport={viewport}

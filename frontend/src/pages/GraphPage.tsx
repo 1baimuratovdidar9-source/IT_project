@@ -1,11 +1,11 @@
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
+import { lazy, Suspense, useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { useNavigate, useSearchParams } from 'react-router-dom'
 import katex from 'katex'
 import { useAuth } from '../auth'
 import { useI18n } from '../i18n'
 import { Icon, ModalPortal, PageHead, apiErrorText } from '../ui'
 import GraphCanvas, { type PlotExpression } from '../graph/GraphCanvas'
-import GeometryCanvas from '../graph/GeometryCanvas'
+const GeometryCanvas = lazy(() => import('../graph/GeometryCanvas'))
 import { analyzeExpression, fmtNum, parseExpression } from '../graph/engine'
 import {
   EXPR_COLORS,
@@ -1027,13 +1027,15 @@ export default function GraphPage() {
       ) : (
         <div className="grid grid-cols-1 items-start gap-4 xl:grid-cols-[minmax(0,1fr)_304px]">
           <section className="card h-[560px] overflow-hidden p-0 xl:h-[660px]">
-            <GeometryCanvas
-              viewport={state.viewport}
-              onViewport={setViewport}
-              objects={state.geometry.objects}
-              onChange={(objects) => setState((prev) => ({ ...prev, geometry: { objects } }))}
-              theme={theme}
-            />
+            <Suspense fallback={<div className="flex h-full items-center justify-center text-sm text-muted">Loading…</div>}>
+              <GeometryCanvas
+                viewport={state.viewport}
+                onViewport={setViewport}
+                objects={state.geometry.objects}
+                onChange={(objects) => setState((prev) => ({ ...prev, geometry: { objects } }))}
+                theme={theme}
+              />
+            </Suspense>
           </section>
           <section className="card flex min-w-0 flex-col gap-2 p-4">
             <div className="eyebrow">{t('graphModeGeometry')}</div>
