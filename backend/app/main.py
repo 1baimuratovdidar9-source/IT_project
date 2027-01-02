@@ -20,6 +20,7 @@ from .core.database import Base, SessionLocal, engine, get_db
 from .domain.mastery import MODEL_VERSION
 from .routers import (
     account,
+    admin,
     analytics,
     attempts,
     auth,
@@ -118,6 +119,7 @@ def create_app() -> FastAPI:
     app.include_router(placement.router, prefix=api_prefix)
     app.include_router(search.router, prefix=api_prefix)
     app.include_router(public.router, prefix=api_prefix)
+    app.include_router(admin.router, prefix=api_prefix)
     app.include_router(integrations.router, prefix=api_prefix)
 
     @app.get("/api/health")

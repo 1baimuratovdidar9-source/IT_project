@@ -45,6 +45,10 @@ services:
       # Telegram community link shown on the landing page and in settings.
       - key: ASTRA_COMMUNITY_URL
         value: "https://t.me/Astra_learning"
+      # Secret key for the owner-only feedback inbox at /admin/feedback.
+      # Without it the admin endpoints return 503.
+      - key: ASTRA_ADMIN_TOKEN
+        sync: false
       # AI tutor (1.3). Set these in the Render dashboard. Without them the tutor stays off.
       - key: LLM_BASE_URL
         sync: false

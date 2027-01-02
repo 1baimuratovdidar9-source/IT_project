@@ -855,6 +855,21 @@ export const ru = {
   errFeedbackShort: 'Напиши сообщение не короче 5 символов.',
   setPrivacyPage: 'Открыть политику конфиденциальности',
   setFeedback: 'Написать в обратную связь',
+  adminFeedbackTitle: 'Сообщения обратной связи',
+  adminFeedbackSub: 'Здесь видны все сообщения из публичной формы /feedback. Вход по ключу администратора.',
+  adminFeedbackToken: 'Ключ администратора',
+  adminFeedbackTokenPlaceholder: 'Ключ из переменной ASTRA_ADMIN_TOKEN',
+  adminFeedbackOpen: 'Показать сообщения',
+  adminFeedbackRefresh: 'Обновить',
+  adminFeedbackEmpty: 'Сообщений пока нет.',
+  adminFeedbackDelete: 'Удалить',
+  adminFeedbackTotal: 'Всего сообщений: {n}',
+  adminFeedbackNotConfigured: 'Ключ администратора не задан. Добавь переменную ASTRA_ADMIN_TOKEN в настройках сервера.',
+  adminFeedbackBadToken: 'Неверный ключ администратора.',
+  adminFeedbackNoToken: 'Введи ключ администратора.',
+  adminFeedbackAnonymous: 'Без имени',
+  adminFeedbackPage: 'Страница',
+  adminFeedbackEmailLabel: 'Почта для ответа',
 } as const
 
 export type MessageKey = keyof typeof ru

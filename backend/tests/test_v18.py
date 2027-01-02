@@ -5,6 +5,7 @@ import json
 import os
 import subprocess
 import sys
+from dataclasses import replace
 from pathlib import Path
 
 import pytest
@@ -66,6 +67,75 @@ def test_feedback_is_stored_when_email_is_off(client, db):
     )
     assert response.status_code == 201
     assert db.execute(select(FeedbackMessage)).scalar_one().message == "Хочу казахский контент."
+
+
+def test_feedback_is_stored_when_email_send_fails(client, db, monkeypatch):
+    monkeypatch.setattr(email_service, "is_enabled", lambda: True)
+    monkeypatch.setattr(email_service, "feedback_recipient", lambda: "owner@example.com")
+
+    def boom(*args, **kwargs):
+        raise RuntimeError("smtp is down")
+
+    monkeypatch.setattr(email_service, "send_email", boom)
+    response = client.post(
+        "/api/public/feedback",
+        json={"email": "aidana@example.com", "message": "Письмо не ушло, но сообщение важное."},
+    )
+    assert response.status_code == 201, response.text
+    row = db.execute(select(FeedbackMessage)).scalar_one()
+    assert row.email == "aidana@example.com"
+    assert row.message == "Письмо не ушло, но сообщение важное."
+
+
+def test_admin_feedback_is_closed_without_token(client, monkeypatch):
+    from app.routers import admin as admin_router
+
+    monkeypatch.setattr(admin_router, "settings", replace(settings, admin_token=""))
+    closed = client.get("/api/admin/feedback")
+    assert closed.status_code == 503
+    assert closed.json()["detail"] == "admin_not_configured"
+    closed_any = client.get("/api/admin/feedback", headers={"X-Admin-Token": "any"})
+    assert closed_any.status_code == 503
+
+
+def test_admin_reads_and_deletes_feedback(client, monkeypatch):
+    from app.routers import admin as admin_router
+
+    monkeypatch.setattr(admin_router, "settings", replace(settings, admin_token="secret-key"))
+    assert client.post(
+        "/api/public/feedback",
+        json={"name": "Айдана", "email": "a@example.com", "page": "/learn", "message": "Первое сообщение."},
+    ).status_code == 201
+    assert client.post(
+        "/api/public/feedback", json={"message": "Второе сообщение без имени."}
+    ).status_code == 201
+
+    assert client.get("/api/admin/feedback").status_code == 401
+    wrong = client.get("/api/admin/feedback", headers={"X-Admin-Token": "wrong"})
+    assert wrong.status_code == 401
+    assert wrong.json()["detail"] == "wrong_admin_token"
+
+    headers = {"X-Admin-Token": "secret-key"}
+    listed = client.get("/api/admin/feedback", headers=headers)
+    assert listed.status_code == 200
+    data = listed.json()
+    assert data["total"] == 2
+    assert [m["message"] for m in data["messages"]] == [
+        "Второе сообщение без имени.",
+        "Первое сообщение.",
+    ]
+    first = data["messages"][1]
+    assert first["name"] == "Айдана"
+    assert first["email"] == "a@example.com"
+    assert first["page"] == "/learn"
+    assert first["created_at"]
+
+    assert client.delete("/api/admin/feedback/1", headers={"X-Admin-Token": "wrong"}).status_code == 401
+    assert client.delete("/api/admin/feedback/1", headers=headers).status_code == 204
+    after = client.get("/api/admin/feedback", headers=headers).json()
+    assert after["total"] == 1
+    assert [m["message"] for m in after["messages"]] == ["Второе сообщение без имени."]
+    assert client.delete("/api/admin/feedback/999", headers=headers).status_code == 404
 
 
 def test_feedback_validates_message(client):

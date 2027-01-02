@@ -17,6 +17,7 @@ import PlacementPage from './pages/PlacementPage'
 import LandingPage from './pages/LandingPage'
 import { ForgotPasswordPage, ResetPasswordPage, VerifyEmailPage } from './pages/PasswordPages'
 import { FeedbackPage, PrivacyPage } from './pages/LegalPages'
+import AdminFeedbackPage from './pages/AdminFeedbackPage'
 
 const GraphPage = lazy(() => import('./pages/GraphPage'))
 const SharedGraphPage = lazy(() => import('./pages/SharedGraphPage'))
@@ -195,6 +196,7 @@ function AppRoutes() {
       <Route path="/verify-email" element={<VerifyEmailPage />} />
       <Route path="/privacy" element={<PrivacyPage />} />
       <Route path="/feedback" element={<FeedbackPage />} />
+      <Route path="/admin/feedback" element={<AdminFeedbackPage />} />
       <Route
         path="/g/:token"
         element={
