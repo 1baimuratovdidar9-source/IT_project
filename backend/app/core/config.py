@@ -43,6 +43,7 @@ class Settings:
     app_url: str
     feedback_email: str
     admin_token: str
+    use_cookies: bool
     email_rate_limit: int
     email_rate_window_seconds: int
     email_cooldown_seconds: int
@@ -91,6 +92,7 @@ def load_settings() -> Settings:
         app_url=os.getenv("ASTRA_APP_URL", "http://localhost:3001").strip(),
         feedback_email=os.getenv("ASTRA_FEEDBACK_EMAIL", "1baimuratovdidar9@gmail.com").strip(),
         admin_token=os.getenv("ASTRA_ADMIN_TOKEN", "").strip(),
+        use_cookies=_bool("ASTRA_USE_COOKIES", True),
         email_rate_limit=int(os.getenv("ASTRA_EMAIL_RATE_LIMIT", "5")),
         email_rate_window_seconds=int(os.getenv("ASTRA_EMAIL_RATE_WINDOW_SECONDS", "3600")),
         email_cooldown_seconds=int(os.getenv("ASTRA_EMAIL_COOLDOWN_SECONDS", "60")),

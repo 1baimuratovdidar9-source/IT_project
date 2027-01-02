@@ -1,5 +1,5 @@
 import { createContext, useCallback, useContext, useEffect, useState, type ReactNode } from 'react'
-import { api, getToken, setToken } from './api'
+import { api } from './api'
 import { migrateLocalGraphs } from './graph/api'
 import { useI18n } from './i18n'
 import type { Theme, User } from './types'
@@ -49,16 +49,12 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   useEffect(() => {
     let alive = true
     ;(async () => {
-      if (!getToken()) {
-        setLoading(false)
-        return
-      }
       try {
         const data = await api<{ user: User }>('/auth/me')
         if (!alive) return
         applyUser(data.user)
       } catch {
-        setToken(null)
+        // not authenticated
       } finally {
         if (alive) setLoading(false)
       }
@@ -69,8 +65,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   }, [applyUser])
 
   const acceptSession = useCallback(
-    (data: { token: string; user: User }) => {
-      setToken(data.token)
+    (data: { user: User }) => {
       applyUser(data.user)
       return data.user
     },
@@ -79,14 +74,14 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
   const login = useCallback(
     async (email: string, password: string) =>
-      acceptSession(await api<{ token: string; user: User }>('/auth/login', { method: 'POST', body: { email, password }, auth: false })),
+      acceptSession(await api<{ user: User }>('/auth/login', { method: 'POST', body: { email, password }, auth: false })),
     [acceptSession],
   )
 
   const register = useCallback(
     async (name: string, email: string, password: string) =>
       acceptSession(
-        await api<{ token: string; user: User }>('/auth/register', {
+        await api<{ user: User }>('/auth/register', {
           method: 'POST',
           body: { name, email, password },
           auth: false,
@@ -101,7 +96,6 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     } catch {
       // The session may already be gone on the server; local logout is enough.
     }
-    setToken(null)
     setUserState(null)
   }, [])
 

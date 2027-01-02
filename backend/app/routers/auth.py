@@ -5,7 +5,7 @@ import logging
 import re
 from datetime import timedelta
 
-from fastapi import APIRouter, Depends, HTTPException, Request, status
+from fastapi import APIRouter, Depends, HTTPException, Request, Response, status
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
@@ -24,6 +24,28 @@ logger = logging.getLogger("astra")
 router = APIRouter(prefix="/auth", tags=["auth"])
 
 _EMAIL_RE = re.compile(r"^[^@\s]+@[^@\s]+\.[^@\s]+$")
+
+_COOKIE_NAME = "astra_session"
+
+
+def _cookie_secure() -> bool:
+    return settings.app_url.startswith("https://")
+
+
+def _set_session_cookie(response: Response, token: str) -> None:
+    response.set_cookie(
+        key=_COOKIE_NAME,
+        value=token,
+        httponly=True,
+        samesite="lax",
+        secure=_cookie_secure(),
+        max_age=settings.token_ttl_days * 86400,
+        path="/",
+    )
+
+
+def _clear_session_cookie(response: Response) -> None:
+    response.delete_cookie(key=_COOKIE_NAME, path="/")
 
 
 def _require_email() -> None:
@@ -98,7 +120,7 @@ def issue_token(db: Session, user: User) -> str:
 
 
 @router.post("/register", status_code=status.HTTP_201_CREATED)
-def register(body: RegisterIn, request: Request, db: Session = Depends(get_db)):
+def register(body: RegisterIn, request: Request, response: Response, db: Session = Depends(get_db)):
     enforce_limit(
         client_key(request, "register"),
         settings.auth_rate_limit,
@@ -123,11 +145,13 @@ def register(body: RegisterIn, request: Request, db: Session = Depends(get_db)):
             _send_verify_email(db, user)
         except Exception:
             logger.exception("Verification email failed on register")
+    if settings.use_cookies and not request.headers.get("authorization"):
+        _set_session_cookie(response, token)
     return {"token": token, "user": user_view(user)}
 
 
 @router.post("/login")
-def login(body: LoginIn, request: Request, db: Session = Depends(get_db)):
+def login(body: LoginIn, request: Request, response: Response, db: Session = Depends(get_db)):
     email = body.email.strip().lower()
     enforce_limit(
         client_key(request, "login"),
@@ -144,6 +168,8 @@ def login(body: LoginIn, request: Request, db: Session = Depends(get_db)):
         raise HTTPException(status_code=401, detail="bad_credentials")
     token = issue_token(db, user)
     db.commit()
+    if settings.use_cookies and not request.headers.get("authorization"):
+        _set_session_cookie(response, token)
     return {"token": token, "user": user_view(user)}
 
 
@@ -239,6 +265,7 @@ def verify_email(token: str = "", db: Session = Depends(get_db)):
 
 @router.post("/logout")
 def logout(
+    response: Response,
     current: User = Depends(get_current_user),
     raw_token: str = Depends(get_current_token),
     db: Session = Depends(get_db),
@@ -251,6 +278,8 @@ def logout(
     if token is not None:
         db.delete(token)
         db.commit()
+    if settings.use_cookies:
+        _clear_session_cookie(response)
     return {"ok": True}
 
 

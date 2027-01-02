@@ -1,11 +1,3 @@
-const TOKEN_KEY = 'astra_mvp_token'
-
-export const getToken = (): string | null => localStorage.getItem(TOKEN_KEY)
-export const setToken = (token: string | null): void => {
-  if (token) localStorage.setItem(TOKEN_KEY, token)
-  else localStorage.removeItem(TOKEN_KEY)
-}
-
 export interface ApiFieldError {
   index: number
   message: string
@@ -31,13 +23,12 @@ interface ApiOptions {
 
 export async function api<T>(path: string, { method = 'GET', body, auth = true }: ApiOptions = {}): Promise<T> {
   const headers: Record<string, string> = { 'Content-Type': 'application/json' }
-  const token = getToken()
-  if (auth && token) headers.Authorization = `Bearer ${token}`
   let res: Response
   try {
     res = await fetch(`/api${path}`, {
       method,
       headers,
+      credentials: 'include',
       body: body !== undefined ? JSON.stringify(body) : undefined,
     })
   } catch {
@@ -72,13 +63,12 @@ interface StreamOptions {
 /** POST a JSON body and pass answer pieces to onText as they arrive. */
 export async function apiStream(path: string, { body, signal, onText }: StreamOptions): Promise<void> {
   const headers: Record<string, string> = { 'Content-Type': 'application/json' }
-  const token = getToken()
-  if (token) headers.Authorization = `Bearer ${token}`
   let res: Response
   try {
     res = await fetch(`/api${path}`, {
       method: 'POST',
       headers,
+      credentials: 'include',
       body: body !== undefined ? JSON.stringify(body) : undefined,
       signal,
     })
@@ -109,11 +99,9 @@ export async function apiStream(path: string, { body, signal, onText }: StreamOp
 /** Download a private file with the auth header and save it under the given name. */
 export async function apiDownload(path: string, filename: string): Promise<void> {
   const headers: Record<string, string> = {}
-  const token = getToken()
-  if (token) headers.Authorization = `Bearer ${token}`
   let res: Response
   try {
-    res = await fetch(`/api${path}`, { headers })
+    res = await fetch(`/api${path}`, { headers, credentials: 'include' })
   } catch {
     throw new ApiError('network', 0, 'network')
   }

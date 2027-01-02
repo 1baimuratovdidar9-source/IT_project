@@ -6,6 +6,7 @@ import tempfile
 
 os.environ.setdefault("ASTRA_AUTO_CREATE", "false")
 os.environ.setdefault("ASTRA_SEED_DEMO", "false")
+os.environ.setdefault("ASTRA_USE_COOKIES", "false")
 
 import pytest
 from fastapi.testclient import TestClient
