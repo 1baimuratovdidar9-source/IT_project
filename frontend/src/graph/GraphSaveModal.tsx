@@ -1,3 +1,4 @@
+/* eslint-disable @typescript-eslint/no-explicit-any */
 import { ModalPortal } from '../ui'
 import { Icon } from '../ui'
 import type { GraphState } from '../graph/model'
