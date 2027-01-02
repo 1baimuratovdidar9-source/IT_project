@@ -22,9 +22,19 @@ jobs:
           fi
       - uses: actions/checkout@v4
         if: steps.check.outputs.enabled == 'true'
-      - name: Install PostgreSQL client
+      - name: Install PostgreSQL 18 client
         if: steps.check.outputs.enabled == 'true'
-        run: sudo apt-get update && sudo apt-get install -y postgresql-client
+        # Neon runs PostgreSQL 18. pg_dump must be the same major version or newer.
+        run: |
+          set -euo pipefail
+          sudo apt-get update && sudo apt-get install -y curl ca-certificates lsb-release
+          sudo install -d /usr/share/postgresql-common/pgdg
+          sudo curl -fsSL -o /usr/share/postgresql-common/pgdg/apt.postgresql.org.asc https://www.postgresql.org/media/keys/ACCC4CF8.asc
+          codename="$(lsb_release -cs)"
+          echo "deb [signed-by=/usr/share/postgresql-common/pgdg/apt.postgresql.org.asc] https://apt.postgresql.org/pub/repos/apt ${codename}-pgdg main" | sudo tee /etc/apt/sources.list.d/pgdg.list > /dev/null
+          sudo apt-get update
+          sudo apt-get install -y postgresql-client-18
+          pg_dump --version
       - name: Dump the database
         if: steps.check.outputs.enabled == 'true'
         run: |
