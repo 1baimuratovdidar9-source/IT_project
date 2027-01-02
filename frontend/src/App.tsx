@@ -1,6 +1,6 @@
 import { lazy, Suspense, type ReactNode } from 'react'
 import { BrowserRouter, Navigate, NavLink, Outlet, Route, Routes } from 'react-router-dom'
-import { AuthProvider, JUST_REGISTERED_KEY, useAuth } from './auth'
+import { AuthProvider, JUST_REGISTERED_KEY, LIGHT_THEMES, pairedTheme, useAuth } from './auth'
 import { I18nProvider, useI18n } from './i18n'
 import { BrandMark, Icon, ToastProvider } from './ui'
 import AuthPage from './pages/AuthPage'
@@ -46,7 +46,15 @@ const NAV_LABEL = 'max-[900px]:whitespace-normal max-[900px]:[overflow-wrap:anyw
 function Shell({ children }: { children?: ReactNode }) {
   const { user, logout, theme, setTheme } = useAuth()
   const { t } = useI18n()
-  const isLightTheme = theme === 'light' || theme === 'sunset'
+  const nextTheme = pairedTheme(theme)
+  const THEME_LABEL = {
+    light: 'setLight',
+    dark: 'setDark',
+    ocean: 'setOcean',
+    sunset: 'setSunset',
+    indigo: 'setIndigo',
+    indigoLight: 'setIndigoLight',
+  } as const
 
   return (
     <div className="grid min-h-screen grid-cols-[236px_minmax(0,1fr)] max-[900px]:block">
@@ -115,10 +123,10 @@ function Shell({ children }: { children?: ReactNode }) {
           <button
             type="button"
             className={`${NAV_ITEM} cursor-pointer ${NAV_IDLE} max-[900px]:hidden`}
-            onClick={() => setTheme(isLightTheme ? 'dark' : 'light')}
+            onClick={() => setTheme(nextTheme)}
           >
-            <Icon name={isLightTheme ? 'moon' : 'sun'} size={19} className="shrink-0" />
-            <span>{isLightTheme ? t('themeDark') : t('themeLight')}</span>
+            <Icon name={LIGHT_THEMES.includes(nextTheme) ? 'sun' : 'moon'} size={19} className="shrink-0" />
+            <span>{t(THEME_LABEL[nextTheme])}</span>
           </button>
           <div className="mt-2.5 flex items-center gap-2.5 border-t border-border px-2 pt-3 pb-1 max-[900px]:hidden">
             <div className="grid size-9 shrink-0 place-items-center rounded-xl bg-gradient-to-br from-accent to-[#8fe0c2] text-[15px] font-extrabold text-accent-ink">

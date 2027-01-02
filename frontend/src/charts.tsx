@@ -49,10 +49,12 @@ export function ActivityChart({
   daily,
   locale,
   labels,
+  ariaLabel = 'Activity and accuracy by day',
 }: {
   daily: { date: string; attempts: number; correct: number }[]
   locale: string
   labels?: { attempts: string; accuracy: string; today: string }
+  ariaLabel?: string
 }) {
   const W = 760
   const H = 300
@@ -70,32 +72,21 @@ export function ActivityChart({
   const yAtt = (v: number) => T + innerH - (v / maxAtt) * innerH
   const yAcc = (v: number) => T + innerH - v * innerH
   const accuracyOf = (d: { attempts: number; correct: number }) => (d.attempts > 0 ? d.correct / d.attempts : null)
-  const attPts: Point[] = daily.map((d, i) => [x(i), yAtt(d.attempts)])
   const accPts: Point[] = daily
     .map((d, i) => {
       const a = accuracyOf(d)
       return a == null ? null : ([x(i), yAcc(a)] as Point)
     })
     .filter((p): p is Point => p !== null)
-  const attLine = smoothPath(attPts)
-  const attArea = attPts.length > 0 ? `${attLine} L${attPts[attPts.length - 1][0].toFixed(1)} ${baseY} L${attPts[0][0].toFixed(1)} ${baseY} Z` : ''
   const accLine = smoothPath(accPts)
   const ticks = [0, 0.25, 0.5, 0.75, 1]
   const dayLabel = (iso: string) => new Date(`${iso}T00:00:00`).toLocaleDateString(locale, { day: 'numeric', month: 'short' })
   const fullLabel = (iso: string) => new Date(`${iso}T00:00:00`).toLocaleDateString(locale, { weekday: 'short', day: 'numeric', month: 'short' })
   const todayIdx = daily.length - 1
+  const barW = Math.min(16, (innerW / n) * 0.6)
 
   return (
-    <svg className="block h-auto w-full max-[640px]:min-w-[560px]" viewBox={`0 0 ${W} ${H}`} role="img" aria-label="Activity and accuracy by day">
-      <defs>
-        <linearGradient id="act-area" x1="0" y1="0" x2="0" y2="1">
-          <stop offset="0%" stopColor="var(--blue)" stopOpacity="0.24" />
-          <stop offset="100%" stopColor="var(--blue)" stopOpacity="0" />
-        </linearGradient>
-        <filter id="act-dot-glow" x="-60%" y="-60%" width="220%" height="220%">
-          <feDropShadow dx="0" dy="0" stdDeviation="4" floodColor="var(--accent)" floodOpacity="0.55" />
-        </filter>
-      </defs>
+    <svg className="block h-auto w-full max-[640px]:min-w-[560px]" viewBox={`0 0 ${W} ${H}`} role="img" aria-label={ariaLabel}>
 
       {/* horizontal grid */}
       {ticks.map((tick) => (
@@ -134,12 +125,11 @@ export function ActivityChart({
         </g>
       )}
 
-      {/* area under attempts line */}
-      {attArea && <path d={attArea} fill="url(#act-area)" />}
-
-      {/* attempts line */}
-      {attPts.length > 1 && (
-        <path d={attLine} fill="none" stroke="var(--blue)" strokeWidth="2.8" strokeLinecap="round" strokeLinejoin="round" />
+      {/* attempts bars */}
+      {daily.map((d, i) =>
+        d.attempts > 0 ? (
+          <rect key={`bar-${d.date}`} x={x(i) - barW / 2} y={yAtt(d.attempts)} width={barW} height={baseY - yAtt(d.attempts)} rx="4" fill="var(--blue)" opacity="0.45" />
+        ) : null,
       )}
 
       {/* accuracy line */}
@@ -152,23 +142,6 @@ export function ActivityChart({
         const a = accuracyOf(d)
         if (a == null) return null
         return <circle key={`accdot-${d.date}`} cx={x(i)} cy={yAcc(a)} r="3" fill="var(--panel)" stroke="var(--green)" strokeWidth="2" />
-      })}
-
-      {/* attempts dots */}
-      {daily.map((d, i) => {
-        const isToday = i === todayIdx && daily.length > 1
-        return (
-          <circle
-            key={`attdot-${d.date}`}
-            cx={x(i)}
-            cy={yAtt(d.attempts)}
-            r={isToday ? 5.5 : 3.6}
-            fill={isToday ? 'var(--accent)' : 'var(--panel)'}
-            stroke={isToday ? 'var(--panel)' : 'var(--blue)'}
-            strokeWidth="2.2"
-            filter={isToday ? 'url(#act-dot-glow)' : undefined}
-          />
-        )
       })}
 
       {/* x-axis labels */}
