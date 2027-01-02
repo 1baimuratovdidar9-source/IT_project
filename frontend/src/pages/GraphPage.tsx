@@ -3,6 +3,7 @@ import { useNavigate, useSearchParams } from 'react-router-dom'
 import katex from 'katex'
 import { Katex } from '../graph/katex'
 import { useDebouncedValue } from '../hooks/useDebouncedValue'
+import { buildInitialState, applyScenario, nextColor, type InitialData } from '../graph/state'
 import { useAuth } from '../auth'
 import { useI18n } from '../i18n'
 import { Icon, ModalPortal, PageHead, apiErrorText } from '../ui'
@@ -25,94 +26,6 @@ import GraphLibraryModal from '../graph/GraphLibraryModal'
 import { findScenario, guidedScenarios, type GuidedStep } from '../graph/guided'
 import type { Lang } from '../types'
 
-
-function nextColor(existing: ExpressionItem[]): string {
-  const used = existing.map((item) => item.color)
-  return EXPR_COLORS.find((color) => !used.includes(color)) ?? EXPR_COLORS[existing.length % EXPR_COLORS.length]
-}
-
-interface InitialData {
-  state: GraphState
-  returnTo: string | null
-}
-
-function buildInitialState(search: URLSearchParams, lang: Lang = 'ru'): InitialData {
-  // Always start with a clean graph. Saved graphs open from "My graphs".
-  let state: GraphState = createDefaultState()
-  const returnParam = search.get('return')
-  const returnTo = returnParam && returnParam.startsWith('/') && !returnParam.startsWith('//') ? returnParam : null
-
-  const exprParams = search
-    .getAll('expr')
-    .flatMap((value) => value.split('||'))
-    .map((value) => value.trim())
-    .filter(Boolean)
-
-  const skillParam = search.get('skill')
-  const skillId = skillParam && Number.isFinite(Number(skillParam)) ? Number(skillParam) : null
-  const skillTitle = search.get('skillTitle')
-  const topicTitle = search.get('topic')
-
-  if (exprParams.length > 0) {
-    let expressions: ExpressionItem[] = []
-    for (const input of exprParams) {
-      if (expressions.some((item) => item.input.trim().toLowerCase() === input.toLowerCase())) continue
-      expressions = [...expressions, { id: newId('expr'), input, color: nextColor(expressions), visible: true }]
-    }
-    if (expressions.length === 0) {
-      expressions = [{ id: newId('expr'), input: exprParams[0], color: EXPR_COLORS[0], visible: true }]
-    }
-    state = {
-      ...state,
-      mode: 'graph',
-      expressions,
-      selectedId: expressions[expressions.length - 1]?.id ?? null,
-      guided: { scenarioId: null, completed: [], answers: {} },
-      skillId: skillId ?? state.skillId,
-      skillTitle: skillTitle ?? state.skillTitle,
-      topicTitle: topicTitle ?? state.topicTitle,
-    }
-  } else {
-    if (skillId !== null) state = { ...state, skillId, skillTitle: skillTitle ?? state.skillTitle, topicTitle: topicTitle ?? state.topicTitle }
-    const modeParam = search.get('mode')
-    if (modeParam === 'geometry' || modeParam === 'graph') state = { ...state, mode: modeParam }
-  }
-
-  const guidedParam = search.get('guided')
-  const scenario = findScenario(guidedParam, lang)
-  if (scenario) {
-    state = applyScenario(state, scenario.id, lang)
-  }
-
-  return { state, returnTo }
-}
-
-function applyScenario(base: GraphState, scenarioId: string, lang: Lang = 'ru'): GraphState {
-  const scenario = findScenario(scenarioId, lang)
-  if (!scenario) return base
-  const { setup } = scenario
-  const expressions: ExpressionItem[] = setup.expressions.map((input, index) => ({
-    id: newId('expr'),
-    input,
-    color: EXPR_COLORS[index % EXPR_COLORS.length],
-    visible: true,
-  }))
-  const sliders: SliderDef[] = setup.sliders.map((seed) => ({
-    ...seed,
-    initial: seed.value,
-    playing: false,
-  }))
-  return {
-    ...base,
-    mode: 'graph',
-    expressions,
-    sliders,
-    viewport: { ...setup.viewport },
-    selectedId: expressions[0]?.id ?? null,
-    guided: { scenarioId: scenario.id, completed: [], answers: {} },
-    topicTitle: scenario.topicTitle,
-  }
-}
 
 export default function GraphPage() {
   const { theme } = useAuth()
