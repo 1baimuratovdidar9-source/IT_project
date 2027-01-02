@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useState } from 'react'
-import { useNavigate } from 'react-router-dom'
+import { Link, useNavigate } from 'react-router-dom'
 import { api } from '../api'
 import { useAuth } from '../auth'
 import { useI18n } from '../i18n'
@@ -27,6 +27,14 @@ import {
   topicIcon,
 } from '../ui'
 import type { AnalyticsOverview, Recommendation, TodayPlan } from '../types'
+import Heatmap from '../Heatmap'
+
+const QUICK_ACTIONS = [
+  { to: '/session', icon: 'learn', key: 'startPractice' },
+  { to: '/knowledge', icon: 'knowledge', key: 'knowledge' },
+  { to: '/graph', icon: 'graph', key: 'graphCalc' },
+  { to: '/library', icon: 'library', key: 'library' },
+] as const
 
 export default function DashboardPage() {
   const { user } = useAuth()
@@ -58,7 +66,7 @@ export default function DashboardPage() {
   const load = useCallback(async () => {
     try {
       const [o, p, r] = await Promise.all([
-        api<AnalyticsOverview>('/analytics/overview'),
+        api<AnalyticsOverview>('/analytics/overview?days=84'),
         api<TodayPlan>('/planner/today'),
         api<{ recommendations: Recommendation[] }>('/recommendations?limit=3'),
       ])
@@ -281,6 +289,15 @@ export default function DashboardPage() {
         </section>
       )}
 
+      <nav className="flex flex-wrap gap-2 min-[901px]:hidden" aria-label={t('quickActions')}>
+        {QUICK_ACTIONS.map((item) => (
+          <Link key={item.to} to={item.to} className="btn btn-soft">
+            <Icon name={item.icon} size={18} />
+            {t(item.key)}
+          </Link>
+        ))}
+      </nav>
+
       {/* first screen: next action and today's plan */}
       <div className="grid grid-cols-1 items-start gap-4 lg:grid-cols-[minmax(0,1.15fr)_minmax(0,0.85fr)]">
         {firstRec ? (
@@ -416,6 +433,17 @@ export default function DashboardPage() {
         ))}
       </div>
 
+      <section className="card flex flex-wrap items-center justify-between gap-4 p-5" aria-labelledby="streak-title">
+        <div>
+          <h2 className="card-title" id="streak-title">{t('dashStreak')}</h2>
+          <div className="mt-1 font-display text-[calc(var(--num-scale)*32px)] leading-none font-extrabold">
+            {overview.observed.active_streak ?? 0}
+          </div>
+          <div className="card-sub mt-1">{t('dashStreakSub')}</div>
+        </div>
+        <Heatmap daily={overview.activity} label={t('dashHeatmap', { n: 84 })} />
+      </section>
+
       {/* activity calendar + topics block */}
       <div className="grid grid-cols-1 items-start gap-4 lg:grid-cols-[minmax(0,1.45fr)_minmax(0,0.85fr)]">
         <section className="card min-w-0 p-5">
@@ -440,6 +468,7 @@ export default function DashboardPage() {
               daily={overview.activity.slice(-28)}
               locale={locale}
               labels={{ attempts: t('anLegendAttempts'), accuracy: t('anLegendAccuracy'), today: t('anLegendToday') }}
+              ariaLabel={t('anChartLabel')}
             />
           </div>
           <div className="thinking mt-3">

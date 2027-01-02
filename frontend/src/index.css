@@ -5,7 +5,8 @@
 /* ------------------------------------------------------------------ tokens */
 
 :root,
-[data-theme='dark'] {
+[data-theme='dark'],
+[data-theme='indigo'] {
   --bg: #090d12;
   --bg-soft: #0c1118;
   --panel: #111923;
@@ -38,7 +39,8 @@
   color-scheme: dark;
 }
 
-[data-theme='light'] {
+[data-theme='light'],
+[data-theme='indigoLight'] {
   --bg: #f4f5f1;
   --bg-soft: #eceee7;
   --panel: #ffffff;
@@ -135,6 +137,49 @@
   --graph-glow: 0.06;
   --on-status: #ffffff;
   color-scheme: light;
+}
+
+/* Indigo overrides the dark base above: only the colors that differ are listed. */
+[data-theme='indigo'] {
+  --bg: #10121c;
+  --bg-soft: #141725;
+  --panel: #181b2b;
+  --panel-2: #1f2336;
+  --panel-3: #282d45;
+  --text: #eef0fa;
+  --text-2: #bcc1da;
+  --muted: #8a90ad;
+  --accent: #929dff;
+  --accent-strong: #aab3ff;
+  --accent-ink: #0d1030;
+  --accent-text: #a5aeff;
+  --accent-soft: rgba(146, 157, 255, 0.14);
+  --glow-a: rgba(146, 157, 255, 0.08);
+  --glow-b: rgba(110, 168, 255, 0.06);
+}
+
+/* Light indigo overrides the light base above: only the colors that differ are listed. */
+[data-theme='indigoLight'] {
+  --bg: #f4f5fb;
+  --bg-soft: #eceef7;
+  --panel: #ffffff;
+  --panel-2: #f8f9fd;
+  --panel-3: #eceefa;
+  --border: rgba(24, 28, 70, 0.1);
+  --border-strong: rgba(24, 28, 70, 0.18);
+  --text: #161932;
+  --text-2: #3d4263;
+  --muted: #646a8c;
+  --accent: #4a55d4;
+  --accent-strong: #3b45bd;
+  --accent-ink: #ffffff;
+  --accent-text: #3f49c4;
+  --accent-soft: rgba(74, 85, 212, 0.1);
+  --grid-line: rgba(24, 28, 70, 0.07);
+  --card-shadow: 0 1px 2px rgba(24, 28, 70, 0.06), 0 16px 36px -26px rgba(24, 28, 70, 0.22);
+  --glow-a: rgba(74, 85, 212, 0.12);
+  --glow-b: rgba(110, 168, 255, 0.1);
+  --graph-edge: rgba(24, 28, 70, 0.24);
 }
 
 @theme inline {
@@ -737,3 +782,10 @@
     transform: translateX(100%);
   }
 }
+
+/* ---------------------------------------------- activity heatmap */
+.heatmap { display: grid; grid-auto-flow: column; grid-template-rows: repeat(7, 14px); grid-auto-columns: 14px; gap: 4px; }
+.heatmap span { border-radius: 3px; background: var(--panel-3); }
+.heatmap span[data-level='1'] { background: color-mix(in srgb, var(--accent) 35%, var(--panel-3)); }
+.heatmap span[data-level='2'] { background: color-mix(in srgb, var(--accent) 65%, var(--panel-3)); }
+.heatmap span[data-level='3'] { background: var(--accent); }

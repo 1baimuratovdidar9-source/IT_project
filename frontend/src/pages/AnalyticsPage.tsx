@@ -288,6 +288,7 @@ export default function AnalyticsPage() {
             daily={activity}
             locale={locale}
             labels={{ attempts: t('anLegendAttempts'), accuracy: t('anLegendAccuracy'), today: t('anLegendToday') }}
+            ariaLabel={t('anChartLabel')}
           />
         </div>
       </section>

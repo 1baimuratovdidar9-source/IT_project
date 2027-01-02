@@ -180,6 +180,8 @@ export default function SettingsPage() {
     { id: 'dark', label: t('setDark'), icon: 'moon', bg: '#0c1118', line: 'rgba(255,255,255,0.25)', accent: '#c6f36b', accentSoft: 'rgba(198,243,107,0.3)', ring: 'border-white/10' },
     { id: 'ocean', label: t('setOcean'), icon: 'moon', bg: '#0e1c2e', line: 'rgba(190,225,255,0.3)', accent: '#6cc6ff', accentSoft: 'rgba(108,198,255,0.3)', ring: 'border-white/10' },
     { id: 'sunset', label: t('setSunset'), icon: 'sun', bg: '#fffdf9', line: 'rgba(60,30,10,0.25)', accent: '#ff9a4d', accentSoft: 'rgba(255,154,77,0.35)', ring: 'border-black/10' },
+    { id: 'indigo', label: t('setIndigo'), icon: 'moon', bg: '#10121b', line: 'rgba(255,255,255,0.25)', accent: '#929dff', accentSoft: 'rgba(146,157,255,0.3)', ring: 'border-white/10' },
+    { id: 'indigoLight', label: t('setIndigoLight'), icon: 'sun', bg: '#f4f5fb', line: 'rgba(24,28,70,0.25)', accent: '#4a55d4', accentSoft: 'rgba(74,85,212,0.3)', ring: 'border-black/10' },
   ]
 
   const card = (title: string, sub: string | null, body: React.ReactNode) => (
@@ -308,7 +310,7 @@ export default function SettingsPage() {
             t('setAppearance'),
             t('setAppearanceSub'),
             <>
-            <div className="mt-4 grid grid-cols-2 gap-3" role="group" aria-label={t('setThemeGroup')}>
+            <div className="mt-4 grid grid-cols-2 gap-3 sm:grid-cols-3" role="group" aria-label={t('setThemeGroup')}>
               {THEMES.map((item) => (
                 <button
                   key={item.id}

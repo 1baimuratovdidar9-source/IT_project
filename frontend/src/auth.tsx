@@ -6,6 +6,21 @@ import type { Theme, User } from './types'
 
 const THEME_KEY = 'astra_mvp_theme'
 
+export const ALL_THEMES: Theme[] = ['light', 'dark', 'ocean', 'sunset', 'indigo', 'indigoLight']
+export const LIGHT_THEMES: Theme[] = ['light', 'sunset', 'indigoLight']
+
+const PAIRED_THEME: Record<Theme, Theme> = {
+  light: 'dark',
+  dark: 'light',
+  ocean: 'light',
+  sunset: 'dark',
+  indigo: 'indigoLight',
+  indigoLight: 'indigo',
+}
+
+/** Light/dark partner of a theme; indigo stays indigo. */
+export const pairedTheme = (theme: Theme): Theme => PAIRED_THEME[theme]
+
 /** Set by the sign-up form, so a new learner goes to the placement check. */
 export const JUST_REGISTERED_KEY = 'astra_just_registered_v1'
 
@@ -28,7 +43,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const [loading, setLoading] = useState(true)
   const [theme, setThemeState] = useState<Theme>(() => {
     const stored = localStorage.getItem(THEME_KEY)
-    return stored === 'dark' || stored === 'light' || stored === 'ocean' || stored === 'sunset' ? stored : 'light'
+    return ALL_THEMES.includes(stored as Theme) ? (stored as Theme) : 'light'
   })
 
   useEffect(() => {

@@ -5,10 +5,23 @@ import { LANGS, useI18n } from './i18n'
 import type { ActionCode, Lang, Status } from './types'
 
 const ICONS: Record<string, ReactNode> = {
-  home: <path d="M3 10.5 12 3l9 7.5V21a1 1 0 0 1-1 1h-5v-7H9v7H4a1 1 0 0 1-1-1z" />,
-  learn: <path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20M4 19.5V5a2 2 0 0 1 2-2h13a1 1 0 0 1 1 1v13H6.5A2.5 2.5 0 0 0 4 19.5z" />,
+  home: (
+    <>
+      <path d="M4 10.5 12 4l8 6.5V20H4z" fill="currentColor" opacity="0.18" stroke="none" />
+      <path d="M3 10.5 12 3l9 7.5M5 9v11h14V9M10 20v-5h4v5" />
+    </>
+  ),
+  learn: (
+    <>
+      <path d="M12 6c-2-1.5-5-2-8-1.5V18c3-.5 6 0 8 1.5z" fill="currentColor" opacity="0.18" stroke="none" />
+      <path d="M12 6c-2-1.5-5-2-8-1.5V18c3-.5 6 0 8 1.5 2-1.5 5-2 8-1.5V4.5c-3-.5-6 0-8 1.5zv13.5" />
+    </>
+  ),
   knowledge: (
     <>
+      <circle cx="6" cy="5" r="2.4" fill="currentColor" opacity="0.18" stroke="none" />
+      <circle cx="18" cy="4" r="2.4" fill="currentColor" opacity="0.18" stroke="none" />
+      <circle cx="12" cy="19" r="2.4" fill="currentColor" opacity="0.18" stroke="none" />
       <circle cx="6" cy="5" r="2.4" />
       <circle cx="18" cy="4" r="2.4" />
       <circle cx="12" cy="19" r="2.4" />
@@ -17,13 +30,30 @@ const ICONS: Record<string, ReactNode> = {
   ),
   planner: (
     <>
+      <rect x="3" y="4.5" width="18" height="16" rx="3" fill="currentColor" opacity="0.18" stroke="none" />
       <rect x="3" y="4.5" width="18" height="16" rx="3" />
       <path d="M8 3v3.5M16 3v3.5M3 10h18M8.5 14.5l2.2 2.2 4.3-4.3" />
     </>
   ),
-  analytics: <path d="M5 20v-8M12 20V4M19 20v-5M2.5 20h19" />,
-  graph: <path d="M3 20h18M4 4v16M6.5 15.5c1.8-5.4 3.8-8.5 5.5-8.5s2.7 2.3 3.8 5 2 3.5 3.7 3.5" />,
-  settings: <path d="M4 21v-7M4 10V3M12 21v-9M12 8V3M20 21v-5M20 12V3M1.5 14h5M9.5 8h5M17.5 16h5" />,
+  analytics: (
+    <>
+      <path d="M12 3a9 9 0 1 0 9 9h-9z" fill="currentColor" opacity="0.18" stroke="none" />
+      <path d="M12 3a9 9 0 1 0 9 9h-9zM15.5 2.8a7 7 0 0 1 5.7 5.7h-5.7z" />
+    </>
+  ),
+  graph: (
+    <>
+      <rect x="3" y="3" width="18" height="18" rx="4" fill="currentColor" opacity="0.18" stroke="none" />
+      <path d="M12 4v16M4 12h16M6 6c1 8 3 12 6 12s5-4 6-12" />
+    </>
+  ),
+  settings: (
+    <>
+      <circle cx="12" cy="12" r="3" fill="currentColor" opacity="0.18" stroke="none" />
+      <circle cx="12" cy="12" r="3" />
+      <path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9 7 7M17 17l2.1 2.1M4.9 19.1 7 17M17 7l2.1-2.1" />
+    </>
+  ),
   sun: (
     <>
       <circle cx="12" cy="12" r="4" />
@@ -105,7 +135,12 @@ const ICONS: Record<string, ReactNode> = {
   ),
   flame: <path d="M12 22c4 0 7-2.7 7-6.6 0-2.8-1.7-4.7-3.6-6.3C14 7.8 13 6.2 13 3c-3 1.6-5 4.5-5 7.5 0 1.5.5 2.7 1.3 3.7-.8-.2-1.6-.7-2.2-1.4C6.4 14 6 15.8 6 17.2 6 20.1 8.6 22 12 22z" />,
   book: <path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20M4 19.5V5a2 2 0 0 1 2-2h13a1 1 0 0 1 1 1v13H6.5A2.5 2.5 0 0 0 4 19.5z" />,
-  folder: <path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z" />,
+  folder: (
+    <>
+      <path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z" fill="currentColor" opacity="0.18" stroke="none" />
+      <path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z" />
+    </>
+  ),
   file: <path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8zM14 3v5h5" />,
   mathFraction: (
     <>
