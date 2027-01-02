@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
+import { useEffect, useMemo, useRef, useState } from 'react'
 import { Icon } from '../ui'
 import { useI18n } from '../i18n'
 import { fmtNum } from './engine'
@@ -328,8 +328,8 @@ export default function GeometryCanvas({ viewport, onViewport, objects, onChange
         const by = mapY(b.y)
         const angA = Math.atan2(mapY(a.y) - by, mapX(a.x) - bx)
         const angC = Math.atan2(mapY(c.y) - by, mapX(c.x) - bx)
-        let start = angA
-        let end = angC
+        const start = angA
+        const end = angC
         let diff = end - start
         while (diff > Math.PI) diff -= Math.PI * 2
         while (diff < -Math.PI) diff += Math.PI * 2

@@ -202,7 +202,7 @@ export function parseExpression(rawInput: string): ParsedExpression {
     return { ...EMPTY, error: friendlyError(runtimeError) }
   }
 
-  let tex = ''
+  let tex = '' // eslint-disable-line no-useless-assignment
   try {
     tex = `${label} = ${node.toTex({ parenthesis: 'auto', implicit: 'hide' })}`
   } catch {

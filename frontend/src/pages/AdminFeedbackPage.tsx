@@ -77,7 +77,7 @@ export default function AdminFeedbackPage() {
   )
 
   useEffect(() => {
-    let saved = ''
+    let saved = '' // eslint-disable-line no-useless-assignment
     try {
       saved = sessionStorage.getItem(TOKEN_KEY) || ''
     } catch {

@@ -21,6 +21,7 @@ interface ApiOptions {
   auth?: boolean
 }
 
+// eslint-disable-next-line @typescript-eslint/no-unused-vars
 export async function api<T>(path: string, { method = 'GET', body, auth = true }: ApiOptions = {}): Promise<T> {
   const headers: Record<string, string> = { 'Content-Type': 'application/json' }
   let res: Response

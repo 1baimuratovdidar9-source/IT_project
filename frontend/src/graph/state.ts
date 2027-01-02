@@ -1,5 +1,5 @@
 import { EXPR_COLORS, createDefaultState, newId, type ExpressionItem, type GraphState, type SliderDef, type Viewport } from './model'
-import { findScenario, type GuidedStep } from './guided'
+import { findScenario } from './guided'
 import type { Lang } from '../types'
 
 export function nextColor(existing: ExpressionItem[]): string {

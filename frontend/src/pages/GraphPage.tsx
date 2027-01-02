@@ -1,6 +1,5 @@
 import { lazy, Suspense, useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { useNavigate, useSearchParams } from 'react-router-dom'
-import katex from 'katex'
 import { Katex } from '../graph/katex'
 import { useDebouncedValue } from '../hooks/useDebouncedValue'
 import { buildInitialState, applyScenario, nextColor, type InitialData } from '../graph/state'
@@ -12,7 +11,6 @@ const GeometryCanvas = lazy(() => import('../graph/GeometryCanvas'))
 import { analyzeExpression, fmtNum, parseExpression } from '../graph/engine'
 import {
   EXPR_COLORS,
-  createDefaultState,
   newId,
   sliderScope,
   type ExpressionItem,
@@ -24,7 +22,6 @@ import { saveCurrentState } from '../graph/storage'
 import { createGraph, type GraphDetail } from '../graph/api'
 import GraphLibraryModal from '../graph/GraphLibraryModal'
 import { findScenario, guidedScenarios, type GuidedStep } from '../graph/guided'
-import type { Lang } from '../types'
 
 
 export default function GraphPage() {
